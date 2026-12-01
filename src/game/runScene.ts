@@ -264,6 +264,7 @@ export class RunScene implements Scene {
 
     this.tutorial = new Tutorial({
       seen: lo.tipsShown,
+      clearInput: () => this.input.clear(),
       enabled: lo.settings.tips,
       touch: opts.mobile,
       markSeen: (id) => opts.onTip(id),
@@ -351,12 +352,12 @@ export class RunScene implements Scene {
       this.hud.root,
       this.fairView.root,
       this.banner.root,
-      this.tutorial.root,
       this.levelUp.root,
       this.caja.root,
       this.pause.root,
       this.options.root,
       this.end.root,
+      this.tutorial.root,
     );
     screen.setInvertTarget(this.shaken);
     this.applySettings();
@@ -367,16 +368,17 @@ export class RunScene implements Scene {
       else this.togglePause();
     });
     input.onPress('KeyE', () => {
-      if (this.mode === 'playing') this.events.interact();
+      if (this.mode === 'playing' && !this.reading) this.events.interact();
     });
     input.onPress('KeyP', () => this.togglePause());
     input.onPress('KeyR', () => {
       if (this.mode === 'end') this.opts.onRestart();
     });
     ['Digit1', 'Digit2', 'Digit3', 'Digit4'].forEach((code, i) => input.onPress(code, () => {
+      if (this.tutorial.blocking) return;
       if (this.mode === 'playing' && this.ctx.fair?.choices.length) {
         const choice = this.ctx.fair.choices[i];
-        if (choice !== undefined) this.ctx.fair.choose(choice, this.ctx);
+        if (choice !== undefined) { this.ctx.fair.choose(choice, this.ctx); this.input.clear(); }
       } else this.levelUp.pressNumber(i);
     }));
     input.onPress('ArrowLeft', () => this.navigate(-1));
@@ -384,6 +386,7 @@ export class RunScene implements Scene {
     input.onPress('ArrowUp', () => this.navigate(-1));
     input.onPress('ArrowDown', () => this.navigate(1));
     const confirm = (): void => {
+      if (this.tutorial.blocking) { this.tutorial.confirm(); return; }
       if (this.mode === 'playing' && this.ctx.fair?.choices.length) this.fairView.focus.press();
       else if (this.mode === 'comic') this.comic?.next();
       else if (this.mode === 'cards') this.levelUp.confirm();
@@ -397,6 +400,7 @@ export class RunScene implements Scene {
 
   /** Arrow keys / d-pad in the menus of the run. */
   private navigate(dir: number): void {
+    if (this.tutorial.blocking) return;
     if (this.mode === 'playing' && this.ctx.fair?.choices.length) this.fairView.focus.move(dir);
     else if (this.mode === 'cards') this.levelUp.move(dir);
     else if (this.mode === 'paused' && !this.options.open) this.pause.focus.move(dir);
@@ -478,18 +482,21 @@ export class RunScene implements Scene {
     return this.mode;
   }
 
+  private get reading(): boolean { return this.tutorial.blocking || !!this.ctx.fair?.choices.length; }
+
   // ---------------------------------------------------------------- update
 
   update(dt: number): void {
     this.input.poll();
     const ctx = this.ctx;
     // Pause, cards and the box put the music behind a door (low-pass); playing opens it again.
-    const muffle = this.mode === 'paused' || this.mode === 'cards' || this.mode === 'caja';
+    const muffle = this.reading || this.mode === 'paused' || this.mode === 'cards' || this.mode === 'caja';
     if (muffle !== this.muffledNow) {
       this.muffledNow = muffle;
       this.music.setMuffled(muffle);
     }
     const real = dt / Math.max(0.05, this.timeScale);
+    if (this.reading && (this.tutorial.blocking || this.mode === 'playing')) { ctx.sfx.setBuzz(0); return; }
     this.banner.update(real);
     ctx.screen.updateReal(real);
     this.levelUp.update(real);
@@ -505,6 +512,12 @@ export class RunScene implements Scene {
     if (this.mode === 'caja' && this.caja.done) this.resume();
     if (this.mode !== 'playing' && this.mode !== 'slowmo') return;
 
+    if (this.mode === 'playing') {
+      this.tutorial.update(0, ctx);
+      if (!this.tutorial.blocking && this.events.current) this.tutorial.show('rutas');
+      if (!this.tutorial.blocking && ctx.fair?.boundary) this.tutorial.show('desafio');
+      if (this.tutorial.blocking) { ctx.sfx.setBuzz(0); return; }
+    }
     ctx.shake.update(dt);
     ctx.screen.update(dt);
     ctx.particles.update(dt);
@@ -578,7 +591,7 @@ export class RunScene implements Scene {
     ctx.shots.update(dt, ctx);
     ctx.telegraphs.update(dt);
     ctx.clouds.update(dt, ctx);
-    this.tutorial.update(dt, ctx);
+
     this.hazards.update(dt, ctx);
     this.weather.update(dt, ctx.wind.x, ctx.rng);
     this.journey.update(dt, real, ctx);
@@ -776,12 +789,13 @@ export class RunScene implements Scene {
   // ---------------------------------------------------------------- pause / end
 
   private togglePause(): void {
+    if (this.tutorial.blocking) return;
     if (this.mode === 'paused') this.resume();
     else if (this.mode === 'playing') this.openPause();
   }
 
   private openPause(): void {
-    if (this.mode !== 'playing') return;
+    if (this.mode !== 'playing' || this.tutorial.blocking) return;
     this.mode = 'paused';
     this.input.clear();
     this.ctx.sfx.setBuzz(0);
@@ -914,17 +928,17 @@ export class RunScene implements Scene {
     this.fairView.root.visible = this.mode === 'playing' && !this.ctx.player.dead;
     if (fair && this.fairView.root.visible) {
       this.fairView.show(fair, this.ctx, this.viewW, this.viewH, id => {
-        if (this.mode === 'playing') fair.choose(id, this.ctx);
+        if (this.mode === 'playing' && !this.tutorial.blocking) { fair.choose(id, this.ctx); this.input.clear(); }
       });
     }
     const ctx = this.ctx;
     const p = ctx.player;
-    const a = this.mode === 'playing' || this.mode === 'slowmo' ? alpha : 1;
+    const a = !this.reading && (this.mode === 'playing' || this.mode === 'slowmo') ? alpha : 1;
     const origin = this.camera.viewOrigin(a, this.viewW, this.viewH);
     this.shaken.position.set(ctx.shake.x, ctx.shake.y);
     this.floor.update(origin.x, origin.y);
     this.worldRoot.position.set(-origin.x, -origin.y);
-    this.decor.update(this.mode === 'playing' ? 1 / 60 : 0, origin.x, origin.y, this.viewW, this.viewH);
+    this.decor.update(this.mode === 'playing' && !this.reading ? 1 / 60 : 0, origin.x, origin.y, this.viewW, this.viewH);
 
     p.render(a);
     ctx.enemies.render(a);
@@ -942,7 +956,7 @@ export class RunScene implements Scene {
     const px = Math.round(p.prevX + (p.x - p.prevX) * a);
     const py = Math.round(p.prevY + (p.y - p.prevY) * a);
     this.horizon.update(origin.x, this.worldTime);
-    for (const m of this.moais) m.update(1 / 60);
+    for (const m of this.moais) m.update(this.mode === 'playing' && !this.reading ? 1 / 60 : 0);
     this.tutorial.render();
     this.weather.render();
     this.hazards.render(px - origin.x + ctx.shake.x, py - 8 - origin.y + ctx.shake.y);

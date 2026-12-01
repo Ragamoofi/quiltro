@@ -156,7 +156,11 @@
     "chaya": "estela"
   },
   "tutorial": {
-    "muevete": "Muévete",
+    "cartas": "MEJORAS: la partida está pausada. Elige un arma o rasgo. Cambiar gasta un intento; desterrar evita que esa mejora vuelva a salir; saltar da lucas. Confirma esta ayuda para elegir tu carta.",
+    "rutas": "CAMINOS: acércate a los letreros y pulsa E o tócalos. Una bifurcación ofrece refugio o desafío; elegir cierra la otra opción. Puedes seguir de largo. Los cofres se pagan con comida, sin perder experiencia.",
+    "desafio": "DESAFÍO: derrota la cantidad indicada dentro del círculo antes de que se acabe el tiempo. No salgas del área. Si ganas, eliges una reliquia con la partida pausada para comparar sus efectos.",
+    "evolucion": "EVOLUCIONES: lleva un arma al nivel máximo, consigue su rasgo compatible y abre una caja. Consulta las recetas en la guía de evoluciones del menú de pausa.",
+    "muevete": "PARTIDA PAUSADA. Lee con calma. Muévete con WASD, flechas o palanca izquierda. En celular arrastra el lado izquierdo. Esquiva a los enemigos; tus armas atacan solas.",
     "volantines": "Tus volantines atacan solos",
     "comida": "¡Sopaipillas! Júntalas para subir de nivel. Más rica la comida, más experiencia",
     "xp": "+{n} exp",

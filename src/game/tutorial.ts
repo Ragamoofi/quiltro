@@ -2,38 +2,28 @@ import { Container, Graphics, Sprite } from 'pixi.js';
 import { anim, frameAt, type Anim } from '../art/assets.ts';
 import { t } from '../i18n/index.ts';
 import { PixelText } from '../ui/text.ts';
-import { C } from '../ui/widgets.ts';
+import { Button, C, panel } from '../ui/widgets.ts';
 import { FOOD } from '../data/balance.ts';
 import type { RunContext } from './context.ts';
 
-type TipId = 'mover' | 'volantines' | 'comida' | 'cartas' | 'guau' | 'lucas' | 'objetos';
+type TipId = 'mover' | 'volantines' | 'comida' | 'cartas' | 'guau' | 'lucas' | 'objetos' | 'rutas' | 'desafio' | 'evolucion';
 
 export interface TutorialHooks {
-  /** Tips already seen (each one appears only once, ever). */
   seen: readonly string[];
   enabled: boolean;
   touch: boolean;
   markSeen(id: string): void;
   spawnRing(): void;
+  clearInput(): void;
 }
-
-/**
- * First-trip tutorial without text screens (GDD "Tutorial"):
- * 0 s a hand over the keys / joystick — "Muévete" (gone after moving 1 s);
- * 5 s six slow mosquitoes — "Tus volantines atacan solos";
- * first food — what sopaipillas, completos and chorrillanas are and how much XP each gives;
- * 40 s — what the lucas counter is; 1:30 — mote, cajas and the neighbour's whistle;
- * first level up — a glow on the first card;
- * minute 1 — a big harmless group closes in — "Mantén para dar hilo, suelta
- * para ¡GUAU!" with the button animated, until the dog barks once.
- */
+  /** Paused reading panels. Tips are saved only after explicit confirmation. */
 export class Tutorial {
   readonly root = new Container();
   private readonly hooks: TutorialHooks;
   private readonly done = new Set<string>();
   private current: TipId | null = null;
-  private left = 0;
-  private moved = 0;
+
+
   private text: PixelText | null = null;
   private readonly hand: Sprite;
   private readonly handAnim: Anim;
@@ -52,11 +42,13 @@ export class Tutorial {
     this.hand = new Sprite(this.handAnim.textures[0]);
     this.hand.visible = false;
     this.root.addChild(this.g, this.keys, this.hand);
+    this.root.visible = false;
   }
 
   resize(w: number, h: number): void {
     this.w = w;
     this.h = h;
+    if (this.current) this.show(this.current, 0);
   }
 
   /** Should the first level-up card glow? */
@@ -65,21 +57,36 @@ export class Tutorial {
   }
 
   cardsShown(): void {
-    if (this.wants('cartas')) this.finish('cartas');
+    if (this.wants('cartas')) this.show('cartas', 0);
   }
 
   private wants(id: TipId): boolean {
     return this.hooks.enabled && !this.done.has(id);
   }
 
-  private show(id: TipId, seconds: number): void {
+  show(id: TipId, _seconds = 0): void {
+    if (!this.wants(id)) return;
+    if (this.current && this.current !== id) return;
     this.current = id;
-    this.left = seconds;
+    this.root.visible = true;
+    this.hooks.clearInput();
     this.text?.destroy();
-    const msg = { mover: 'tutorial.muevete', volantines: 'tutorial.volantines', comida: 'tutorial.comida', cartas: '', guau: 'tutorial.guau', lucas: 'tutorial.lucas', objetos: 'tutorial.objetos' }[id];
-    this.text = new PixelText(t(msg), { color: 'w', outline: 'k', maxWidth: Math.floor((this.w - 20) / 2), align: 'center' }, 2);
+    const msg = { mover: 'tutorial.muevete', volantines: 'tutorial.volantines', comida: 'tutorial.comida', cartas: 'tutorial.cartas', guau: 'tutorial.guau', lucas: 'tutorial.lucas', objetos: 'tutorial.objetos', rutas: 'tutorial.rutas', desafio: 'tutorial.desafio', evolucion: 'tutorial.evolucion' }[id];
+    this.text = new PixelText(t(msg), { color: 'w', outline: 'k', maxWidth: Math.min(336, this.w - 48), align: 'center' }, 1);
     this.root.addChild(this.text);
     this.buildKeys(id);
+    this.nextButton?.destroy();
+    this.nextButton = new Button('Entendido - Continuar', 210, 24, () => this.confirm());
+    this.root.addChild(this.nextButton);
+  }
+
+  private nextButton: Button | null = null;
+  get blocking(): boolean { return this.current !== null; }
+  confirm(): void {
+    if (!this.current) return;
+    this.finish(this.current);
+    this.root.visible = false;
+    this.hooks.clearInput();
   }
 
   private finish(id: TipId): void {
@@ -146,7 +153,7 @@ export class Tutorial {
 
   update(dt: number, ctx: RunContext): void {
     this.time += dt;
-    const p = ctx.player;
+    if (ctx.player.dead) return;
     if (!this.hooks.enabled) return;
     if (this.current === null) {
       if (this.wants('mover') && ctx.time < 20) this.show('mover', 999);
@@ -154,23 +161,12 @@ export class Tutorial {
       else if (this.wants('comida') && ctx.stats.food > 0) this.show('comida', 7);
       else if (this.wants('lucas') && !this.wants('comida') && ctx.time > 40) this.show('lucas', 7);
       else if (this.wants('objetos') && !this.wants('lucas') && ctx.time > 90) this.show('objetos', 7);
+      else if (this.wants('evolucion') && ctx.progress.level >= 4) this.show('evolucion');
       else if (this.wants('guau') && ctx.time > 60) {
         this.show('guau', 999);
         this.guauLesson = true;
-        this.hooks.spawnRing();
+
       }
-    }
-    if (this.current === 'mover') {
-      if (Math.hypot(p.vx, p.vy) > 20) this.moved += dt;
-      if (this.moved > 1) this.finish('mover');
-    } else if (this.current === 'guau') {
-      if (p.guauCooldown > 0) {
-        this.guauLesson = false;
-        this.finish('guau');
-      }
-    } else if (this.current) {
-      this.left -= dt;
-      if (this.left <= 0) this.finish(this.current);
     }
   }
 
@@ -178,7 +174,14 @@ export class Tutorial {
     const g = this.g;
     g.clear();
     if (!this.current) return;
-    const y = Math.round(this.h * 0.66);
+    const width = Math.min(360, this.w - 20);
+    const height = (this.text?.height ?? 30) + 100;
+    const top = Math.max(4, Math.round((this.h - height) / 2));
+    g.rect(0, 0, this.w, this.h).fill({ color: 0x000000, alpha: 0.75 });
+    g.eventMode = 'static';
+    panel(g, (this.w - width) / 2, top, width, height, 'k');
+    const y = top + 16;
+    this.nextButton?.position.set((this.w - 210) / 2, top + height - 32);
     if (this.text) this.text.position.set(Math.round((this.w - this.text.width) / 2), y);
     const ty = y + (this.text?.height ?? 14) + 6;
     // Keys centred under the text, the hand pressing them.
