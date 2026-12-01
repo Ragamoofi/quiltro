@@ -342,6 +342,7 @@ export function checkUnlocks(save: SaveData): string[] {
       (u.kind === 'lucasPartida' && save.bestRunLucas >= u.cantidad) ||
       (u.kind === 'maldicion20' && (save.totals.curse20 ?? 0) > 0) ||
       (u.kind === 'nivel' && (save.levelsWon ?? []).includes(u.nivel)) ||
+      (u.kind === 'coleccion' && PERSONAJES.every((p) => p.id === c.id || p.unlock.kind === 'coleccion' || save.characters.includes(p.id))) ||
       (u.kind === 'evolucion' && save.bestiary.evolutions.includes(EVOLUCIONES.find((e) => e.weapon === u.arma)?.id ?? '?'));
     if (ok) {
       save.characters.push(c.id);

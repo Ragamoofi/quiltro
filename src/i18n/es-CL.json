@@ -635,7 +635,8 @@
       "lucasPartida": "Junta {n} lucas en un solo viaje",
       "maldicion20": "Aguanta 20 minutos con 10% de Mal de ojo",
       "nivel": "Termina el nivel {n}",
-      "evolucion": "Evoluciona {arma}"
+      "evolucion": "Evoluciona {arma}",
+      "coleccion": "Abre a todos los demás personajes"
     },
     "efectos": {
         "platoLleno": "+11 de vida máxima por nivel",
@@ -836,7 +837,15 @@
     "caleuchito": "El Caleuchito",
     "dieciocho": "El Perro del Dieciocho",
     "pillan": "El Pillán",
-    "trauco": "El Trauquito"
+    "trauco": "El Trauquito",
+    "cisne": "El Cisne de Cuello Negro",
+    "tricahue": "El Tricahue",
+    "huina": "La Huiña",
+    "lechuza": "La Lechuza",
+    "quique": "El Quique",
+    "nandu": "El Ñandú",
+    "coipo": "El Coipo",
+    "chilla": "El Zorro Chilla"
   },
   "personajesPasiva": {
     "quiltro": "Antonio: 120 de vida, +1 de armadura y +10% de daño cada 10 niveles (hasta +50%)",
@@ -864,7 +873,15 @@
     "caleuchito": "Porta: +30% de área y 90% menos de espera",
     "dieciocho": "Zi'Assunta: +0,5% de poder, velocidad, duración y área por nivel",
     "pillan": "Divano: +1 de armadura y 50% menos de lucas",
-    "trauco": "Mortaccio: un proyectil más cada 20 niveles (hasta 3)"
+    "trauco": "Mortaccio: un proyectil más cada 20 niveles (hasta 3)",
+    "cisne": "Reina Sigma: bonos de poder, velocidad, área y olfato; parte con el Sable del roto",
+    "tricahue": "Zi'Appunta: +10% de velocidad y +25% de olfato",
+    "huina": "Gran Alborotador: +20% de velocidad y +30% de lucas",
+    "lechuza": "Eeta Lunar: +2 de armadura",
+    "quique": "Santa Ladonna: 70% menos de espera en todas las armas",
+    "nandu": "Gazebo: +50% de velocidad",
+    "coipo": "Chula-Reh: parte con 7 usos de Otra mano más",
+    "chilla": "Tipo del espacio: +40% de velocidad"
   },
   "logros": {
     "niSeInmuto": { "nombre": "Ni se inmutó", "desc": "Sobrevivir un Temblor sin moverte" },

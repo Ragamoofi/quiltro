@@ -69,7 +69,7 @@ describe('content data', () => {
     expect(JEFES).toHaveLength(4);
     expect(EVOLUCIONES).toHaveLength(35);
     expect(MEJORAS).toHaveLength(24);
-    expect(PERSONAJES).toHaveLength(26);
+    expect(PERSONAJES).toHaveLength(34);
   });
 
   it('evolutions reference real weapons and passives (some need none)', () => {

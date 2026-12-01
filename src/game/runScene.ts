@@ -214,6 +214,7 @@ export class RunScene implements Scene {
     this.rerolls = LEVEL_UP.startingRerolls + lo.meta.rerolls;
     this.banishes += lo.meta.banishes ?? 0;
     this.skips += lo.meta.skips ?? 0;
+    this.rerolls += lo.character.mods.extraRerolls ?? 0;
     this.cards = LEVEL_UP.cards + lo.meta.cards;
     this.revives = lo.meta.revives + (lo.character.mods.extraRevives ?? 0);
     this.extraReviveAt = lo.character.mods.extraReviveAt ?? 0;
