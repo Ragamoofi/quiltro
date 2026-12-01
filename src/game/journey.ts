@@ -204,7 +204,8 @@ export class Journey {
     ctx.progress.bosses++;
     ctx.stats.bossesBeaten.push(boss.def.id);
     // Rain of food and the golden box.
-    ctx.food.dropValue(120 + 60 * ctx.progress.bosses, boss.x, boss.y, ctx, 50);
+    // In a level a boss leaves only its box, as in the document.
+    if (!this.level) ctx.food.dropValue(120 + 60 * ctx.progress.bosses, boss.x, boss.y, ctx, 50);
     ctx.food.drop('cajaDorada', boss.x, boss.y, ctx);
     ctx.telegraphs.clear();
     ctx.shots.clear();

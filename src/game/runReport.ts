@@ -43,6 +43,7 @@ export function runResult(ctx: RunContext, km: number, zones: string[], victory:
     kills: ctx.stats.kills - r.kills,
     bosses: ctx.progress.bosses - r.bosses,
     bossesBeaten: ctx.stats.bossesBeaten,
+    chests: ctx.stats.chests,
     zones,
     killsBy,
     sopaipillas: ctx.stats.food - r.food,

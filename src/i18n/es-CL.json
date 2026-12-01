@@ -14,6 +14,7 @@
     "lema": "Un quiltro. 4.300 km de Chile. Puro aguante."
   },
   "ui": {
+    "cofreLucas": "+{n} lucas",
     "pelada": "¡Llegó La Pelada!",
     "meta": "¡Sobreviviste los 30 minutos!",
     "viajar": "¡Viajar!",
@@ -288,7 +289,7 @@
   "enemigos": {
     "zancudoNorte": "Zancudo",
     "zancudoBravo": "Zancudo bravo",
-    "pericote": "Pericote",
+    "pericote": "Rata del puerto",
     "guanacoBravo": "Guanaco bravo",
     "chonchonDesierto": "Chonchón",
     "loboArica": "Lobo de Arica",
@@ -296,9 +297,9 @@
     "joteGigante": "Jote gigante",
     "pumaNorte": "Puma",
     "basiliscoNorte": "Basilisco",
-    "camahuetoViejo": "Camahueto viejo",
-    "florDesierto": "Desierto florido",
-    "microDesierto": "Micro sin frenos",
+    "momiaChinchorro": "Momia chinchorro",
+    "florDesierto": "Añañuca",
+    "copaoCarnivoro": "Copao carnívoro",
     "enjambreZancudos": "Nube de zancudos",
     "enjambreChonchones": "Bandada de chonchones",
     "zancudoLuminoso": "Zancudo luminoso",
@@ -307,7 +308,7 @@
     "basiliscoJefe": "Basilisco mayor",
     "joteJefe": "Rey jote",
     "pumaJefe": "Puma bravo",
-    "camahuetoJefe": "Camahueto mayor",
+    "momiaMayor": "Momia mayor",
     "laPelada": "La Pelada",
     "zancudo": "Zancudo",
     "jote": "Jote",

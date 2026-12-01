@@ -37,9 +37,9 @@ export const ENEMIGOS_OLEADA: readonly EnemyDef[] = [
   enemy('joteGigante', 'jote', 270, 10, 140, 0.1, 2.5),
   enemy('pumaNorte', 'puma', 180, 14, 130, 0.8, 2),
   enemy('basiliscoNorte', 'basilisco', 500, 20, 80, 0, 3),
-  enemy('camahuetoViejo', 'camahueto', 500, 20, 80, 0, 3),
-  enemy('florDesierto', 'tempanito', 30, 1, 20, 1, 2, perLevel),
-  enemy('microDesierto', 'micro', 500, 20, 80, 0, 3),
+  enemy('momiaChinchorro', 'momia', 500, 20, 80, 0, 3),
+  enemy('florDesierto', 'ananuca', 30, 1, 20, 1, 2, perLevel),
+  enemy('copaoCarnivoro', 'copao', 500, 20, 80, 0, 3),
   enemy('enjambreZancudos', 'zancudo', 1, 1, 0, 1, 1, swarm),
   enemy('enjambreChonchones', 'chonchon', 10, 5, 0, 0, 1.5, swarm),
   // Wave bosses: they drop a box. The two shining mosquitoes have no figures in the document (estimate).
@@ -50,9 +50,9 @@ export const ENEMIGOS_OLEADA: readonly EnemyDef[] = [
   enemy('basiliscoJefe', 'basilisco', 150, 20, 160, 0, 50, perLevel),
   enemy('joteJefe', 'jote', 500, 20, 140, 0, 25, perLevel),
   enemy('pumaJefe', 'puma', 200, 20, 130, 0.1, 30, perLevel),
-  enemy('camahuetoJefe', 'camahueto', 250, 20, 80, 0, 25, perLevel),
+  enemy('momiaMayor', 'momia', 250, 20, 80, 0, 25, perLevel),
   // The Reaper: at 30:00, and one more every minute.
-  enemy('laPelada', 'chonchon', 655350, 65535, 520, 0, 0, { ...perLevel, immortal: true }),
+  enemy('laPelada', 'pelada', 655350, 65535, 520, 0, 0, { ...perLevel, immortal: true }),
 ];
 
 export type EventoOleada = 'enjambre' | 'fantasmas' | 'flores';
@@ -79,9 +79,9 @@ const LOC = 'loboCano';
 const JOT = 'joteGigante';
 const PUM = 'pumaNorte';
 const BAS = 'basiliscoNorte';
-const CAM = 'camahuetoViejo';
+const CAM = 'momiaChinchorro';
 const FLO = 'florDesierto';
-const MIC = 'microDesierto';
+const MIC = 'copaoCarnivoro';
 
 function w(enemies: string[], min: number, interval: number, more: Omit<OleadaDef, 'enemies' | 'min' | 'interval'> = {}): OleadaDef {
   return { enemies, min, interval, ...more };
@@ -109,7 +109,7 @@ export const OLEADAS_NORTE: readonly OleadaDef[] = [
   w([CAM], 20, 1),
   w([CAM, LOB], 60, 0.5, { bosses: ['zancudoPlateado'] }),
   w([CAM, LOC], 100, 0.5),
-  w([CAM, LOB, JOT], 100, 0.1, { bosses: ['camahuetoJefe'], events: ['enjambre'] }),
+  w([CAM, LOB, JOT], 100, 0.1, { bosses: ['momiaMayor'], events: ['enjambre'] }),
   w([FLO, MIC, ZB], 300, 0.1, { bosses: ['basiliscoCofre'] }),
   w([FLO, CAM], 200, 0.1, { bosses: ['zancudoLuminoso'] }),
   w([FLO, CAM, MIC], 300, 0.1, { bosses: ['zancudoPlateado'] }),

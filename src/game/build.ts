@@ -466,6 +466,14 @@ export class Build {
     });
   }
 
+  /** One level-up card for every carried weapon or trait that can still grow (what a box gives). */
+  upgradable(): Offer[] {
+    return [
+      ...this.weapons.filter((w) => w.level < w.def.maxLevel).map((w): Offer => ({ kind: 'weapon', id: w.def.id, rarity: 'comun', toLevel: w.level + 1 })),
+      ...this.traits.filter((t) => t.level < t.def.maxLevel).map((t): Offer => ({ kind: 'trait', id: t.def.id, rarity: 'comun', toLevel: t.level + 1 })),
+    ];
+  }
+
   /** Applies a weapon/trait/evolution card. Heal and lucas are handled by the run. */
   apply(offer: Offer): void {
     if (offer.kind === 'evolution') {

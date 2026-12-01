@@ -37,6 +37,10 @@ const LOOKS: Readonly<Record<string, EnemyLook>> = {
   tempanito: { sprite: 'tempanito', anim: 'deslizar', particles: ['i', 'W'], radius: 4, hover: 5 },
   chingue: { sprite: 'chingue', anim: 'correr', particles: ['K', 'w', 'k'], radius: 5, hover: 5 },
   puma: { sprite: 'puma', anim: 'caminar', attack: 'saltar', particles: ['o', 'n', 'C'], radius: 7, hover: 6 },
+  ananuca: { sprite: 'ananuca', anim: 'mecerse', particles: ['r', 'p', 'y', 'v'], radius: 5, hover: 6 },
+  momia: { sprite: 'momia', anim: 'caminar', particles: ['o', 'd', 'K'], radius: 7, hover: 9 },
+  copao: { sprite: 'copao', anim: 'morder', particles: ['v', 'r', 'W'], radius: 9, hover: 9 },
+  pelada: { sprite: 'pelada', anim: 'flotar', particles: ['k', 'K', 'W'], radius: 11, hover: 13 },
   parte: { sprite: 'zancudo', anim: 'volar', particles: ['W'], radius: 12, hover: 0 },
 };
 

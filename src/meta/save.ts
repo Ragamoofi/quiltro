@@ -75,7 +75,7 @@ export interface SaveData {
   achievements: string[];
   /** Palette char of the bandana colour chosen (unlocked by achievements). */
   bandana: string;
-  totals: { runs: number; kills: number; sopaipillas: number; palomas: number; lucasEarned: number };
+  totals: { runs: number; kills: number; sopaipillas: number; palomas: number; lucasEarned: number; chests?: number };
   best: { km: number; city: string };
   /** Zones reached at least once (first time pays +100 lucas). */
   zonesReached: string[];
@@ -239,4 +239,9 @@ export function importCode(code: string): SaveData | null {
   } catch {
     return null;
   }
+}
+
+/** Boxes opened ever. Saves from before the count that already travelled are not new. */
+export function chestsOpened(save: { totals: { runs: number; chests?: number } }): number {
+  return save.totals.chests ?? (save.totals.runs > 0 ? 6 : 0);
 }

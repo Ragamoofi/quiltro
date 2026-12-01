@@ -121,14 +121,19 @@ export const RARITY = [
   { id: 'legendaria', chance: 0.01, mult: 3, weaponDamage: 0.7, weaponCooldown: -0.15, weaponExtra: 1 },
 ] as const;
 
+/** Boxes, as the document's chests. */
 export const CAJA = {
   spinSeconds: 2.5,
-  /** Rewards: 1, 3 or 5 upgrades with these odds. */
-  rewards: [
-    { count: 1, chance: 0.7 },
-    { count: 3, chance: 0.25 },
-    { count: 5, chance: 0.05 },
-  ],
+  /** Base odds of 5 and of 3 upgrades (rolled in that order, × luck); otherwise 1. */
+  chance5: 0.03,
+  chance3: 0.1,
+  /** The first boxes of a brand-new save are always these. */
+  primeras: [1, 1, 3, 1, 1, 5],
+  /** Base lucas (before greed) by number of upgrades. */
+  oro: { 1: [100, 200], 3: [300, 600], 5: [500, 1000] },
+  /** A box evolves a weapon from this time on (and in the stage's very first minutes). */
+  evolucionDesde: 600,
+  primerCofreHasta: 120,
 } as const;
 
 export const FIRST_ZONE_BONUS_LUCAS = 100;

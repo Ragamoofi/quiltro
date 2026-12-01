@@ -35,26 +35,45 @@ export function replacementFor(ctx: RunContext, offers: readonly Offer[]): Offer
   );
 }
 
-/** Rolls and applies what comes out of the Caja del Almacén. */
-export function rollCaja(ctx: RunContext, golden: boolean): { rewards: Offer[]; evolution: ReturnType<RunContext['build']['evolutionReady']> } {
-  const roll = ctx.rngCards.weighted(CAJA.rewards.map((r) => r.chance));
-  let count: number = CAJA.rewards[roll]?.count ?? 1;
-  if (golden) count = Math.max(3, count);
+/** How many upgrades the next box gives: 5, then 3, each rolled × luck; otherwise 1. */
+function boxSize(ctx: RunContext): 1 | 3 | 5 {
+  const fixed = CAJA.primeras[ctx.chestsBefore + (ctx.stats.chests || 0)];
+  if (fixed !== undefined) return fixed;
+  if (ctx.rngCards.chance(Math.min(1, CAJA.chance5 * ctx.mods.luck))) return 5;
+  return ctx.rngCards.chance(Math.min(1, CAJA.chance3 * ctx.mods.luck)) ? 3 : 1;
+}
+
+/**
+ * Rolls and applies what comes out of the Caja del Almacén: upgrades of things already carried (an
+ * evolution first, when its time has come), lucas, and bags of 25 when nothing is left to improve.
+ */
+export function rollCaja(ctx: RunContext): { rewards: Offer[]; evolution: ReturnType<RunContext['build']['evolutionReady']>; gold: number } {
+  const size = boxSize(ctx);
+  // Old checkpoints have no count yet.
+  ctx.stats.chests = (ctx.stats.chests || 0) + 1;
   const rewards: Offer[] = [];
-  // An evolution, if one is ready, always comes out first.
-  const evo = ctx.build.evolutionReady();
+  const canEvolve = ctx.time >= CAJA.evolucionDesde || ctx.time < CAJA.primerCofreHasta;
+  const evo = canEvolve ? ctx.build.evolutionReady() : undefined;
   if (evo) {
     const offer: Offer = { kind: 'evolution', id: evo.weapon, evolution: evo.id, rarity: 'legendaria' };
     ctx.build.apply(offer);
     rewards.push(offer);
-    count = Math.max(1, count - 1);
   }
-  for (let i = 0; i < count; i++) {
-    const offer = ctx.build.offers(ctx.rngCards, 1)[0];
-    if (!offer) break;
-    ctx.build.apply(offer);
+  while (rewards.length < size) {
+    const pool = ctx.build.upgradable();
+    let offer: Offer;
+    if (pool.length > 0) {
+      offer = ctx.rngCards.pick(pool);
+      ctx.build.apply(offer);
+    } else {
+      offer = { kind: 'lucas', rarity: 'comun' };
+      ctx.progress.lucas += LUCAS_CARD;
+    }
     rewards.push(offer);
   }
+  const [lo, hi] = CAJA.oro[size];
+  const gold = Math.round(ctx.rngCards.range(lo, hi) * (1 + ctx.mods.greed));
+  ctx.progress.lucas += gold;
   ctx.refreshMods();
-  return { rewards, evolution: evo };
+  return { rewards, evolution: evo, gold };
 }
