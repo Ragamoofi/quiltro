@@ -623,8 +623,13 @@ export class Enemies {
 
   /** A weapon hit: rolls the critical, then applies damage. */
   hit(e: Enemy, base: number, fromX: number, fromY: number, knock: number, ctx: RunContext, source: string): void {
-    const crit = ctx.rng.chance(ctx.mods.critChance);
-    this.damage(e, base * (ctx.fair?.weaponMultiplier(source) ?? 1) * (crit ? PLAYER_BASE.critMultiplier + ctx.mods.critDamage : 1), crit, fromX, fromY, knock * (1 + ctx.mods.knockMult), ctx, source);
+    // The document: each weapon has its own knockback, and some have their own critical hits (× luck).
+    const def = ctx.build.weapon(source)?.def;
+    const own = def?.base.crit;
+    const ownCrit = !!own && ctx.rng.chance(Math.min(1, own[0] * ctx.mods.luck));
+    const crit = ownCrit || ctx.rng.chance(ctx.mods.critChance);
+    const mult = ownCrit && own ? own[1] : PLAYER_BASE.critMultiplier;
+    this.damage(e, base * (ctx.fair?.weaponMultiplier(source) ?? 1) * (crit ? mult + ctx.mods.critDamage : 1), crit, fromX, fromY, knock * (def?.base.knockback ?? 1) * (1 + ctx.mods.knockMult), ctx, source);
   }
 
   damage(e: Enemy, amount: number, crit: boolean, fromX: number, fromY: number, knock: number, ctx: RunContext, source: string): void {

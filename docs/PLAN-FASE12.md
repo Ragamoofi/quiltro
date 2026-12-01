@@ -113,3 +113,7 @@ Regla del usuario: acoplar nuestros enemigos a los del documento y crear los que
 | La Parca | La Pelada (nuevo) |
 
 Sin usar en este nivel, para sus niveles (12.7): paloma, micro, colectivo, gaviota (Santiago y Valparaíso), camahueto (Sur), témpano y chingue (Patagonia).
+
+## Avance 12.3b (2026-12-01)
+
+Hecho: empuje y críticos propios de cada arma, perforación de la Rayuela, el Elástico dispara al más cercano, la Cacerola es un aura continua. Pendiente: intervalo entre proyectiles en el resto, probabilidad del Pentagrama, ¡Guau! como Lanceta. El bot experto sigue muriendo entre los minutos 1 y 5 (6 partidas, media 3,4): revisar la causa (arma inicial, daño por contacto, conducta del bot) antes de tocar cifras del documento.
