@@ -77,7 +77,7 @@ Rarezas de cartas, pilares y cualquier regla que cambie el equilibrio del docume
 
 ## Orden de trabajo (rama `fase12`)
 1. **12.1 Estadísticas** (parte hecha).
-2. **12.2 Experiencia, pasivas y huecos 6+6** (curva exacta, 23 pasivas con sus valores).
+2. **12.2 Experiencia, pasivas y huecos 6+6** — HECHA: curva exacta, +100 % en los niveles 20 y 40, tope de 400 piezas con gema única, 240 ms de invulnerabilidad, las 23 pasivas con niveles, valores y rarezas, 6 armas y 6 pasivas, sin rarezas de cartas ni pilares. Pendiente de esas pasivas: la fiebre (12.5) y que el encanto sea un número de enemigos por oleada (12.4, hoy sube un poco la aparición). Limpiar el código viejo que ya no se usa (anillo del cascabel, perritos).
 3. **12.3 Armas con sus niveles** (las 16 equivalencias).
 4. **12.4 Nivel 1 completo de 30 minutos**: oleadas, jefes, cofres, evoluciones, La Pelada y desbloqueo del nivel 2. **Primer punto publicable.**
 5. 12.5 Cofres, faroles y mejoras permanentes.

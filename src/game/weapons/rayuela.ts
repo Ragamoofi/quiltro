@@ -80,7 +80,7 @@ export class Rayuela implements Weapon {
       for (let i = 0; i < n.count; i++) this.launch(p.x, p.y - 8, base + (i - (n.count - 1) / 2) * FAN);
       ctx.sfx.play('golpe', { pitch: 0.6 });
     }
-    const speed = px(SPEED);
+    const speed = (px(SPEED) * ctx.mods.projSpeedMult);
     for (const tj of this.pool) {
       if (!tj.active) continue;
       tj.prevX = tj.x;

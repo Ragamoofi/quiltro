@@ -215,7 +215,7 @@ export class LevelUpView {
     const iconTex = anim('icono', text.icon).textures[0];
     const icon = new Sprite(iconTex);
     icon.scale.set(2);
-    const rarity = new PixelText(t(`rareza.${offer.rarity}`), { color: style.bandText, outline: null });
+    const rarity = new PixelText(t(`tipoCarta.${offer.kind}`), { color: style.bandText, outline: null });
     rarity.position.set(Math.round((w - rarity.width) / 2), 3 + Math.round((BAND - rarity.height) / 2));
     const keyHint = new PixelText(String(index + 1), { color: style.soft, outline: null });
     const pad = 6;

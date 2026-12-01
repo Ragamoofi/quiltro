@@ -57,38 +57,8 @@ describe('íconos', () => {
 });
 
 describe('Fase 9.5: pasivas nuevas', () => {
-  it('each one adds up through the build stats', () => {
-    const b = new Build('volantin');
-    raise(b, 'colmillo', 'trait', 2);
-    raise(b, 'colaAlegre', 'trait', 3);
-    raise(b, 'siesta', 'trait', 2);
-    raise(b, 'hambreDeLunes', 'trait', 1);
-    const s = b.stats();
-    // Colmillo ×2 = +10 points of crit on top of the base 5 (Garra has only 2 points: no bonus yet).
-    expect(s.critChance).toBeCloseTo(0.05 + 0.1);
-    expect(s.killHaste).toBeCloseTo(0.18);
-    expect(s.restRegen).toBeCloseTo(3);
-    // Hambre de lunes +8 %, and the Olfato pillar wakes up (1 + 3 = 4 points): +10 %.
-    expect(s.xpMult).toBeCloseTo(1 + 0.08 + 0.1);
-  });
 
-  it('rarity scales them like the other traits', () => {
-    const b = new Build('volantin');
-    b.apply({ kind: 'trait', id: 'siesta', rarity: 'epica', toLevel: 1 });
-    expect(b.stats().restRegen).toBeCloseTo(3);
-    b.apply({ kind: 'trait', id: 'cascabel', rarity: 'rara', toLevel: 1 });
-    expect(b.stats().bell).toBeCloseTo(1.5);
-  });
 
-  it('Manada chica brings a dog at levels 1, 3 and 5', () => {
-    const b = new Build('volantin');
-    const pets: number[] = [];
-    for (let l = 1; l <= 5; l++) {
-      raise(b, 'manadaChica', 'trait', l);
-      pets.push(b.stats().pets);
-    }
-    expect(pets).toEqual([1, 1, 2, 2, 3]);
-  });
 
   it('the new traits all have a card text and belong to a pillar', () => {
     for (const id of ['colmillo', 'colaAlegre', 'siesta', 'hambreDeLunes', 'cascabel', 'manadaChica']) {

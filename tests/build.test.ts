@@ -29,36 +29,34 @@ describe('build', () => {
     expect(b.numbers('volantin').damage).toBeCloseTo(20 * 1.25 * 1.35);
   });
 
-  it('traits stack, rarity scales them, cooldowns have a floor', () => {
+  it('passives stack level by level and the cooldown has a floor', () => {
     const b = new Build();
     levelUp(b, 'pataDePerro', 'trait');
-    levelUp(b, 'pataDePerro', 'trait', 'rara');
-    expect(b.stats().speedMult).toBeCloseTo(1 + 0.08 + 0.12);
+    levelUp(b, 'pataDePerro', 'trait');
+    expect(b.stats().speedMult).toBeCloseTo(1.2);
     for (let i = 0; i < 5; i++) levelUp(b, 'alTiro', 'trait');
     expect(b.stats().cooldownMult).toBeCloseTo(0.6);
   });
 
-  it('La jauría gives +1 at levels 2 and 4 to every weapon, also the ones without projectiles', () => {
+  it('La jauría (Duplicador) gives +1 per level, twice, to every weapon; the bark barks harder', () => {
     const b = new Build();
-    levelUp(b, 'laJauria', 'trait');
-    expect(b.stats().projectiles).toBe(0);
     levelUp(b, 'laJauria', 'trait');
     expect(b.stats().projectiles).toBe(1);
     expect(b.numbers('volantin').count).toBe(2);
     for (const id of ['pandero', 'cacerola', 'cables', 'chaya']) expect(b.numbers(id).count, id).toBe(2);
     levelUp(b, 'laJauria', 'trait');
     levelUp(b, 'laJauria', 'trait');
+    expect(b.trait('laJauria')?.level).toBe(2);
     expect(b.stats().projectiles).toBe(2);
-    // The bark throws nothing: it barks harder instead.
     expect(b.numbers('guau').count).toBe(1);
     expect(b.numbers('guau').damage).toBeGreaterThan(new Build().numbers('guau').damage);
   });
 
-  it('offers distinct cards and respects the 4 + 4 slots', () => {
+  it('offers distinct cards and respects the 6 + 6 slots', () => {
     const b = new Build();
     const rng = new Rng(3);
-    for (const id of ['trompo', 'cables', 'chaya']) levelUp(b, id);
-    for (const id of ['choro', 'cachai', 'olfato', 'alTiro']) levelUp(b, id, 'trait');
+    for (const id of ['trompo', 'cables', 'chaya', 'fuegos', 'rayuela']) levelUp(b, id);
+    for (const id of ['choro', 'cachai', 'olfato', 'alTiro', 'vuelto', 'mate']) levelUp(b, id, 'trait');
     for (let i = 0; i < 50; i++) {
       const offers = b.offers(rng, 3);
       expect(offers).toHaveLength(3);
@@ -84,12 +82,12 @@ describe('build', () => {
   it('fills with food and lucas when everything is maxed', () => {
     const b = new Build();
     for (const w of b.weapons) w.level = w.def.maxLevel;
-    for (const id of ['trompo', 'cables', 'chaya']) {
+    for (const id of ['trompo', 'cables', 'chaya', 'fuegos', 'rayuela']) {
       levelUp(b, id);
       const w = b.weapon(id);
       if (w) w.level = w.def.maxLevel;
     }
-    for (const id of ['choro', 'cachai', 'olfato', 'alTiro']) {
+    for (const id of ['choro', 'cachai', 'olfato', 'alTiro', 'vuelto', 'mate']) {
       levelUp(b, id, 'trait');
       const t = b.trait(id);
       if (t) t.level = t.def.maxLevel;
@@ -98,30 +96,18 @@ describe('build', () => {
     expect(kinds.every((k) => k === 'heal' || k === 'lucas')).toBe(true);
   });
 
-  it('rarity follows the GDD odds roughly', () => {
+  it('there are no card rarities: every card is a plain one', () => {
     const b = new Build();
     const rng = new Rng(77);
-    const n = 20000;
-    let legend = 0;
-    let common = 0;
-    for (let i = 0; i < n; i++) {
-      const r = b.rollRarity(rng);
-      if (r === 'legendaria') legend++;
-      if (r === 'comun') common++;
-    }
-    expect(common / n).toBeGreaterThan(0.67);
-    expect(common / n).toBeLessThan(0.73);
-    expect(legend / n).toBeLessThan(0.02);
+    for (let i = 0; i < 200; i++) expect(b.rollRarity(rng)).toBe('comun');
   });
 });
 
 describe('card texts', () => {
-  it('shows exact numbers scaled by rarity', () => {
-    expect(cardText({ kind: 'trait', id: 'pataDePerro', rarity: 'comun', toLevel: 1 }).effect).toBe('+8% velocidad');
-    expect(cardText({ kind: 'trait', id: 'pataDePerro', rarity: 'epica', toLevel: 2 }).effect).toBe('+16% velocidad');
-    expect(cardText({ kind: 'trait', id: 'laOnce', rarity: 'comun', toLevel: 1 }).effect).toBe(
-      '+20 vida máxima, +0,3 vida/s',
-    );
+  it('shows the exact numbers of the level being taken', () => {
+    expect(cardText({ kind: 'trait', id: 'pataDePerro', rarity: 'comun', toLevel: 1 }).effect).toBe('+10% velocidad');
+    expect(cardText({ kind: 'trait', id: 'laOnce', rarity: 'comun', toLevel: 2 }).effect).toBe('+20% vida máxima');
+    expect(cardText({ kind: 'trait', id: 'manadaChica', rarity: 'comun', toLevel: 1 }).effect).toContain('desde el próximo nivel');
     expect(cardText({ kind: 'weapon', id: 'volantin', rarity: 'comun', toLevel: 2 }).effect).toBe('+1 volantín');
     expect(cardText({ kind: 'weapon', id: 'volantin', rarity: 'comun', toLevel: 3 }).level).toBe('Nivel 2 → 3');
   });

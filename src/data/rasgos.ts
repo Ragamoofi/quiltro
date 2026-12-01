@@ -1,53 +1,42 @@
-/** Traits (pasivas). Effect per level, up to 5 (GDD "Rasgos"). */
+/**
+ * Passives: the 23 of the mechanics document, in its order, each with our Chilean name. Values,
+ * maximum levels and rarity (the weight in the draw: 100 = 1) are the document's.
+ * See docs/PLAN-FASE12.md for the equivalences.
+ */
 export interface TraitEffect {
-  /** Multipliers as fractions: 0.08 = +8 %. */
-  readonly speedMult?: number;
-  readonly armor?: number;
-  readonly maxHp?: number;
-  /** HP per second. */
-  readonly regen?: number;
-  readonly areaMult?: number;
+  /** Fractions: 0.1 = +10 %. Might, area, movement, cooldown (negative), pickup radius. */
   readonly damageMult?: number;
+  readonly areaMult?: number;
+  readonly speedMult?: number;
   readonly cooldownMult?: number;
   readonly pickupMult?: number;
-  /** Extra projectiles for all weapons, only at the listed levels. */
-  readonly projectilesAtLevels?: readonly number[];
-  /** Added to the critical chance (0.05 = +5 points). */
-  readonly critChance?: number;
-  /** Speed bonus for 2 s after every enemy taken down (Cola alegre). */
-  readonly killHaste?: number;
-  /** HP per second while standing still (Siesta). */
-  readonly restRegen?: number;
-  /** Extra experience from food (Hambre de lunes). */
+  readonly armor?: number;
+  /** Share of the base life added. */
+  readonly maxHpMult?: number;
+  /** HP per second. */
+  readonly regen?: number;
+  /** Experience from food (Growth). */
   readonly xpMult?: number;
-  /** Cascabel: each point widens the ring in which enemies are pushed away. */
-  readonly bell?: number;
-  /** Mate: HP healed for every piece of food picked up. */
-  readonly foodHeal?: number;
-  /** Poncho: fraction of the damage from enemy projectiles that does not get through. */
-  readonly shotArmor?: number;
-  /** Chasquilla: added to the critical multiplier (2 → 2,2…). */
-  readonly critDamage?: number;
-  /** Gorro de lana: seconds of invulnerability added after a hit. */
-  readonly invulnerability?: number;
-  /** Cuchara de palo: fraction added to the knockback of every hit. */
-  readonly knockMult?: number;
-  /** Cachaña: luck, makes the rarer cards show up more often. */
-  readonly luck?: number;
-  /** Vuelto: more lucas from the trip (0,1 = +10 %). */
+  /** Lucas (Greed). */
   readonly greed?: number;
-  /** Mal de ojo: more and tougher enemies, and so more food (0,1 = +10 %). */
+  /** More and tougher enemies (Curse). */
   readonly curse?: number;
-  /** Espina de cactus: damage thrown back at whatever is near when the dog is hit. */
-  readonly thorns?: number;
-  /** Cinta roja: share of the enemies that arrive unable to hurt (0,03 = 3 %). */
-  readonly disarm?: number;
-  /** Sobremesa: longer lasting weapon effects. */
+  /** Speed of what the weapons throw. */
+  readonly projSpeedMult?: number;
+  /** How long weapon effects last. */
   readonly durationMult?: number;
-  /** La yapa: chance of keeping the use when rerolling, banishing or skipping. */
-  readonly conservation?: number;
-  /** Manada chica: one more friendly dog (bites on its own) at each listed level. */
-  readonly petsAtLevels?: readonly number[];
+  /** Luck as a fraction of the 100 %. */
+  readonly luck?: number;
+  /** Extra projectiles for every weapon. */
+  readonly projectiles?: number;
+  /** Extra lives. */
+  readonly revives?: number;
+  /** Seconds of invulnerability after a hit. */
+  readonly invulnerability?: number;
+  /** Charm: flat increase of the enemies of a wave. */
+  readonly charm?: number;
+  /** Longer gold fever. */
+  readonly fever?: number;
 }
 
 export interface TraitDef {
@@ -55,38 +44,58 @@ export interface TraitDef {
   /** i18n keys under `rasgos.<id>` (nombre, carta). */
   readonly i18n: string;
   readonly maxLevel: number;
-  /** How often it shows up among the new cards (1 = as usual): utility passives are rarer. */
-  readonly weight?: number;
-  readonly perLevel: TraitEffect;
+  /** Draw weight: the document's rarity divided by 100. */
+  readonly weight: number;
+  /** What each level adds… */
+  readonly perLevel?: TraitEffect;
+  /** …or what each level adds when they are not all the same (one entry per level). */
+  readonly levels?: readonly TraitEffect[];
 }
 
-export const MAX_TRAITS = 4;
+/** What taking `level` (1-based) of a passive adds. */
+export function traitEffect(def: TraitDef, level: number): TraitEffect {
+  return def.levels?.[level - 1] ?? def.perLevel ?? {};
+}
+
+/** Rings and medallions: nothing on the first level, the same bonus on the other eight. */
+const ring = (e: TraitEffect): TraitEffect[] => [{}, ...Array.from({ length: 8 }, () => e)];
+/** Caja de Torrona: +4 % at level 1, +3 % from 2 to 8, and a full curse at 9. */
+const torrona = (v: number): TraitEffect => ({ damageMult: v, projSpeedMult: v, durationMult: v, areaMult: v });
+
+const T = (id: string, weight: number, maxLevel: number, how: { perLevel?: TraitEffect; levels?: readonly TraitEffect[] }): TraitDef => ({
+  id,
+  i18n: `rasgos.${id}`,
+  weight,
+  maxLevel,
+  ...how,
+});
 
 export const RASGOS: readonly TraitDef[] = [
-  { id: 'pataDePerro', i18n: 'rasgos.pataDePerro', maxLevel: 5, perLevel: { speedMult: 0.08 } },
-  { id: 'chalequito', i18n: 'rasgos.chalequito', maxLevel: 5, perLevel: { armor: 1 } },
-  { id: 'laOnce', i18n: 'rasgos.laOnce', maxLevel: 5, perLevel: { maxHp: 20, regen: 0.3 } },
-  { id: 'cachai', i18n: 'rasgos.cachai', maxLevel: 5, perLevel: { areaMult: 0.1 } },
-  { id: 'choro', i18n: 'rasgos.choro', maxLevel: 5, perLevel: { damageMult: 0.1 } },
-  { id: 'laJauria', i18n: 'rasgos.laJauria', maxLevel: 5, perLevel: { projectilesAtLevels: [2, 4] } },
-  { id: 'alTiro', i18n: 'rasgos.alTiro', maxLevel: 5, perLevel: { cooldownMult: -0.08 } },
-  { id: 'olfato', i18n: 'rasgos.olfato', maxLevel: 5, perLevel: { pickupMult: 0.25 } },
-  // Fase 9.5
-  { id: 'colmillo', i18n: 'rasgos.colmillo', maxLevel: 5, perLevel: { critChance: 0.05 } },
-  { id: 'colaAlegre', i18n: 'rasgos.colaAlegre', maxLevel: 5, perLevel: { killHaste: 0.06 } },
-  { id: 'siesta', i18n: 'rasgos.siesta', maxLevel: 5, perLevel: { restRegen: 1.5 } },
-  { id: 'hambreDeLunes', i18n: 'rasgos.hambreDeLunes', maxLevel: 5, perLevel: { xpMult: 0.08 } },
-  { id: 'cascabel', i18n: 'rasgos.cascabel', maxLevel: 5, perLevel: { bell: 1 } },
-  { id: 'manadaChica', i18n: 'rasgos.manadaChica', maxLevel: 5, perLevel: { petsAtLevels: [1, 3, 5] } },
-  // Fase 11.5
-  { id: 'mate', i18n: 'rasgos.mate', maxLevel: 5, perLevel: { foodHeal: 0.04 } },
-  { id: 'poncho', i18n: 'rasgos.poncho', maxLevel: 5, perLevel: { shotArmor: 0.12 } },
-  { id: 'chasquilla', i18n: 'rasgos.chasquilla', maxLevel: 5, perLevel: { critDamage: 0.2 } },
-  { id: 'gorroDeLana', i18n: 'rasgos.gorroDeLana', maxLevel: 5, perLevel: { invulnerability: 0.1 } },
-  { id: 'cucharaDePalo', i18n: 'rasgos.cucharaDePalo', maxLevel: 5, perLevel: { knockMult: 0.15 } },
-  { id: 'cachana', i18n: 'rasgos.cachana', maxLevel: 5, perLevel: { luck: 1.5 } },
-  // Fase 12.1: the rest of the numbers a trip can grow.
-  { id: 'vuelto', i18n: 'rasgos.vuelto', maxLevel: 5, weight: 0.7, perLevel: { greed: 0.1 } },
-  { id: 'malDeOjo', i18n: 'rasgos.malDeOjo', maxLevel: 5, weight: 0.4, perLevel: { curse: 0.1 } },
-  { id: 'sobremesa', i18n: 'rasgos.sobremesa', maxLevel: 5, weight: 1, perLevel: { durationMult: 0.1 } },
+  T('choro', 1, 5, { perLevel: { damageMult: 0.1 } }),
+  T('chalequito', 1, 5, { perLevel: { armor: 1 } }),
+  T('cachai', 1, 5, { perLevel: { areaMult: 0.1 } }),
+  T('colaAlegre', 1, 5, { perLevel: { projSpeedMult: 0.1 } }),
+  T('sobremesa', 1, 5, { perLevel: { durationMult: 0.1 } }),
+  T('olfato', 1, 5, { perLevel: { pickupMult: 0.25 } }),
+  T('cachana', 1, 5, { perLevel: { luck: 0.1 } }),
+  T('laOnce', 0.9, 5, { perLevel: { maxHpMult: 0.2 } }),
+  T('mate', 0.9, 5, { perLevel: { regen: 0.2 } }),
+  T('hambreDeLunes', 0.7, 5, { perLevel: { xpMult: 0.08 } }),
+  T('vuelto', 0.7, 5, { perLevel: { greed: 0.1 } }),
+  T('alTiro', 0.5, 5, { perLevel: { cooldownMult: -0.08 } }),
+  T('laJauria', 0.5, 2, { perLevel: { projectiles: 1 } }),
+  T('pataDePerro', 0.5, 5, { perLevel: { speedMult: 0.1 } }),
+  T('malDeOjo', 0.4, 5, { perLevel: { curse: 0.1 } }),
+  T('siesta', 0.4, 2, { perLevel: { revives: 1 } }),
+  T('poncho', 0.4, 9, { levels: [torrona(0.04), ...Array.from({ length: 7 }, () => torrona(0.03)), { curse: 1 }] }),
+  T('gorroDeLana', 0.4, 5, { perLevel: { invulnerability: 0.05 } }),
+  T('cascabel', 0.4, 5, { perLevel: { charm: 10, fever: 0.1 } }),
+  T('manadaChica', 0.1, 9, { levels: ring({ durationMult: 0.05, areaMult: 0.05 }) }),
+  T('colmillo', 0.1, 9, { levels: ring({ curse: 0.05 }) }),
+  // The left medallion compounds: +5 % of life eight times is +47,7 %.
+  T('chasquilla', 0.1, 9, { levels: [{}, ...Array.from({ length: 8 }, (_, i) => ({ regen: 0.1, maxHpMult: 1.05 ** (i + 1) - 1.05 ** i }))] }),
+  T('cucharaDePalo', 0.1, 9, { levels: ring({ curse: 0.05 }) }),
 ];
+
+/** Six weapons and six passives (the document's inventory). */
+export const MAX_TRAITS = 6;

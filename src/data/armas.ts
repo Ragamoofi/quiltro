@@ -48,7 +48,7 @@ export interface WeaponDef {
   readonly evolvesWith: string;
 }
 
-export const MAX_WEAPONS = 4;
+export const MAX_WEAPONS = 6;
 
 /** Volantín orbit numbers (GDD "Dar hilo y el ¡GUAU!"). */
 export const VOLANTIN_ORBIT = {

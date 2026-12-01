@@ -36,6 +36,9 @@ export class Trompo implements Weapon {
   private time = 0;
   private tornado = false;
 
+  /** Speed of the thrown things (Brazal in the document). */
+  private speedMult = 1;
+
   constructor() {
     this.spin = anim('trompo', 'girar');
     for (let i = 0; i < 40; i++) {
@@ -48,6 +51,7 @@ export class Trompo implements Weapon {
   }
 
   update(dt: number, ctx: RunContext): void {
+    this.speedMult = ctx.mods.projSpeedMult;
     this.time += dt;
     const p = ctx.player;
     const n = ctx.build.numbers(this.id, ctx.mods);
@@ -58,7 +62,7 @@ export class Trompo implements Weapon {
         this.launch(p.x, p.y - 8, a + (i - (n.count - 1) / 2) * 0.25, n.bounces);
       }
     }
-    const speed = px(SPEED);
+    const speed = (px(SPEED) * ctx.mods.projSpeedMult);
     // Trompo Tornado: giant tops that drag enemies around them in a spiral.
     const tornado = ctx.build.evolved.has(this.id);
     this.tornado = tornado;
@@ -116,7 +120,7 @@ export class Trompo implements Weapon {
   private launch(x: number, y: number, a: number, bounces: number): void {
     const t = this.pool.find((it) => !it.active);
     if (!t) return;
-    const s = px(SPEED);
+    const s = px(SPEED) * this.speedMult;
     t.active = true;
     t.x = t.prevX = x;
     t.y = t.prevY = y;

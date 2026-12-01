@@ -20,9 +20,18 @@ import { CIUDADES, ZONAS } from '../src/data/zonas.ts';
 import { formatNumber, hasKey, t } from '../src/i18n/index.ts';
 
 describe('balance formulas (GDD)', () => {
-  it('xp to next level', () => {
-    expect(xpToNext(1)).toBe(16); // 5 + 10 + 0.6
-    expect(xpToNext(10)).toBe(165); // 5 + 100 + 60
+  it('xp to next level (curve of the document)', () => {
+    expect(xpToNext(1)).toBe(5);
+    expect(xpToNext(2)).toBe(15);
+    expect(xpToNext(19)).toBe(185);
+    expect(xpToNext(20)).toBe(795);
+    expect(xpToNext(21)).toBe(208);
+    expect(xpToNext(40)).toBe(2855);
+    expect(xpToNext(41)).toBe(471);
+    // Reaching level 20 costs 1.805 in total.
+    let total = 0;
+    for (let l = 1; l < 20; l++) total += xpToNext(l);
+    expect(total).toBe(1805);
   });
 
   it('spawn rate follows the formula', () => {

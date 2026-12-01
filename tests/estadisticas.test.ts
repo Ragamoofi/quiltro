@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { RASGOS } from '../src/data/rasgos.ts';
-import { PILARES } from '../src/data/pilares.ts';
 import { ICON_IDS } from '../src/art/sprites/iconos.ts';
 import { Rng } from '../src/core/rng.ts';
 import { Build, fourthCardChance, MAX_CONSERVATION, MAX_DISARM, ownCardChance } from '../src/game/build.ts';
@@ -13,10 +12,9 @@ const take = (b: Build, id: string, levels = 1): void => {
 };
 
 describe('estadísticas de la Fase 12.1', () => {
-  it('the new passives exist, belong to a pillar and have name, card and icon', () => {
+  it('the new passives exist and have name, card and icon', () => {
     for (const id of NUEVAS) {
       expect(RASGOS.some((r) => r.id === id), id).toBe(true);
-      expect(PILARES.some((p) => p.traits.includes(id)), id).toBe(true);
       expect(hasKey(`rasgos.${id}.nombre`) && hasKey(`rasgos.${id}.carta`), id).toBe(true);
       expect(ICON_IDS, id).toContain(id);
     }

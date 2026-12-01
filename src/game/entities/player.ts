@@ -166,7 +166,7 @@ export class Player {
     this.speedMult = m.speedMult;
     this.armor = PLAYER_BASE.armor + m.armor;
     this.regen = m.regen;
-    const newMax = PLAYER_BASE.maxHp + m.maxHp;
+    const newMax = Math.round((PLAYER_BASE.maxHp + m.maxHp) * m.maxHpMult);
     if (newMax > this.maxHp) this.hp += newMax - this.maxHp;
     this.maxHp = newMax;
     this.hp = Math.min(this.hp, this.maxHp);

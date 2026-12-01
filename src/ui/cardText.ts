@@ -1,7 +1,7 @@
 import { ARMAS } from '../data/armas.ts';
 import { PICKUPS, RARITY } from '../data/balance.ts';
 import { PILLAR_POINTS, pillarOf, pillarTier } from '../data/pilares.ts';
-import { RASGOS } from '../data/rasgos.ts';
+import { RASGOS, traitEffect, type TraitEffect } from '../data/rasgos.ts';
 import { levelUp, type Build, type Offer } from '../game/build.ts';
 import { t } from '../i18n/index.ts';
 
@@ -49,7 +49,6 @@ export function pillarLine(offer: Offer, build: Build): PillarLine | null {
 
 /** Texts for a level-up card, with numbers already scaled by rarity. */
 export function describe(offer: Offer): CardText {
-  const mult = RARITY.find((r) => r.id === offer.rarity)?.mult ?? 1;
   if (offer.kind === 'heal') {
     return { title: t('ui.curar'), level: '', effect: t('ui.curarEfecto', { n: PICKUPS.moteConHuesillo.heal }), flavor: '', icon: 'laOnce' };
   }
@@ -104,39 +103,20 @@ export function describe(offer: Offer): CardText {
 
   const def = RASGOS.find((r) => r.id === offer.id);
   if (!def) return { title: offer.id, level, effect: '', flavor: '', icon: 'olfato' };
-  const p = def.perLevel;
+  const p = traitEffect(def, offer.toLevel);
   const parts: string[] = [];
-  if (p.speedMult) parts.push(t('efectos.speedMult', { n: pct(p.speedMult * mult) }));
-  if (p.armor) parts.push(t('efectos.armor', { n: Math.round(p.armor * mult) }));
-  if (p.maxHp) parts.push(t('efectos.maxHp', { n: fmt(Math.round(p.maxHp * mult)) }));
-  if (p.regen) parts.push(t('efectos.regen', { n: fmt(Math.round(p.regen * mult * 10) / 10) }));
-  if (p.areaMult) parts.push(t('efectos.areaMult', { n: pct(p.areaMult * mult) }));
-  if (p.damageMult) parts.push(t('efectos.damageMult', { n: pct(p.damageMult * mult) }));
-  if (p.cooldownMult) parts.push(t('efectos.cooldownMult', { n: pct(p.cooldownMult * mult) }));
-  if (p.pickupMult) parts.push(t('efectos.pickupMult', { n: pct(p.pickupMult * mult) }));
-  if (p.critChance) parts.push(t('efectos.critChance', { n: pct(p.critChance * mult) }));
-  if (p.killHaste) parts.push(t('efectos.killHaste', { n: pct(p.killHaste * mult) }));
-  if (p.restRegen) parts.push(t('efectos.restRegen', { n: fmt(Math.round(p.restRegen * mult * 10) / 10) }));
-  if (p.xpMult) parts.push(t('efectos.xpMult', { n: pct(p.xpMult * mult) }));
-  if (p.bell) parts.push(t('efectos.bell'));
-  if (p.foodHeal) parts.push(t('efectos.foodHeal', { n: Math.max(1, Math.round(1 / (p.foodHeal * mult))) }));
-  if (p.shotArmor) parts.push(t('efectos.shotArmor', { n: pct(p.shotArmor * mult) }));
-  if (p.critDamage) parts.push(t('efectos.critDamage', { n: pct(p.critDamage * mult) }));
-  if (p.invulnerability) parts.push(t('efectos.invulnerability', { n: fmt(Math.round(p.invulnerability * mult * 10) / 10) }));
-  if (p.knockMult) parts.push(t('efectos.knockMult', { n: pct(p.knockMult * mult) }));
-  if (p.luck) parts.push(t('efectos.luck', { n: fmt(Math.round(p.luck * mult * 10) / 10) }));
-  if (p.greed) parts.push(t('efectos.greed', { n: pct(p.greed * mult) }));
-  if (p.curse) parts.push(t('efectos.curse', { n: pct(p.curse * mult) }));
-  if (p.thorns) parts.push(t('efectos.thorns', { n: fmt(Math.round(p.thorns * mult)) }));
-  if (p.disarm) parts.push(t('efectos.disarm', { n: pct(p.disarm * mult) }));
-  if (p.durationMult) parts.push(t('efectos.durationMult', { n: pct(p.durationMult * mult) }));
-  if (p.conservation) parts.push(t('efectos.conservation', { n: pct(p.conservation * mult) }));
-  if (p.petsAtLevels) parts.push(p.petsAtLevels.includes(offer.toLevel) ? t('efectos.petsAhora') : t('efectos.pets'));
-  if (p.projectilesAtLevels) {
-    parts.push(
-      p.projectilesAtLevels.includes(offer.toLevel) ? t('efectos.projectilesAhora') : t('efectos.projectiles'),
-    );
+  const share: (keyof TraitEffect)[] = ['damageMult', 'areaMult', 'speedMult', 'cooldownMult', 'pickupMult', 'maxHpMult', 'xpMult', 'greed', 'curse', 'projSpeedMult', 'durationMult', 'luck', 'fever'];
+  for (const key of share) {
+    const v = p[key];
+    if (v) parts.push(t(`efectos.${key}`, { n: pct(Math.abs(v)) }));
   }
+  if (p.armor) parts.push(t('efectos.armor', { n: p.armor }));
+  if (p.regen) parts.push(t('efectos.regen', { n: fmt(Math.round(p.regen * 10) / 10) }));
+  if (p.projectiles) parts.push(t('efectos.projectiles', { n: p.projectiles }));
+  if (p.revives) parts.push(t('efectos.revives', { n: p.revives }));
+  if (p.invulnerability) parts.push(t('efectos.invulnerability', { n: Math.round(p.invulnerability * 1000) }));
+  if (p.charm) parts.push(t('efectos.charm', { n: p.charm }));
+  if (parts.length === 0) parts.push(t('efectos.nada'));
   return {
     title: t(`${def.i18n}.nombre`),
     level,

@@ -151,6 +151,7 @@ export class RunScene implements Scene {
   private worldTime = 0;
   private cards: number = LEVEL_UP.cards;
   private revives = 0;
+  private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
   private readonly moais: AnimatedMoai[] = [];
@@ -554,6 +555,11 @@ export class RunScene implements Scene {
     if (p.sinceHurt >= 300) this.achieve('puroAguante');
     if (ctx.enemies.activeCount >= 300) this.achieve('paLaFoto');
 
+    // Lives from passives (La siesta) join the ones already there, once each.
+    if (ctx.mods.revives > this.passiveLives) {
+      this.revives += ctx.mods.revives - this.passiveLives;
+      this.passiveLives = ctx.mods.revives;
+    }
     // Segunda vida, or the end of the road (victory comes from beating Cai Cai Vilú).
     if (p.dead && p.deadFor > DEATH_DELAY * 0.7 && this.revives > 0) {
       this.revives--;

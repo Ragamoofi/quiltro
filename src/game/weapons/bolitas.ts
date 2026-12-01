@@ -39,6 +39,9 @@ export class Bolitas implements Weapon {
   private readonly near: number[] = [];
   private readonly textures: ReturnType<typeof anim>['textures'][number][];
 
+  /** Speed of the thrown things (Brazal in the document). */
+  private speedMult = 1;
+
   constructor() {
     this.textures = COLORS.map((c) => anim('bolita', c).textures[0]).filter((t): t is NonNullable<typeof t> => !!t);
     for (let i = 0; i < 90; i++) {
@@ -51,6 +54,7 @@ export class Bolitas implements Weapon {
   }
 
   update(dt: number, ctx: RunContext): void {
+    this.speedMult = ctx.mods.projSpeedMult;
     const p = ctx.player;
     const n = ctx.build.numbers(this.id, ctx.mods);
     const queen = ctx.build.evolved.has(this.id);
@@ -90,7 +94,7 @@ export class Bolitas implements Weapon {
         } else {
           m.bounces--;
           const a = ctx.rng.range(0, Math.PI * 2);
-          const s = px(SPEED);
+          const s = (px(SPEED) * ctx.mods.projSpeedMult);
           m.vx = Math.cos(a) * s;
           m.vy = Math.sin(a) * s;
           m.life = Math.max(m.life, 0.7);
@@ -103,7 +107,7 @@ export class Bolitas implements Weapon {
   private launch(x: number, y: number, a: number, bounces: number, split: boolean, color: number): void {
     const m = this.pool.find((it) => !it.active);
     if (!m) return;
-    const s = px(SPEED);
+    const s = px(SPEED) * this.speedMult;
     m.active = true;
     m.x = m.prevX = x;
     m.y = m.prevY = y;

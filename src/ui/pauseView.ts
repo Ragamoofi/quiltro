@@ -102,7 +102,7 @@ export class PauseView {
       this.root.addChild(h);
     };
     head(t('pausa.stats'), leftX);
-    head(t('pausa.pilares'), rightX);
+    if (PILARES.length > 0) head(t('pausa.pilares'), rightX);
     const st = build.stats();
     const pct = (v: number): string => `${v >= 0 ? '+' : ''}${Math.round(v * 100)}%`;
     const statRows: [string, string][] = [

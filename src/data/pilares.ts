@@ -29,36 +29,8 @@ export interface PillarDef {
 /** Points (summed trait levels) needed for each tier. */
 export const PILLAR_POINTS = [3, 7] as const;
 
-export const PILARES: readonly PillarDef[] = [
-  {
-    id: 'garra',
-    i18n: 'pilares.garra',
-    color: 'r',
-    traits: ['choro', 'alTiro', 'colmillo', 'chasquilla', 'malDeOjo'],
-    tiers: [{ critChance: 0.1 }, { critChance: 0.25 }],
-  },
-  {
-    id: 'aguante',
-    i18n: 'pilares.aguante',
-    color: 'T',
-    traits: ['chalequito', 'laOnce', 'siesta', 'poncho', 'gorroDeLana'],
-    tiers: [{ maxHp: 25 }, { maxHp: 50, shieldEvery: 40 }],
-  },
-  {
-    id: 'olfato',
-    i18n: 'pilares.olfato',
-    color: 'A',
-    traits: ['olfato', 'pataDePerro', 'hambreDeLunes', 'colaAlegre', 'mate', 'cachana'],
-    tiers: [{ xpMult: 0.1 }, { xpMult: 0.25 }],
-  },
-  {
-    id: 'barrio',
-    i18n: 'pilares.barrio',
-    color: 'b',
-    traits: ['laJauria', 'cachai', 'cascabel', 'manadaChica', 'cucharaDePalo', 'sobremesa', 'vuelto'],
-    tiers: [{ areaMult: 0.12 }, { areaMult: 0.12, projectiles: 1 }],
-  },
-];
+/** Fase 12: pillars are out (they change the document's balance); the list stays empty. */
+export const PILARES: readonly PillarDef[] = [];
 
 export function pillarOf(traitId: string): PillarDef | undefined {
   return PILARES.find((p) => p.traits.includes(traitId));

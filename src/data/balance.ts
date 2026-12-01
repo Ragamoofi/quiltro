@@ -19,9 +19,22 @@ export function px(value: number): number {
   return value * TUNING.worldScale;
 }
 
-/** XP needed to go from `level` to `level + 1`: 5 + nivel × 10 + nivel² × 0,6. */
+/**
+ * XP needed to go from `level` to `level + 1` (the document's curve): 5 for level 2, +10 per level
+ * up to 19, an extra 600 at 20, +13 from 21 to 39, an extra 2.400 at 40 and +16 from 41 on.
+ */
 export function xpToNext(level: number): number {
-  return Math.round(5 + level * 10 + level * level * 0.6);
+  const l = Math.max(1, Math.floor(level));
+  if (l < 20) return 5 + 10 * (l - 1);
+  if (l === 20) return 795;
+  if (l < 40) return 195 + 13 * (l - 20);
+  if (l === 40) return 455 + 2400;
+  return 455 + 16 * (l - 40);
+}
+
+/** Extra Growth while crossing the two walls: +100 % at levels 20 and 40, until the next level. */
+export function wallGrowth(level: number): number {
+  return level === 20 || level === 40 ? 1 : 0;
 }
 
 /** Enemies spawned per second: 1,5 + 0,6·t + 0,05·t². */
@@ -71,7 +84,7 @@ export const FOOD = {
   completo: { xp: 5 },
   chorrillana: { xp: 25 },
   /** Above this many on the floor, new drops merge into existing ones. */
-  mergeAbove: 300,
+  mergeAbove: 400,
 } as const;
 
 export const PICKUPS = {
