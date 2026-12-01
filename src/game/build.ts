@@ -44,7 +44,33 @@ export interface Stats {
   invulnerability: number;
   /** Added to every hit's knockback (Cuchara de palo). */
   knockMult: number;
+  /** Total luck as a multiplier: 1 = 100 %. Fourth card and own cards more often. */
+  luck: number;
+  /** Extra lucas (Vuelto). */
+  greed: number;
+  /** Extra enemy life and enemies per second (Mal de ojo). */
+  curse: number;
+  /** Damage thrown back around the dog when hit (Espina de cactus). */
+  thorns: number;
+  /** 0..0.5 of the enemies arrive harmless (Cinta roja). */
+  disarm: number;
+  /** Weapon effect duration (Sobremesa). */
+  durationMult: number;
+  /** 0..0.5 chance of keeping a reroll / banish / skip use (La yapa). */
+  conservation: number;
 }
+
+/** Each point of luck (La Cucha, Cachaña) adds 5 % to the luck total. */
+export const LUCK_PER_POINT = 0.05;
+export const MAX_DISARM = 0.5;
+export const MAX_CONSERVATION = 0.5;
+
+/** Chance of a fourth card with a total luck `l` (1 = 100 %). */
+export const fourthCardChance = (l: number): number => Math.max(0, 1 - 1 / Math.max(1, l));
+
+/** Chance that one of the first two cards is something the dog already has (more often on even levels). */
+export const ownCardChance = (l: number, level: number): number =>
+  Math.max(0, Math.min(1, 1 + 0.3 * (level % 2 === 0 ? 2 : 1) - 1 / Math.max(1, l)));
 
 /**
  * Bonuses that exist before the first card: La Cucha's upgrades and the
@@ -132,6 +158,12 @@ export interface OwnedTrait {
     invulnerability: number;
     knockMult: number;
     luck: number;
+    greed: number;
+    curse: number;
+    thorns: number;
+    disarm: number;
+    durationMult: number;
+    conservation: number;
   };
 }
 
@@ -217,8 +249,21 @@ export class Build {
       critDamage: 0,
       invulnerability: 0,
       knockMult: 0,
+      luck: 1 + LUCK_PER_POINT * this.luckPoints(),
+      greed: 0,
+      curse: 0,
+      thorns: 0,
+      disarm: 0,
+      durationMult: 1,
+      conservation: 0,
     };
     for (const t of this.traits) {
+      s.greed += t.totals.greed;
+      s.curse += t.totals.curse;
+      s.thorns += t.totals.thorns;
+      s.disarm += t.totals.disarm;
+      s.durationMult += t.totals.durationMult;
+      s.conservation += t.totals.conservation;
       s.speedMult += t.totals.speedMult;
       s.armor += t.totals.armor;
       s.maxHp += t.totals.maxHp;
@@ -254,7 +299,14 @@ export class Build {
       if (bonus.shieldEvery) s.shieldEvery = s.shieldEvery > 0 ? Math.min(s.shieldEvery, bonus.shieldEvery) : bonus.shieldEvery;
     }
     s.cooldownMult = Math.max(MIN_COOLDOWN_MULT, s.cooldownMult);
+    s.disarm = Math.min(MAX_DISARM, s.disarm);
+    s.conservation = Math.min(MAX_CONSERVATION, s.conservation);
     return s;
+  }
+
+  /** Luck points from La Cucha and the traits. */
+  luckPoints(): number {
+    return this.luck + this.traits.reduce((a, t) => a + t.totals.luck, 0);
   }
 
   /** Levels summed over the owned traits of a pillar. */
@@ -286,6 +338,7 @@ export class Build {
     n.damage *= stats.damageMult * (1 + (owned?.rarityBonus ?? 0));
     n.cooldown *= stats.cooldownMult * (b.cooldown !== undefined ? 1 + (owned?.cooldownBonus ?? 0) : 1);
     n.area *= stats.areaMult;
+    n.duration *= stats.durationMult;
     if (id === 'guau') n.cooldown *= 1 + this.base.guauCooldownMult;
     // La jauría (and the Barrio pillar) give every weapon one more of whatever it throws; the bark,
     // which throws nothing, barks 15 % harder per point instead.
@@ -300,7 +353,7 @@ export class Build {
   }
 
   /** Level-up choices: `count` different cards. */
-  offers(rng: Rng, count: number): Offer[] {
+  offers(rng: Rng, count: number, level = 0): Offer[] {
     const pool: { offer: { kind: 'weapon' | 'trait'; id: string; toLevel: number }; weight: number }[] = [];
     for (const w of this.weapons) {
       if (w.level < w.def.maxLevel && !this.banished.has(w.def.id)) {
@@ -315,19 +368,30 @@ export class Build {
     }
     for (const t of this.traits) {
       if (t.level < t.def.maxLevel && !this.banished.has(t.def.id)) {
-        pool.push({ offer: { kind: 'trait', id: t.def.id, toLevel: t.level + 1 }, weight: 1.2 });
+        pool.push({ offer: { kind: 'trait', id: t.def.id, toLevel: t.level + 1 }, weight: 1.2 * (t.def.weight ?? 1) });
       }
     }
     if (this.traits.length < MAX_TRAITS) {
       for (const def of RASGOS) {
         if (this.trait(def.id) || this.banished.has(def.id)) continue;
-        pool.push({ offer: { kind: 'trait', id: def.id, toLevel: 1 }, weight: 1 });
+        pool.push({ offer: { kind: 'trait', id: def.id, toLevel: 1 }, weight: def.weight ?? 1 });
       }
     }
 
     const out: Offer[] = [];
+    // With room left in the bag, the first two cards try to be something already owned (more with luck).
+    const owned = (p: (typeof pool)[number]): boolean => p.offer.toLevel > 1;
+    const room = this.slotWeapons.length < MAX_WEAPONS || this.traits.length < MAX_TRAITS;
+    const total = 1 + LUCK_PER_POINT * this.luckPoints();
+    let tries = level > 0 && room ? 2 : 0;
     while (out.length < count && pool.length > 0) {
-      const i = rng.weighted(pool.map((p) => p.weight));
+      let i = -1;
+      if (tries > 0) {
+        tries--;
+        const mine = pool.map((p, at) => ({ p, at })).filter((x) => owned(x.p));
+        if (mine.length > 0 && rng.chance(ownCardChance(total, level))) i = mine[rng.weighted(mine.map((x) => x.p.weight))]?.at ?? -1;
+      }
+      if (i < 0) i = rng.weighted(pool.map((p) => p.weight));
       const [picked] = pool.splice(i, 1);
       if (picked) out.push({ ...picked.offer, rarity: this.rollRarity(rng) });
     }
@@ -339,7 +403,7 @@ export class Build {
   }
 
   rollRarity(rng: Rng): Rarity {
-    const luck = this.luck + this.traits.reduce((a, t) => a + t.totals.luck, 0);
+    const luck = this.luckPoints();
     const shift = Math.min(0.3, luck * 0.02);
     const weights = RARITY.map((r) => (r.id === 'comun' ? r.chance - shift : r.chance + (shift * r.chance) / 0.3));
     return RARITY[rng.weighted(weights)]?.id ?? 'comun';
@@ -410,6 +474,12 @@ export class Build {
             invulnerability: 0,
             knockMult: 0,
             luck: 0,
+            greed: 0,
+            curse: 0,
+            thorns: 0,
+            disarm: 0,
+            durationMult: 0,
+            conservation: 0,
           },
         };
         this.traits.push(t);
@@ -435,6 +505,12 @@ export class Build {
       t.totals.invulnerability += (p.invulnerability ?? 0) * mult;
       t.totals.knockMult += (p.knockMult ?? 0) * mult;
       t.totals.luck += (p.luck ?? 0) * mult;
+      t.totals.greed += (p.greed ?? 0) * mult;
+      t.totals.curse += (p.curse ?? 0) * mult;
+      t.totals.thorns += (p.thorns ?? 0) * mult;
+      t.totals.disarm += (p.disarm ?? 0) * mult;
+      t.totals.durationMult += (p.durationMult ?? 0) * mult;
+      t.totals.conservation += (p.conservation ?? 0) * mult;
     }
   }
 }

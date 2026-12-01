@@ -19,7 +19,7 @@ const raise = (b: Build, id: string, kind: 'weapon' | 'trait', to: number, rarit
 describe('Fase 11.5: armas y pasivas del barrio', () => {
   it('there are fifteen weapons and twenty traits', () => {
     expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(15);
-    expect(RASGOS).toHaveLength(20);
+    expect(RASGOS).toHaveLength(23);
   });
 
   it('every new weapon and trait has icon, text, pillar and (for weapons) an evolution of its own', () => {

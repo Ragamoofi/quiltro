@@ -1,0 +1,93 @@
+# Plan maestro de la Fase 12 — QUILTRO según el documento de mecánicas
+
+**Regla número uno (pedido del 1 de diciembre de 2026): el documento manda.** El documento "Quiltro: análisis completo de mecánicas" (lo tiene la persona dueña del proyecto) define las reglas y el equilibrio: **se respetan sus números**. Lo que QUILTRO ya tiene se acopla al lugar equivalente del documento y toma sus valores; lo que sobra sale; lo que falta se crea. Todo con **nombres, dibujos y textos chilenos y propios** (no se copian nombres, arte ni personajes del juego que el documento analiza).
+
+Decisiones tomadas:
+- **Viajes de 30 minutos** (15 o 20 en algunos escenarios). El objetivo es poder terminar el juego desbloqueando cosas.
+- **Chile separado en niveles** que se desbloquean en cadena, con las fases y mapas que ya existen.
+
+## Trabajo en rama
+La Fase 12 se desarrolla en la rama `fase12`. La versión publicada (rama `main`) sigue siendo jugable y equilibrada hasta que un bloque completo esté coherente.
+
+## 1. Niveles: Chile en escenarios
+
+| Nivel | Escenario del documento | En QUILTRO | Se desbloquea |
+| --- | --- | --- | --- |
+| 1 | Bosque demente (30 min, +10 % movimiento) | **Norte Grande** (Arica y el desierto) | desde el inicio |
+| 2 | Biblioteca (+25 % mov.) | **Santiago** | nivel 20 en el Norte |
+| 3 | Planta lechera (+25 % mov., +20 % oro) | **Valparaíso y Viña** | nivel 40 en Santiago |
+| 4 | Torre de Gallo (+25 %, +30 % oro) | **Sur y Chiloé** | nivel 60 en Valparaíso |
+| 5 | Gran capilla (+40 %, +40 % oro) | **Patagonia** | nivel 80 en el Sur |
+
+- Cada nivel dura 30 minutos, con oleadas por minuto según la tabla del documento, jefe del minuto 25 (abre el modo "Hora punta", equivalente a Híper) y **La Pelada** a los 30:00.
+- Los cuatro jefes actuales pasan a ser jefes de escenario (Alicanto, Taco, Caleuche, Cai Cai Vilú) y hace falta uno para Santiago o el quinto nivel.
+- Escenarios extra (15–20 min) en tandas posteriores: Rapa Nui (Resplandor lunar), La Antártica (modo infinito), Atacama de noche, La Tirana, Chuquicamata, etc.
+
+## 2. Estadísticas (sección 2 del documento)
+Las 26, con sus bases y límites. Ya hechas en la 12.1: suerte (4.ª opción 1 − 1/L, objeto propio 1 + 0,3x − 1/L), codicia, maldición, duración, espinas con represalia por armadura, desarme (máx. 50 %), conservación (máx. 50 %). Faltan: velocidad de proyectil, encanto, fiebre, sellar, invulnerabilidad base 240 ms, límites de potencia/área/cantidad/recarga.
+
+## 3. Experiencia y niveles
+Curva exacta: 5 EXP al nivel 2; +10 por nivel hasta 19; +600 en el 20; +13 de 21 a 39; +2.400 en el 40; +16 desde 41. +100 % crecimiento en los niveles 20 y 40. Gemas azul (≤2), verde (≤9), roja; tope de 400 en el suelo. "Paso" da 20 % del siguiente nivel (hecho).
+
+## 4. Pasivas (23, equivalencias; toman los valores y rarezas del documento)
+| Documento | QUILTRO | Documento | QUILTRO |
+| --- | --- | --- | --- |
+| Espinaca | El choro | Corazón hueco | La once |
+| Armadura | Chalequito | Salsa de tomate | Mate |
+| Candelabro | Cachái | Corona | Hambre de lunes |
+| Brazal | Cola alegre | Máscara de piedra | El vuelto |
+| Vinculahechizos | La sobremesa | Tomo vacío | Al tiro |
+| Orbe de atracción | Olfato | Duplicador | La jauría |
+| Trébol | Cachaña | Alas | Pata de perro |
+| Calavera maníaca | Mal de ojo | Tiramisú | La siesta |
+| Caja de Torrona | Poncho | Égida de parmesano | Gorro de lana |
+| Maná de Karoma | Cascabel | Anillo de plata | Manada chica |
+| Anillo de oro | Colmillo | Medallón izquierdo | Chasquilla |
+| Medallón derecho | Cuchara de palo | | |
+
+## 5. Armas (equivalencias; estadísticas y niveles 2–8 de la pestaña "Armas nivel por nivel")
+| Documento | QUILTRO | Documento | QUILTRO |
+| --- | --- | --- | --- |
+| Látigo | Pandero | Anillo de relámpagos | Cables |
+| Varita mágica | Elástico | Ajo | Cacerola |
+| Cuchillo | Choripán | Piñón sombrío | Chaya |
+| Hacha | Rayuela | Pentagrama | Ronda |
+| Agua bendita | Sopaipilla caliente | Lanceta de reloj | ¡Guau! |
+| Biblia real | Volantín | Gatos amargos | Trompo |
+| Varita de fuego | Fuegos artificiales | Brazalete | Boleadora |
+| Cruz | Emboque | Trazarrunas | Bolitas |
+
+Por crear (nombre chileno a definir en su tanda): Rayo espectral, Laurel, Bandada de murciélagos, Lluvia de munición, Jabalina sagrada, Piedra mágica, Paloma blanca, Alas de ébano, Fiera del infierno, Ocho el Gorrión, Canción de maná, Viento sagrado, Fandango de cristal, Mirada de Gea, Fáser, Pescado en la cara, Runa del caos, Espada de la victoria, Llamas del hechizo fallido, Arma divina, Gran jubileo, Caja de dulces y las de morfosis. 6 huecos de armas y 6 de pasivas.
+
+**Evoluciones, uniones, regalos y morfosis:** las recetas y valores del documento, con arma al máximo + pasiva + cofre de jefe desde el minuto 10.
+
+## 6. Cofres, objetos del suelo, oro y mejoras permanentes
+- Cofres 1/3/5 con probabilidad × suerte, secuencia inicial 1,1,3,1,1,5, oro por cofre, Arcana en 11:00 y 21:00.
+- Faroles (fuentes de luz) con la tabla de objetos y pesos (monedas, empanada, reloj, imán, bendición, longaniza, trébol dorado/fiebre, trébol pequeño, dado, dedo de oro).
+- Mejoras permanentes completas con precio `inicial × (1 + r) + ⌊20 × 1,1^T⌋`, reembolso y apagado. Huevos de oro con la feriante.
+
+## 7. Personajes
+Los 34 estándar y 22 secretos del juego base, con su arma, bonos, desbloqueo y coste. Los 26 actuales ocupan el lugar de los que más se les parecen (por arma) y toman sus pasivas; se crean los que faltan con nombres chilenos. Los de expansiones solo tienen cifras en el documento, así que quedan fuera hasta tener sus datos.
+
+## 8. La Pelada, modos, Arcanas y reliquias
+La Pelada (muerte) al límite de tiempo y una más por minuto; modos Hora punta (Híper), Acelerado, Inverso, Infinito, Arcanas ("Naipes de la suerte", 22 + oscuras) y reliquias que desbloquean funciones.
+
+## Lo que sale
+Rarezas de cartas, pilares y cualquier regla que cambie el equilibrio del documento salen cuando su reemplazo esté listo. Se conservan mapas, jefes, eventos del camino (convertidos en los del documento: cofres, feriante/mercader), logros y bestiario.
+
+## Orden de trabajo (rama `fase12`)
+1. **12.1 Estadísticas** (parte hecha).
+2. **12.2 Experiencia, pasivas y huecos 6+6** (curva exacta, 23 pasivas con sus valores).
+3. **12.3 Armas con sus niveles** (las 16 equivalencias).
+4. **12.4 Nivel 1 completo de 30 minutos**: oleadas, jefes, cofres, evoluciones, La Pelada y desbloqueo del nivel 2. **Primer punto publicable.**
+5. 12.5 Cofres, faroles y mejoras permanentes.
+6. 12.6 Personajes.
+7. 12.7 Niveles 2–5.
+8. 12.8 Armas restantes y uniones.
+9. 12.9 Arcanas, reliquias, modos y escenarios extra.
+
+## Cómo se comprueba
+Pruebas que comparan los datos del juego con los números del documento; `npm run check`; el bot (habrá que rehacer la línea base: los 30 minutos cambian todo) y tus partidas.
+
+## Nota sobre la 12.1
+Medida con el bot (40 partidas, juego aún de 12 minutos): la versión anterior daba 25 % de victorias y 10,1 min; con las estadísticas nuevas, 17,5 % y 6,9 min. Por eso se queda en la rama y no se publica: el equilibrio se recompone al completar 12.4 con las reglas del documento.

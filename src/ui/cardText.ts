@@ -125,6 +125,12 @@ export function describe(offer: Offer): CardText {
   if (p.invulnerability) parts.push(t('efectos.invulnerability', { n: fmt(Math.round(p.invulnerability * mult * 10) / 10) }));
   if (p.knockMult) parts.push(t('efectos.knockMult', { n: pct(p.knockMult * mult) }));
   if (p.luck) parts.push(t('efectos.luck', { n: fmt(Math.round(p.luck * mult * 10) / 10) }));
+  if (p.greed) parts.push(t('efectos.greed', { n: pct(p.greed * mult) }));
+  if (p.curse) parts.push(t('efectos.curse', { n: pct(p.curse * mult) }));
+  if (p.thorns) parts.push(t('efectos.thorns', { n: fmt(Math.round(p.thorns * mult)) }));
+  if (p.disarm) parts.push(t('efectos.disarm', { n: pct(p.disarm * mult) }));
+  if (p.durationMult) parts.push(t('efectos.durationMult', { n: pct(p.durationMult * mult) }));
+  if (p.conservation) parts.push(t('efectos.conservation', { n: pct(p.conservation * mult) }));
   if (p.petsAtLevels) parts.push(p.petsAtLevels.includes(offer.toLevel) ? t('efectos.petsAhora') : t('efectos.pets'));
   if (p.projectilesAtLevels) {
     parts.push(

@@ -116,8 +116,15 @@ export class PauseView {
       [t('pausa.iman'), pct(st.pickupMult - 1)],
       [t('pausa.exp'), pct(st.xpMult - 1)],
       [t('pausa.proyectiles'), `+${st.projectiles}`],
+      [t('pausa.suerte'), `${Math.round(st.luck * 100)}%`],
     ];
-    const rowH = Math.max(8, Math.min(10, Math.floor((ph - 152) / 5)));
+    // The newer numbers only show once the dog has some of them, so the panel stays readable.
+    if (st.greed > 0) statRows.push([t('pausa.codicia'), pct(st.greed)]);
+    if (st.curse > 0) statRows.push([t('pausa.maldicion'), pct(st.curse)]);
+    if (st.thorns > 0) statRows.push([t('pausa.espinas'), String(Math.round(st.thorns))]);
+    if (st.disarm > 0) statRows.push([t('pausa.desarme'), `${Math.round(st.disarm * 100)}%`]);
+    if (st.durationMult > 1) statRows.push([t('pausa.duracion'), pct(st.durationMult - 1)]);
+    const rowH = Math.max(8, Math.min(10, Math.floor((ph - 152) / Math.ceil(statRows.length / 2))));
     statRows.forEach(([label, value], i) => {
       const half = i % 2;
       const x = leftX + half * Math.floor(colW / 2);

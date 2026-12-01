@@ -34,7 +34,7 @@ export const PILARES: readonly PillarDef[] = [
     id: 'garra',
     i18n: 'pilares.garra',
     color: 'r',
-    traits: ['choro', 'alTiro', 'colmillo', 'chasquilla'],
+    traits: ['choro', 'alTiro', 'colmillo', 'chasquilla', 'malDeOjo'],
     tiers: [{ critChance: 0.1 }, { critChance: 0.25 }],
   },
   {
@@ -55,7 +55,7 @@ export const PILARES: readonly PillarDef[] = [
     id: 'barrio',
     i18n: 'pilares.barrio',
     color: 'b',
-    traits: ['laJauria', 'cachai', 'cascabel', 'manadaChica', 'cucharaDePalo'],
+    traits: ['laJauria', 'cachai', 'cascabel', 'manadaChica', 'cucharaDePalo', 'sobremesa', 'vuelto'],
     tiers: [{ areaMult: 0.12 }, { areaMult: 0.12, projectiles: 1 }],
   },
 ];

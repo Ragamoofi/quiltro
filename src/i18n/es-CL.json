@@ -63,7 +63,7 @@
     "elegirNiAhi": "Elige cuál no quieres ver más",
     "cancelar": "Cancelar",
     "otrasManos": "Otra mano ({n})",
-    "pasoLucas": "Paso (+{n} lucas)",
+    "pasoLucas": "Paso (+exp)",
     "cajaTitulo": "Caja del Almacén",
     "cajaMejoras": "¡{n} mejoras!",
     "cajaUna": "¡Una mejora!",
@@ -99,6 +99,13 @@
     "barrio": { "nombre": "Barrio", "bono1": "+12% área", "bono2": "+12% área y +1 proyectil" }
   },
   "efectos": {
+    "greed": "+{n}% lucas del viaje",
+    "curse": "+{n}% enemigos y vida: más riesgo, más comida",
+    "thorns": "Al recibir un golpe, pincha alrededor ({n} de daño)",
+    "disarm": "{n}% de los enemigos no pueden hacerte daño",
+    "durationMult": "+{n}% duración de las armas",
+    "conservation": "{n}% de no gastar Otra mano, Ni ahí o Paso",
+    "yapa": "¡La yapa! No se gastó",
     "count": "+{n} {unidad}",
     "damage": "+{n}% daño",
     "cooldown": "{n}% espera",
@@ -216,6 +223,12 @@
     "iman": "Imán",
     "exp": "Experiencia",
     "proyectiles": "Proyectiles",
+    "suerte": "Suerte",
+    "codicia": "Vuelto",
+    "maldicion": "Mal de ojo",
+    "espinas": "Espinas",
+    "desarme": "Cinta roja",
+    "duracion": "Duración",
     "pilarNada": "faltan {n} para el bono"
   },
   "pasajes": {
@@ -291,6 +304,9 @@
     "guau": { "nombre": "¡GUAU!", "efecto": "El ladrido: onda de choque que empuja a todos" }
   },
   "rasgos": {
+    "vuelto": { "nombre": "El vuelto", "carta": "Quédese con el vuelto" },
+    "malDeOjo": { "nombre": "Mal de ojo", "carta": "Algo te miró feo" },
+    "sobremesa": { "nombre": "La sobremesa", "carta": "Nadie se quiere parar" },
     "pataDePerro": { "nombre": "Pata de perro", "carta": "No para en la casa" },
     "chalequito": { "nombre": "Chalequito", "carta": "Tejido por la vecina" },
     "laOnce": { "nombre": "La once", "carta": "Tecito y marraqueta" },

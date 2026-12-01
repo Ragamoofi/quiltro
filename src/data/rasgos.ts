@@ -34,6 +34,18 @@ export interface TraitEffect {
   readonly knockMult?: number;
   /** Cachaña: luck, makes the rarer cards show up more often. */
   readonly luck?: number;
+  /** Vuelto: more lucas from the trip (0,1 = +10 %). */
+  readonly greed?: number;
+  /** Mal de ojo: more and tougher enemies, and so more food (0,1 = +10 %). */
+  readonly curse?: number;
+  /** Espina de cactus: damage thrown back at whatever is near when the dog is hit. */
+  readonly thorns?: number;
+  /** Cinta roja: share of the enemies that arrive unable to hurt (0,03 = 3 %). */
+  readonly disarm?: number;
+  /** Sobremesa: longer lasting weapon effects. */
+  readonly durationMult?: number;
+  /** La yapa: chance of keeping the use when rerolling, banishing or skipping. */
+  readonly conservation?: number;
   /** Manada chica: one more friendly dog (bites on its own) at each listed level. */
   readonly petsAtLevels?: readonly number[];
 }
@@ -43,6 +55,8 @@ export interface TraitDef {
   /** i18n keys under `rasgos.<id>` (nombre, carta). */
   readonly i18n: string;
   readonly maxLevel: number;
+  /** How often it shows up among the new cards (1 = as usual): utility passives are rarer. */
+  readonly weight?: number;
   readonly perLevel: TraitEffect;
 }
 
@@ -71,4 +85,8 @@ export const RASGOS: readonly TraitDef[] = [
   { id: 'gorroDeLana', i18n: 'rasgos.gorroDeLana', maxLevel: 5, perLevel: { invulnerability: 0.1 } },
   { id: 'cucharaDePalo', i18n: 'rasgos.cucharaDePalo', maxLevel: 5, perLevel: { knockMult: 0.15 } },
   { id: 'cachana', i18n: 'rasgos.cachana', maxLevel: 5, perLevel: { luck: 1.5 } },
+  // Fase 12.1: the rest of the numbers a trip can grow.
+  { id: 'vuelto', i18n: 'rasgos.vuelto', maxLevel: 5, weight: 0.7, perLevel: { greed: 0.1 } },
+  { id: 'malDeOjo', i18n: 'rasgos.malDeOjo', maxLevel: 5, weight: 0.4, perLevel: { curse: 0.1 } },
+  { id: 'sobremesa', i18n: 'rasgos.sobremesa', maxLevel: 5, weight: 1, perLevel: { durationMult: 0.1 } },
 ];

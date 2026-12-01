@@ -434,6 +434,12 @@ const ICONS: Record<string, Frame> = {
       .disc(7, 7, 1.6, 'f')
       .rect(7, 9, 1, 5, 'd'),
   ),
+  // El vuelto: a handful of coins.
+  vuelto: icon(P().disc(5, 9, 4, 'a').disc(5, 9, 2, 'y').disc(9.5, 5, 4, 'A').disc(9.5, 5, 2.2, 'a').set(9, 4, 'W').set(4, 8, 'W')),
+  // Mal de ojo: a wide purple eye.
+  malDeOjo: icon(P().ellipse(7, 7, 6.5, 4, 'W').disc(7, 7, 3, 'g').disc(7, 7, 1.5, 'k').set(6, 6, 'W').rows(2, 1, ['k...k...k.']).rect(0, 7, 1, 1, 'R').rect(13, 7, 1, 1, 'R')),
+  // La sobremesa: a cup of tea, steaming.
+  sobremesa: icon(P().rect(3, 6, 7, 6, 'w').rect(3, 6, 7, 1, 'C').rect(10, 7, 2, 3, 'w').rect(2, 12, 10, 1, 'G').rows(4, 1, ['.G...G', 'G...G.', '.G...G', 'G...G.'])),
 };
 
 export const ICON_IDS = Object.keys(ICONS);

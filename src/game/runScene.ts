@@ -25,7 +25,7 @@ import { LOGROS } from '../data/logros.ts';
 import type { RunResult, RunRewards } from '../meta/progress.ts';
 import { shareText, type DailyRun, type ShareInfo } from '../meta/daily.ts';
 
-import { Build, type Offer } from './build.ts';
+import { Build, fourthCardChance, type Offer } from './build.ts';
 import type { Music } from '../audio/music.ts';
 import { setForZone } from '../audio/musicData.ts';
 import { baseMods, type Loadout } from './loadout.ts';
@@ -675,7 +675,11 @@ export class RunScene implements Scene {
   }
 
   private showCards(fresh: boolean): void {
-    if (fresh) this.offers = this.ctx.build.offers(this.ctx.rngCards, this.cards);
+    if (fresh) {
+      // Luck can put a fourth card on the table.
+      const lucky = this.cards < 4 && this.ctx.rngCards.chance(fourthCardChance(this.ctx.mods.luck));
+      this.offers = this.ctx.build.offers(this.ctx.rngCards, this.cards + (lucky ? 1 : 0), this.ctx.progress.level);
+    }
     this.mode = 'cards';
     this.input.clear();
     this.ctx.sfx.setBuzz(0);
@@ -727,23 +731,33 @@ export class RunScene implements Scene {
 
   private reroll(): void {
     if (this.rerolls <= 0) return;
-    this.rerolls--;
-    this.offers = this.ctx.build.offers(this.ctx.rngCards, this.offers.length);
+    if (!this.keptByYapa()) this.rerolls--;
+    this.offers = this.ctx.build.offers(this.ctx.rngCards, this.offers.length, this.ctx.progress.level);
     this.showOffers(false);
   }
 
   private banish(i: number): void {
     const offer = this.offers[i];
     if (!offer || this.banishes <= 0 || offer.kind === 'heal' || offer.kind === 'lucas') return;
-    this.banishes--;
+    if (!this.keptByYapa()) this.banishes--;
     this.ctx.build.banished.add(offer.id);
     this.offers[i] = replacementFor(this.ctx, this.offers);
     this.showOffers(false);
   }
 
   private skip(): void {
+    // Skipping pays a few lucas and part of the next level.
     this.ctx.progress.lucas += LEVEL_UP.skipLucas;
+    this.ctx.progress.xp += Math.round(xpToNext(this.ctx.progress.level) * LEVEL_UP.skipXpShare);
     this.afterCard();
+  }
+
+  /** La yapa: sometimes the use is not spent. */
+  private keptByYapa(): boolean {
+    const chance = this.ctx.mods.conservation;
+    if (chance <= 0 || !this.ctx.rngCards.chance(chance)) return false;
+    this.banner.show(t('efectos.yapa'), 'a');
+    return true;
   }
 
   private afterCard(): void {

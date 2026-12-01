@@ -160,6 +160,8 @@ export interface RunResult {
   daily?: boolean;
   /** Reached Santiago without taking damage. */
   noHitToSantiago?: boolean;
+  /** Fase 12.1: extra lucas from the Vuelto trait. */
+  greed?: number;
   /** Fase 11.6: the pasaje (difficulty index) of the trip. */
   pasaje?: number;
   /** What dealt the last hit, when the trip ended in a death (Fase 11.7). */
@@ -189,7 +191,7 @@ export function cityAt(km: number): string {
 export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const bonus = metaBonus(save);
   const pasaje = pasajeAt(r.pasaje ?? 0);
-  const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult)) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
+  const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult + (r.greed ?? 0))) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
   const newZones = r.zones.filter((z) => !save.zonesReached.includes(z));
   const zoneBonus = newZones.length * FIRST_ZONE_BONUS_LUCAS;
   save.zonesReached.push(...newZones);

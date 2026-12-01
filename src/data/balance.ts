@@ -84,7 +84,9 @@ export const LEVEL_UP = {
   cards: 3,
   startingRerolls: 2,
   /** Lucas for "Paso". */
-  skipLucas: 5,
+  skipLucas: 0,
+  /** Share of the next level's experience that "Paso" also gives. */
+  skipXpShare: 0.2,
   /** Cards cannot be picked during this many seconds. */
   pickLockSeconds: 0.4,
   /** Delay between card entrances. */

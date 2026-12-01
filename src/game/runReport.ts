@@ -50,6 +50,7 @@ export function runResult(ctx: RunContext, km: number, zones: string[], victory:
     victory,
     achievements: [...earned],
     continued: r.km > 0,
+    greed: ctx.mods.greed,
     seconds: ctx.time,
     level: ctx.progress.level,
     character: extras.character,

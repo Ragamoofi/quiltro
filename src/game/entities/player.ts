@@ -328,6 +328,8 @@ export class Player {
     ctx.shake.add(0.35);
     ctx.sfx.hurt();
     ctx.numbers.spawn(this.x, this.y - 18, dmg, 'player');
+    // Espina de cactus: whatever is close gets pricked back, harder with armour (+10 % per point).
+    if (ctx.mods.thorns > 0) ctx.enemies.shockwave(this.x, this.y - 8, 34, ctx.mods.thorns * (1 + 0.1 * Math.max(0, this.armor)) * ctx.mods.damageMult, ctx);
     vibrate(40);
     if (this.hp <= 0) {
       this.hp = 0;
