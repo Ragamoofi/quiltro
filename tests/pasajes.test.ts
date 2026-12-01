@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PASAJES, pasajeAt, pasajesOpen } from '../src/data/pasajes.ts';
+import { HORA_PUNTA_BONOS, PASAJES, pasajeAt, pasajesOpen } from '../src/data/pasajes.ts';
 import { hasKey } from '../src/i18n/index.ts';
 import { applyRun, type RunResult } from '../src/meta/progress.ts';
 import { defaultSave, migrate } from '../src/meta/save.ts';
@@ -18,49 +18,35 @@ const trip = (extra: Partial<RunResult> = {}): RunResult => ({
   ...extra,
 });
 
-describe('Fase 11.6: pasajes', () => {
-  it('each pasaje is harder and pays more than the one before, and all have their texts', () => {
-    expect(PASAJES).toHaveLength(3);
-    for (let i = 1; i < PASAJES.length; i++) {
-      const a = PASAJES[i - 1];
-      const b = PASAJES[i];
-      expect(b?.hp ?? 0).toBeGreaterThan(a?.hp ?? 0);
-      expect(b?.damage ?? 0).toBeGreaterThan(a?.damage ?? 0);
-      expect(b?.spawn ?? 0).toBeGreaterThan(a?.spawn ?? 0);
-      expect(b?.lucas ?? 0).toBeGreaterThan(a?.lucas ?? 0);
-    }
+describe('Fase 12.9: Hora punta (Híper)', () => {
+  it('Hora punta is faster and fuller than the normal trip, and both have their texts', () => {
+    expect(PASAJES.map((p) => p.id)).toEqual(['normal', 'horaPunta']);
+    const [normal, hora] = PASAJES;
+    expect(hora?.speed ?? 0).toBeGreaterThan(normal?.speed ?? 1);
+    expect(hora?.spawn ?? 0).toBeGreaterThan(normal?.spawn ?? 1);
     for (const p of PASAJES) for (const k of ['nombre', 'desc']) expect(hasKey(`${p.i18n}.${k}`), p.id).toBe(true);
     expect(pasajeAt(0).id).toBe('normal');
-    expect(pasajeAt(99).id).toBe('ultimoBus');
+    expect(pasajeAt(99).id).toBe('horaPunta');
+    // The document's bonuses for the dog.
+    expect(HORA_PUNTA_BONOS).toEqual({ speedMult: 0.7, projSpeedMult: 0.2, greed: 0.5 });
   });
 
-  it('only the next pasaje opens, never more than three', () => {
-    expect(pasajesOpen(0)).toBe(1);
-    expect(pasajesOpen(1)).toBe(2);
-    expect(pasajesOpen(2)).toBe(3);
-    expect(pasajesOpen(3)).toBe(3);
+  it('it opens level by level', () => {
+    expect(pasajesOpen(undefined, 1)).toBe(1);
+    expect(pasajesOpen([1], 1)).toBe(2);
+    expect(pasajesOpen([1], 2)).toBe(1);
   });
 
-  it('winning a pasaje opens the next one; losing or the daily run do not', () => {
+  it('beating the boss of minute 25 opens Hora punta on that level only; the daily run does not', () => {
     const save = defaultSave();
-    expect(applyRun(save, trip({ pasaje: 0 })).newPasaje).toBeUndefined();
-    expect(save.pasajesGanados).toBe(0);
-    expect(applyRun(save, trip({ victory: true, pasaje: 0, daily: true })).newPasaje).toBeUndefined();
-    expect(save.pasajesGanados).toBe(0);
-    expect(applyRun(save, trip({ victory: true, pasaje: 0 })).newPasaje).toBe(1);
-    expect(save.pasajesGanados).toBe(1);
-    // Winning the same pasaje again opens nothing new; the next one does.
-    expect(applyRun(save, trip({ victory: true, pasaje: 0 })).newPasaje).toBeUndefined();
-    expect(applyRun(save, trip({ victory: true, pasaje: 1 })).newPasaje).toBe(2);
-    expect(applyRun(save, trip({ victory: true, pasaje: 2 })).newPasaje).toBeUndefined();
-    expect(save.pasajesGanados).toBe(3);
-  });
-
-  it('a harder pasaje pays its multiplier', () => {
-    const a = applyRun(defaultSave(), trip({ pasaje: 0 })).runLucas;
-    const b = applyRun(defaultSave(), trip({ pasaje: 2 })).runLucas;
-    expect(b).toBeGreaterThan(a * 2);
-    expect(b).toBeLessThanOrEqual(Math.ceil(a * 2.5) + 1);
+    expect(applyRun(save, trip({ nivel: 1 })).newPasaje).toBeUndefined();
+    expect(applyRun(save, trip({ nivel: 1, hiper: true, daily: true })).newPasaje).toBeUndefined();
+    expect(save.hiperNiveles ?? []).toEqual([]);
+    expect(applyRun(save, trip({ nivel: 1, hiper: true })).newPasaje).toBe(1);
+    expect(save.hiperNiveles).toEqual([1]);
+    expect(applyRun(save, trip({ nivel: 1, hiper: true })).newPasaje).toBeUndefined();
+    expect(applyRun(save, trip({ nivel: 3, hiper: true })).newPasaje).toBe(1);
+    expect(save.hiperNiveles).toEqual([1, 3]);
   });
 
   it('old saves get the first pasaje as won only if they had beaten the final boss', () => {

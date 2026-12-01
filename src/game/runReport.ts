@@ -62,6 +62,7 @@ export function runResult(ctx: RunContext, km: number, zones: string[], victory:
     healed: ctx.stats.healed || 0,
     curse20: ctx.stats.curse20,
     nivel: extras.nivel,
+    hiper: ctx.stats.stageBossDown,
     levelWon: victory && ctx.time >= 1800 ? extras.nivel : undefined,
     evolutions: EVOLUCIONES.filter((e) => ctx.build.evolved.has(e.weapon)).map((e) => e.id),
     daily: extras.daily,

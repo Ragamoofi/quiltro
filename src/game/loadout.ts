@@ -2,6 +2,7 @@ import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../data/personajes.t
 import type { MetaBonus } from '../meta/progress.ts';
 import { defaultSettings, type Settings } from '../meta/save.ts';
 import { nivelDef } from '../data/niveles.ts';
+import { HORA_PUNTA_BONOS } from '../data/pasajes.ts';
 import type { BaseMods } from './build.ts';
 
 /** What a run starts with: the chosen character, La Cucha's upgrades and the bandana. */
@@ -18,6 +19,8 @@ export interface Loadout {
   pasaje: number;
   /** Which of the five levels (1 = Norte Grande). */
   nivel: number;
+  /** Fase 12.9: the arcanas the player has unlocked (one is chosen at the start, others at minutes 11 and 21). */
+  arcanas: readonly string[];
 }
 
 export const NO_META: MetaBonus = {
@@ -50,7 +53,7 @@ export const NO_META: MetaBonus = {
 };
 
 export function defaultLoadout(): Loadout {
-  return { character: PERSONAJES[0] as CharacterDef, meta: NO_META, bandana: 'b', known: [], settings: defaultSettings(), tipsShown: [], pasaje: 0, nivel: 1 };
+  return { character: PERSONAJES[0] as CharacterDef, meta: NO_META, bandana: 'b', known: [], settings: defaultSettings(), tipsShown: [], pasaje: 0, nivel: 1, arcanas: [] };
 }
 
 /** Character traits + permanent upgrades as the build's starting bonuses. */
@@ -58,9 +61,10 @@ export function baseMods(l: Loadout): BaseMods {
   const c = l.character.mods;
   // A trip saved before the document's upgrades has no such fields.
   const m = { ...NO_META, ...l.meta };
+  const hora = l.pasaje >= 1 ? 1 : 0;
   return {
     // The stage's own bonus (the document: more movement and more gold in the later stages).
-    speedMult: m.speedMult + ((c.speedMult ?? 1) - 1) + nivelDef(l.nivel ?? 1).mov,
+    speedMult: m.speedMult + ((c.speedMult ?? 1) - 1) + nivelDef(l.nivel ?? 1).mov + hora * HORA_PUNTA_BONOS.speedMult,
     armor: m.armor + (c.armor ?? 0),
     maxHp: m.maxHp + ((c.maxHp ?? PLAYER_BASE.maxHp) - PLAYER_BASE.maxHp),
     areaMult: (c.areaMult ?? 1) - 1 + m.areaMult,
@@ -72,11 +76,11 @@ export function baseMods(l: Loadout): BaseMods {
     xpMult: m.xpMult + (c.xpMult ?? 0),
     guauCooldownMult: c.guauCooldownMult ?? 0,
     shieldEvery: c.shieldEvery ?? 0,
-    projSpeedMult: (c.projSpeedMult ?? 0) + m.projSpeedMult,
+    projSpeedMult: (c.projSpeedMult ?? 0) + m.projSpeedMult + hora * HORA_PUNTA_BONOS.projSpeedMult,
     durationMult: (c.durationMult ?? 0) + m.durationMult,
     regen: (c.regen ?? 0) + m.regen,
     curse: (c.curse ?? 0) + m.curse,
-    greed: (c.greed ?? 0) + nivelDef(l.nivel ?? 1).oro + m.greed,
+    greed: (c.greed ?? 0) + nivelDef(l.nivel ?? 1).oro + m.greed + hora * HORA_PUNTA_BONOS.greed,
     projectiles: (c.projectiles ?? 0) + m.projectiles,
     charm: m.charm,
     fever: m.fever,

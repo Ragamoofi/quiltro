@@ -81,7 +81,7 @@ export class SelectScene implements Scene {
   }
 
   private cyclePasaje(): void {
-    const open = pasajesOpen(this.data.pasajesGanados);
+    const open = pasajesOpen(this.data.hiperNiveles, this.data.nivel ?? 1);
     this.data.pasaje = (Math.min(this.data.pasaje, open - 1) + 1) % open;
     this.hooks.save();
     this.sfx.play('carga', { pitch: 1.3 });
@@ -191,8 +191,8 @@ export class SelectScene implements Scene {
       below += 24;
     }
     // Fase 11.6: the pasaje (difficulty), once the first trip is won.
-    if (this.data.pasajesGanados > 0) {
-      const open = pasajesOpen(this.data.pasajesGanados);
+    if (pasajesOpen(this.data.hiperNiveles, Math.min(this.data.nivel ?? 1, abiertos)) > 1) {
+      const open = pasajesOpen(this.data.hiperNiveles, Math.min(this.data.nivel ?? 1, abiertos));
       const chosen = Math.min(this.data.pasaje, open - 1);
       const def = pasajeAt(chosen);
       const label = `${t('pasajes.cambiar', { nombre: t(`${def.i18n}.nombre`) })} (${t('pasajes.lucas', { n: `x${def.lucas}` })})`;

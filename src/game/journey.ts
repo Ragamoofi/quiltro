@@ -206,6 +206,7 @@ export class Journey {
     this.hooks.setTimeScale(1);
     ctx.progress.bosses++;
     ctx.stats.bossesBeaten.push(boss.def.id);
+    if (this.level && boss.def.id === this.nivel.jefe) ctx.stats.stageBossDown = true;
     // Rain of food and the golden box.
     // In a level a boss leaves only its box, as in the document.
     if (!this.level) ctx.food.dropValue(120 + 60 * ctx.progress.bosses, boss.x, boss.y, ctx, 50);

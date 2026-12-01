@@ -97,6 +97,9 @@ export interface SaveData {
   levelsWon?: number[];
   /** Fase 12.7: the highest character level reached in each level, and the level chosen for the next trip. */
   levelBest?: Record<number, number>;
+  /** Levels where Hora punta is open, and the arcanas unlocked. */
+  hiperNiveles?: number[];
+  arcanas?: string[];
   nivel?: number;
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */
   pasajesGanados: number;

@@ -102,7 +102,7 @@
     "olfato": { "nombre": "Olfato", "bono1": "+10% experiencia", "bono2": "+25% experiencia" },
     "barrio": { "nombre": "Barrio", "bono1": "+12% área", "bono2": "+12% área y +1 proyectil" }
   },
-  "tipoCarta": { "weapon": "ARMA", "trait": "PASIVA", "evolution": "EVOLUCIÓN", "heal": "REGALO", "lucas": "REGALO" },
+  "tipoCarta": { "weapon": "ARMA", "trait": "PASIVA", "evolution": "EVOLUCIÓN", "heal": "REGALO", "lucas": "REGALO", "arcana": "ARCANA" },
   "efectos": {
     "armaDano": "+{n} daño",
     "armaVelocidad": "+{n}% velocidad",
@@ -278,12 +278,11 @@
   "pasajes": {
     "titulo": "Pasaje",
     "cambiar": "Pasaje: {nombre}",
-    "bloqueado": "Gana el pasaje anterior",
+    "bloqueado": "Vence al jefe del minuto 25 del nivel",
     "desbloqueado": "¡Pasaje desbloqueado: {nombre}!",
     "lucas": "{n} lucas",
     "normal": { "nombre": "Normal", "desc": "El viaje de siempre" },
-    "horaPunta": { "nombre": "Hora punta", "desc": "Enemigos más duros y más numerosos" },
-    "ultimoBus": { "nombre": "Último bus", "desc": "Casi nadie llega. Pagan harto" }
+    "horaPunta": { "nombre": "Hora punta", "desc": "Todo más rápido y más lleno: tú corres mucho más y encuentras más lucas" }
   },
   "zonas": {
     "norte": { "titulo": "EL NORTE GRANDE", "subtitulo": "Aquí no llueve nunca. Pero zancudos hay." },
@@ -795,6 +794,13 @@
     "3": { "nombre": "Valparaíso y Viña" },
     "4": { "nombre": "Sur y Chiloé" },
     "5": { "nombre": "Patagonia" }
+  },
+  "arcanas": {
+    "principio": { "nombre": "Para partir bien", "efecto": "+1 proyectil en todo y 3 niveles para tu primera arma" },
+    "tajo": { "nombre": "Filo de barrio", "efecto": "+20% de crítico y el crítico pega el doble" },
+    "despertar": { "nombre": "Resucitado", "efecto": "3 vidas extra" },
+    "linaje": { "nombre": "Armadura de abuela", "efecto": "Cada punto de armadura suma 5% de daño" },
+    "santuario": { "nombre": "Rincón tranquilo", "efecto": "+3 de Otra mano y Desterrar; cada hueco de arma vacío da 20% de daño y 8% menos de espera" }
   },
   "personajes": {
     "quiltro": "El Quiltro",

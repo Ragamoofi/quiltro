@@ -248,7 +248,8 @@ export type Offer =
   | { kind: 'weapon'; id: string; rarity: Rarity; toLevel: number }
   | { kind: 'trait'; id: string; rarity: Rarity; toLevel: number }
   | { kind: 'heal'; rarity: Rarity }
-  | { kind: 'lucas'; rarity: Rarity };
+  | { kind: 'lucas'; rarity: Rarity }
+  | { kind: 'arcana'; id: string; rarity: Rarity };
 
 /** Lowest a cooldown can go after every reduction. */
 const MIN_COOLDOWN_MULT = 0.1;
@@ -263,6 +264,8 @@ export class Build {
   readonly banished = new Set<string>();
   /** Weapon ids that have evolved. */
   readonly evolved = new Set<string>();
+  /** The arcanas taken in this trip. */
+  readonly arcanas: string[] = [];
   /** The character's level in this trip (for its growing bonuses). */
   level = 1;
   /** "Buena onda": each point moves rarity odds toward the rare side. */
@@ -359,6 +362,20 @@ export class Build {
       s.invulnerability += g.invulnerability;
       s.charm += g.charm;
       s.fever += g.fever;
+    }
+    // Arcanas (Fase 12.9).
+    for (const id of this.arcanas) {
+      if (id === 'principio') s.projectiles += 1;
+      else if (id === 'tajo') {
+        s.critChance += 0.2;
+        s.critDamage += 1;
+      } else if (id === 'despertar') s.revives += 3;
+      else if (id === 'linaje') s.damageMult += s.armor * 0.05;
+      else if (id === 'santuario') {
+        const empty = Math.max(0, MAX_WEAPONS - this.slotWeapons.length);
+        s.damageMult += 0.2 * empty;
+        s.cooldownMult -= 0.08 * empty;
+      }
     }
     s.cooldownMult = Math.max(MIN_COOLDOWN_MULT, s.cooldownMult);
     s.disarm = Math.min(MAX_DISARM, s.disarm);
@@ -511,6 +528,14 @@ export class Build {
 
   /** Applies a weapon/trait/evolution card. Heal and lucas are handled by the run. */
   apply(offer: Offer): void {
+    if (offer.kind === 'arcana') {
+      if (this.arcanas.includes(offer.id)) return;
+      this.arcanas.push(offer.id);
+      // "El principio": three more levels for the weapon the trip started with.
+      const first = this.slotWeapons[0];
+      if (offer.id === 'principio' && first) first.level = Math.min(first.def.maxLevel, first.level + 3);
+      return;
+    }
     if (offer.kind === 'evolution') {
       this.evolved.add(offer.id);
       // A union: the two weapons fuse into one, which frees a slot.

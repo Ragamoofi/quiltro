@@ -61,6 +61,9 @@ export function describe(offer: Offer): CardText {
       icon: offer.id,
     };
   }
+  if (offer.kind === 'arcana') {
+    return { title: t(`arcanas.${offer.id}.nombre`), level: '', effect: t(`arcanas.${offer.id}.efecto`), flavor: '', icon: 'cachana' };
+  }
   if (offer.kind === 'lucas') {
     return { title: t('ui.lucasCarta'), level: '', effect: t('ui.lucasEfecto', { n: LUCAS_CARD }), flavor: '', icon: 'choro' };
   }

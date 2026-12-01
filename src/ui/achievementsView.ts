@@ -14,7 +14,7 @@ import { PixelText } from './text.ts';
 import { Button, C, ditherOverlay, panel } from './widgets.ts';
 
 /** What the view reads from the save. */
-export type AchievementsSave = Pick<SaveData, 'achievements' | 'bestiary' | 'bossesBeaten' | 'totals' | 'best' | 'bestRunLucas' | 'stats' | 'pasajesGanados' | 'history'>;
+export type AchievementsSave = Pick<SaveData, 'achievements' | 'bestiary' | 'bossesBeaten' | 'totals' | 'best' | 'bestRunLucas' | 'stats' | 'pasajesGanados' | 'hiperNiveles' | 'history'>;
 
 type Tab = 'logros' | 'bestiario' | 'estadisticas' | 'historial' | 'objetivos';
 
@@ -47,7 +47,7 @@ export function statLines(save: AchievementsSave): { label: string; value: strin
     { label: t('estadisticas.lucas'), value: formatNumber(save.totals.lucasEarned) },
     { label: t('estadisticas.personaje'), value: char ? `${t(PERSONAJES.find((c) => c.id === char.id)?.nameKey ?? 'personajes.quiltro')} (${char.n})` : '-' },
     { label: t('estadisticas.muerte'), value: death ? `${causeName(death.id)} (${death.n})` : '-' },
-    { label: t('estadisticas.pasajes'), value: `${save.pasajesGanados}/3` },
+    { label: t('estadisticas.pasajes'), value: `${save.hiperNiveles?.length ?? 0}/5` },
   ];
 }
 

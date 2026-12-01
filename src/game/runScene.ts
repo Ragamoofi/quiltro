@@ -43,6 +43,7 @@ import { ScreenFx } from './fx/screenFx.ts';
 import { Shake } from './fx/shake.ts';
 import { applyOffer, replacementFor, rollCaja } from './cards.ts';
 import { Journey } from './journey.ts';
+import { ARCANA_AT, ARCANAS } from '../data/arcanas.ts';
 import { nivelDef } from '../data/niveles.ts';
 import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
@@ -159,6 +160,9 @@ export class RunScene implements Scene {
   private revives = 0;
   /** The level at which the character gains one more life (0 = never). */
   private extraReviveAt = 0;
+  /** An arcana is being chosen, and how many offers have already been made. */
+  private arcanaPick = false;
+  private arcanaIdx = 0;
   private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
@@ -240,10 +244,12 @@ export class RunScene implements Scene {
       },
       time: 0,
       fair: new FairChallenge(),
-      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0, healed: 0, curse20: false },
+      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0, healed: 0, curse20: false, stageBossDown: false },
       chestsBefore: opts.chestsBefore,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
+        // The stage boss that is a plain enemy (Valparaíso's) also opens Hora punta.
+        if (e.def.id === nivelDef(lo.nivel ?? 1).jefe) ctx.stats.stageBossDown = true;
         // Quiltra: every so many enemies taken down, a little healing.
         const heal = lo.character.mods.healEvery;
         if (heal && ctx.stats.kills > 0 && ctx.stats.kills % heal.kills === 0) player.heal(heal.amount, ctx);
@@ -458,6 +464,8 @@ export class RunScene implements Scene {
       ctx.build.weapons.splice(0, ctx.build.weapons.length, ...saved.weapons);
       ctx.build.traits.splice(0, ctx.build.traits.length, ...saved.traits);
       saved.evolved.forEach(id => ctx.build.evolved.add(id));
+      for (const a of saved.arcanas ?? []) ctx.build.arcanas.push(a);
+      this.arcanaIdx = ARCANA_AT.filter((s) => saved.time >= s).length;
       saved.banished.forEach(id => ctx.build.banished.add(id));
       for (const id of saved.relics) ctx.fair?.owned.add(id);
       ctx.build.level = ctx.progress.level;
@@ -620,6 +628,7 @@ export class RunScene implements Scene {
     this.weather.update(dt, ctx.wind.x, ctx.rng);
     this.journey.update(dt, real, ctx);
     if (this.mode === 'end') return;
+    this.maybeOfferArcana();
     if (ctx.time >= 1200 && !ctx.stats.curse20 && ctx.mods.curse >= 0.1 && !ctx.player.dead) ctx.stats.curse20 = true;
     if (this.journey.level && !this.survived && ctx.time >= NIVEL_MINUTOS * 60 && !ctx.player.dead) {
       this.survived = true;
@@ -635,6 +644,7 @@ export class RunScene implements Scene {
         hp: ctx.player.hp, rerolls: this.rerolls, banishes: this.banishes, progress: ctx.progress, stats: ctx.stats, weapons: ctx.build.weapons,
         traits: ctx.build.traits, evolved: [...ctx.build.evolved], banished: [...ctx.build.banished],
         relics: [...(ctx.fair?.owned ?? [])],
+        arcanas: [...ctx.build.arcanas],
         rng: [ctx.rng.snapshot(), ctx.rngDirector.snapshot(), ctx.rngCards.snapshot()],
       });
     }
@@ -727,13 +737,36 @@ export class RunScene implements Scene {
   }
 
   /** Draws the current offers (with their "Evoluciona" stamps and pillar tags). */
+  /** One arcana at the start and one at minutes 11 and 21, chosen among up to four the player has unlocked. */
+  private maybeOfferArcana(): void {
+    const ctx = this.ctx;
+    const lo = this.opts.loadout;
+    if (this.mode !== 'playing' || this.pendingLevels > 0 || ctx.player.dead || this.arcanaIdx >= ARCANA_AT.length) return;
+    if (ctx.time < (ARCANA_AT[this.arcanaIdx] as number)) return;
+    this.arcanaIdx++;
+    const pool = ARCANAS.filter((a) => (lo.arcanas ?? []).includes(a.id) && !ctx.build.arcanas.includes(a.id));
+    if (pool.length === 0) return;
+    const offers: Offer[] = [];
+    while (offers.length < 4 && pool.length > 0) {
+      const [pick] = pool.splice(ctx.rngCards.int(0, pool.length - 1), 1);
+      if (pick) offers.push({ kind: 'arcana', id: pick.id, rarity: 'legendaria' });
+    }
+    this.offers = offers;
+    this.arcanaPick = true;
+    this.mode = 'cards';
+    this.input.clear();
+    ctx.sfx.setBuzz(0);
+    ctx.sfx.play('acordeon');
+    this.showOffers(true);
+  }
+
   private showOffers(fresh: boolean, glowFirst = false): void {
     const b = this.ctx.build;
     this.levelUp.show(
       this.offers,
       this.ctx.progress.level,
-      this.rerolls,
-      this.banishes,
+      this.arcanaPick ? 0 : this.rerolls,
+      this.arcanaPick ? 0 : this.banishes,
       this.viewW,
       this.viewH,
       fresh,
@@ -748,6 +781,16 @@ export class RunScene implements Scene {
     if (!offer) return;
     this.applyOffer(offer);
     this.ctx.sfx.play('cargaLista', { pitch: 1.5 });
+    if (this.arcanaPick) {
+      this.arcanaPick = false;
+      if (offer.kind === 'arcana' && offer.id === 'santuario') {
+        this.rerolls += 3;
+        this.banishes += 3;
+      }
+      this.levelUp.hide();
+      this.resume();
+      return;
+    }
     this.afterCard();
   }
 
@@ -761,7 +804,7 @@ export class RunScene implements Scene {
   }
 
   private reroll(): void {
-    if (this.rerolls <= 0) return;
+    if (this.arcanaPick || this.rerolls <= 0) return;
     if (!this.keptByYapa()) this.rerolls--;
     this.offers = this.ctx.build.offers(this.ctx.rngCards, this.offers.length, this.ctx.progress.level);
     this.showOffers(false);
@@ -769,7 +812,7 @@ export class RunScene implements Scene {
 
   private banish(i: number): void {
     const offer = this.offers[i];
-    if (!offer || this.banishes <= 0 || offer.kind === 'heal' || offer.kind === 'lucas') return;
+    if (this.arcanaPick || !offer || this.banishes <= 0 || offer.kind === 'heal' || offer.kind === 'lucas') return;
     if (!this.keptByYapa()) this.banishes--;
     this.ctx.build.banished.add(offer.id);
     this.offers[i] = replacementFor(this.ctx, this.offers);
@@ -777,6 +820,13 @@ export class RunScene implements Scene {
   }
 
   private skip(): void {
+    // Not taking an arcana pays nothing.
+    if (this.arcanaPick) {
+      this.arcanaPick = false;
+      this.levelUp.hide();
+      this.resume();
+      return;
+    }
     // Skipping pays a few lucas and part of the next level.
     this.ctx.progress.lucas += LEVEL_UP.skipLucas;
     this.ctx.progress.xp += Math.round(xpToNext(this.ctx.progress.level) * LEVEL_UP.skipXpShare);

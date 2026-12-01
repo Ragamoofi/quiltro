@@ -224,7 +224,7 @@ export class Enemies {
     if (def.hpPerLevel) e.maxHp = e.hp = e.hp * Math.max(1, ctx.progress.level);
     // Cinta roja: some arrive unable to hurt (never a boss).
     if (ctx.mods.disarm > 0 && def.behavior !== 'parte' && ctx.rngDirector.chance(ctx.mods.disarm)) e.damage = 0;
-    e.speed = px(def.speed) * ctx.rngDirector.range(0.9, 1.1);
+    e.speed = px(def.speed) * ctx.rngDirector.range(0.9, 1.1) * (ctx.pasaje.speed ?? 1);
     e.radius = look.radius + (elite ? 2 : 0);
     e.flash = e.kiteCooldown = e.stun = e.slow = e.slowTime = 0;
     e.t = 0;

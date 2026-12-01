@@ -64,6 +64,8 @@ export interface RunContext {
   /** Life healed in the trip, and whether 20 minutes were survived with Mal de ojo at 10 % or more. */
   healed: number;
   curse20: boolean;
+  /** The boss of minute 25 of the level has been beaten (opens Hora punta). */
+  stageBossDown: boolean;
   bossesBeaten: string[];
     /** The dog did not move during the Temblor event ("Ni se inmutó"). */
     temblorQuieto: boolean;
