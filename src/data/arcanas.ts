@@ -19,6 +19,8 @@ export const ARCANAS: readonly ArcanaDef[] = [
   { id: 'despertar', i18n: 'arcanas.despertar', unlock: { kind: 'nivel50', personaje: 'gato' } },
   { id: 'linaje', i18n: 'arcanas.linaje', unlock: { kind: 'nivel50', personaje: 'capibara' } },
   { id: 'santuario', i18n: 'arcanas.santuario', unlock: { kind: 'minuto31', nivel: 3 } },
+  { id: 'ritmo', i18n: 'arcanas.ritmo', unlock: { kind: 'minuto31', nivel: 1 } },
+  { id: 'fauces', i18n: 'arcanas.fauces', unlock: { kind: 'nivel50', personaje: 'monito' } },
 ];
 
 /** Seconds at which each arcana is offered (the first at the start). */

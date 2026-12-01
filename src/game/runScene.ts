@@ -170,6 +170,7 @@ export class RunScene implements Scene {
   /** An arcana is being chosen, and how many offers have already been made. */
   private arcanaPick = false;
   private arcanaIdx = 0;
+  private ritmoLast = 0;
   private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
@@ -262,6 +263,8 @@ export class RunScene implements Scene {
       chestsBefore: opts.chestsBefore,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
+        // "Boca de oro": some of what falls turns into lucas.
+        if (build.arcanas.includes('fauces') && ctx.rng.chance(0.1)) ctx.progress.lucas += 10;
         // The stage boss that is a plain enemy (Valparaíso's) also opens Hora punta.
         if (e.def.id === nivelDef(lo.nivel ?? 1).jefe) ctx.stats.stageBossDown = true;
         // Quiltra: every so many enemies taken down, a little healing.
@@ -756,6 +759,11 @@ export class RunScene implements Scene {
   /** One arcana at the start and one at minutes 11 and 21, chosen among up to four the player has unlocked. */
   private maybeOfferArcana(): void {
     const ctx = this.ctx;
+    // "Compás de feria": every two minutes everything on the floor comes to the dog.
+    if (ctx.build.arcanas.includes('ritmo') && ctx.time - this.ritmoLast >= 120) {
+      this.ritmoLast = ctx.time;
+      ctx.food.pullAll();
+    }
     const lo = this.opts.loadout;
     if (this.mode !== 'playing' || this.pendingLevels > 0 || ctx.player.dead || this.arcanaIdx >= ARCANA_AT.length) return;
     if (ctx.time < (ARCANA_AT[this.arcanaIdx] as number)) return;

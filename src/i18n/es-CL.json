@@ -818,6 +818,8 @@
     "tajo": { "nombre": "Filo de barrio", "efecto": "+20% de crítico y el crítico pega el doble" },
     "despertar": { "nombre": "Resucitado", "efecto": "3 vidas extra" },
     "linaje": { "nombre": "Armadura de abuela", "efecto": "Cada punto de armadura suma 5% de daño" },
+    "ritmo": { "nombre": "Compás de feria", "efecto": "Cada 2 minutos todo lo del suelo viene hacia ti" },
+    "fauces": { "nombre": "Boca de oro", "efecto": "10% de los enemigos caídos sueltan 10 lucas" },
     "santuario": { "nombre": "Rincón tranquilo", "efecto": "+3 de Otra mano y Desterrar; cada hueco de arma vacío da 20% de daño y 8% menos de espera" }
   },
   "personajes": {
