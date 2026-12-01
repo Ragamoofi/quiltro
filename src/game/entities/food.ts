@@ -72,8 +72,8 @@ export class Food {
     }
   }
 
-  drop(kind: PickupKind, x: number, y: number, ctx: RunContext): void {
-    let xp = XP[kind] ?? 0;
+  drop(kind: PickupKind, x: number, y: number, ctx: RunContext, value?: number): void {
+    let xp = value ?? XP[kind] ?? 0;
     let isReserve = false;
     // Food forgotten far away comes back in the next pieces (never lost).
     if (xp > 0 && this.bank > 0) {

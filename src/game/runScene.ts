@@ -43,6 +43,7 @@ import { ScreenFx } from './fx/screenFx.ts';
 import { Shake } from './fx/shake.ts';
 import { applyOffer, replacementFor, rollCaja } from './cards.ts';
 import { Journey } from './journey.ts';
+import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
 import { Clouds } from './systems/clouds.ts';
 import { EnemyShots } from './systems/enemyShots.ts';
@@ -61,7 +62,7 @@ import { Cities } from './world/cities.ts';
 import { Horizon } from './world/horizon.ts';
 import { Weather } from './world/weather.ts';
 
-const ENEMY_POOL = 320;
+const ENEMY_POOL = TOPE_TOTAL + 20;
 
 /** Seconds of the death animation before the end screen. */
 const DEATH_DELAY = 1.6;
@@ -104,6 +105,8 @@ export class RunScene implements Scene {
   readonly root = new Container();
   readonly ctx: RunContext;
   readonly spawner = new Spawner();
+  /** The level's 30 minutes were survived. */
+  private survived = false;
   readonly weapons = new WeaponSet();
 
   private readonly shaken = new Container();
@@ -430,6 +433,9 @@ export class RunScene implements Scene {
     this.camera.snapTo(this.ctx.player.x, this.ctx.player.y);
     this.music.setBoss(false);
     this.music.setMuffled(false);
+    this.journey.level = true;
+    this.spawner.waves = true;
+    this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
     this.journey.begin(this.ctx);
     const saved = this.opts.checkpoint;
     if (saved) {
@@ -568,7 +574,7 @@ export class RunScene implements Scene {
       ctx.particles.burst(ctx.rng, p.x, p.y - 10, 24, ['a', 'y', 'W'], 120, 0.6);
       this.banner.show(t('meta.segundaVida'), 'a');
       ctx.sfx.play('guau', { pitch: 1.2 });
-    } else if (p.dead && p.deadFor > DEATH_DELAY) this.finish(false);
+    } else if (p.dead && p.deadFor > DEATH_DELAY) this.finish(this.survived);
   }
 
   private achieve(id: string): void {
@@ -602,6 +608,12 @@ export class RunScene implements Scene {
     this.weather.update(dt, ctx.wind.x, ctx.rng);
     this.journey.update(dt, real, ctx);
     if (this.mode === 'end') return;
+    if (this.journey.level && !this.survived && ctx.time >= NIVEL_MINUTOS * 60 && !ctx.player.dead) {
+      this.survived = true;
+      const prize = PREMIO_META + PREMIO_VIDA_SIN_USAR * this.revives;
+      ctx.progress.lucas += prize;
+      ctx.banner(t('ui.meta'), 'a', t('ui.guardianLucas', { n: prize }));
+    }
     if (!this.journey.bossActive && !this.journey.antartica && !ctx.player.dead
       && this.mode === 'playing' && this.checkpointZone !== this.journey.zoneIndex) {
       this.checkpointZone = this.journey.zoneIndex;
@@ -852,9 +864,16 @@ export class RunScene implements Scene {
     this.mode = 'playing';
   }
 
+  /** The stage boss of a level: one of our own, as tough as the document's slot × the player's level. */
+  private stageBoss(id: string, hpPerLevel: number): void {
+    this.journey.spawnBoss(id, this.ctx);
+    const boss = this.journey.boss;
+    if (boss) boss.maxHp = boss.hp = hpPerLevel * Math.max(1, this.ctx.progress.level);
+  }
+
   private finish(victory: boolean): void {
     // Beating Cai Cai Vilú first plays the ending in comic panels.
-    if (victory && !this.comic && !this.journey.antartica) {
+    if (victory && !this.comic && !this.journey.antartica && !this.journey.level) {
       this.mode = 'comic';
       this.setTimeScale(1);
       this.ctx.sfx.setBuzz(0);
@@ -912,7 +931,7 @@ export class RunScene implements Scene {
       this.viewH,
       () => this.opts.onRestart(),
       () => ctx.sfx.play('moneda', { pitch: 0.9 + ctx.rng.range(0, 0.4) }),
-      victory && !this.journey.antartica ? () => this.continueToAntarctica() : undefined,
+      victory && !this.journey.antartica && !this.journey.level ? () => this.continueToAntarctica() : undefined,
       this.opts.onCucha ?? undefined,
       () => this.opts.onMenu(),
       { copy: () => this.opts.share.copy(text), share: () => this.opts.share.image(info, text) },
