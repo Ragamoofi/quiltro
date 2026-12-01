@@ -101,6 +101,8 @@ export interface SaveData {
   hiperNiveles?: number[];
   /** Golden eggs bought per character: indexes into HUEVOS. */
   huevos?: Record<string, number[]>;
+  /** The trip mode chosen for the next trip. */
+  modo?: string;
   arcanas?: string[];
   nivel?: number;
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */

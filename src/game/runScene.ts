@@ -46,6 +46,7 @@ import { Journey } from './journey.ts';
 import { ARCANA_AT, ARCANAS } from '../data/arcanas.ts';
 import { ARMAS } from '../data/armas.ts';
 import { RASGOS } from '../data/rasgos.ts';
+import { MODO } from '../data/modos.ts';
 import { nivelDef } from '../data/niveles.ts';
 import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
@@ -207,7 +208,7 @@ export class RunScene implements Scene {
     const numbers = new DamageNumbers();
     const screen = new ScreenFx();
     const build = new Build(lo.character.startingWeapon, baseMods(lo));
-    build.luck = lo.meta.luck;
+    build.luck = lo.meta.luck + (lo.modo === 'inverso' ? MODO.inverso.luckPoints : 0);
     for (const st of lo.character.mods.startingTraits ?? []) {
       for (let l = 1; l <= st.level; l++) build.apply({ kind: 'trait', id: st.id, rarity: 'comun', toLevel: l });
     }
@@ -230,7 +231,12 @@ export class RunScene implements Scene {
       rngDirector: new Rng(deriveSeed(opts.seed, 1)),
       rngCards: new Rng(deriveSeed(opts.seed, 2)),
       sfx,
-      pasaje: pasajeAt(lo.pasaje),
+      // A copy: the modes change it while the trip goes on.
+      pasaje: (() => {
+        const base = { ...pasajeAt(lo.pasaje) };
+        if (lo.modo === 'inverso') base.hp *= MODO.inverso.hp;
+        return base;
+      })(),
       particles,
       numbers,
       shake: new Shake(),
@@ -459,6 +465,8 @@ export class RunScene implements Scene {
     this.journey.nivel = nivelDef(this.opts.loadout.nivel ?? 1);
     this.spawner.nivel = this.journey.nivel;
     this.spawner.waves = true;
+    this.spawner.infinito = this.opts.loadout.modo === 'infinito';
+    if (this.opts.loadout.modo === 'acelerado') this.setTimeScale(1);
     this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
     this.journey.begin(this.ctx);
     const saved = this.opts.checkpoint;
@@ -493,8 +501,8 @@ export class RunScene implements Scene {
   }
 
   private setTimeScale(v: number): void {
-    this.timeScale = v;
-    this.opts.setTimeScale(v);
+    this.timeScale = v * (this.opts.loadout.modo === 'acelerado' ? MODO.acelerado.clock : 1);
+    this.opts.setTimeScale(this.timeScale);
   }
 
   resize(width: number, height: number): void {

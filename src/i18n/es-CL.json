@@ -797,6 +797,13 @@
     "feria": "el de la feria",
     "tiaOnce": "la tía de la once"
   },
+  "modos": {
+    "cambiar": "Modo: {nombre}",
+    "normal": { "nombre": "Normal", "desc": "El viaje de siempre" },
+    "acelerado": { "nombre": "Acelerado", "desc": "El reloj corre al doble y ganas 25% más de experiencia" },
+    "inverso": { "nombre": "Inverso", "desc": "El triple de lucas y más suerte, pero los enemigos tienen el triple de vida" },
+    "infinito": { "nombre": "Infinito", "desc": "No llega La Pelada: cada 30 minutos todo parte de nuevo, más duro" }
+  },
   "niveles": {
     "cambiar": "Nivel {n}: {nombre}",
     "abierto": "¡Nivel abierto: {nombre}!",

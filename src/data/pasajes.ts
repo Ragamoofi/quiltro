@@ -15,6 +15,9 @@ export interface PasajeDef {
   readonly lucas: number;
 }
 
+/** The pasaje of the trip being played: a copy the modes can change as the trip goes on. */
+export type PasajeEnCurso = { -readonly [K in keyof PasajeDef]: PasajeDef[K] };
+
 export const PASAJES: readonly PasajeDef[] = [
   { id: 'normal', i18n: 'pasajes.normal', hp: 1, damage: 1, speed: 1, spawn: 1, lucas: 1 },
   { id: 'horaPunta', i18n: 'pasajes.horaPunta', hp: 1, damage: 1, speed: 1.3, spawn: 1.25, lucas: 1 },

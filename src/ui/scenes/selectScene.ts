@@ -4,6 +4,7 @@ import type { Sfx } from '../../audio/sfx.ts';
 import type { Input } from '../../core/input.ts';
 import type { Scene } from '../../core/scene.ts';
 import { ARMAS } from '../../data/armas.ts';
+import { MODOS, modosAbiertos } from '../../data/modos.ts';
 import { nivelDef, nivelesAbiertos } from '../../data/niveles.ts';
 import { pasajeAt, pasajesOpen } from '../../data/pasajes.ts';
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../../data/personajes.ts';
@@ -75,6 +76,15 @@ export class SelectScene implements Scene {
   private cycleNivel(): void {
     const open = nivelesAbiertos(this.data.levelBest);
     this.data.nivel = (Math.min(this.data.nivel ?? 1, open) % open) + 1;
+    this.hooks.save();
+    this.sfx.play('carga', { pitch: 1.3 });
+    this.build();
+  }
+
+  private cycleModo(): void {
+    const open = modosAbiertos(this.data.hiperNiveles);
+    const at = Math.max(0, MODOS.findIndex((m) => m.id === (this.data.modo ?? 'normal')));
+    this.data.modo = MODOS[(Math.min(at, open - 1) + 1) % open]?.id ?? 'normal';
     this.hooks.save();
     this.sfx.play('carga', { pitch: 1.3 });
     this.build();
@@ -188,6 +198,15 @@ export class SelectScene implements Scene {
       const niv = new Button(t('niveles.cambiar', { nombre: t(`${nivelDef(chosen).i18n}.nombre`), n: chosen }), portrait ? w - 28 : pw, 18, () => this.cycleNivel(), 'b', 'w');
       niv.position.set(px0, below);
       this.root.addChild(niv);
+      below += 24;
+    }
+    // Fase 12.9: the trip mode, once Hora punta is open somewhere.
+    const modos = modosAbiertos(this.data.hiperNiveles);
+    if (modos > 1) {
+      const chosen = MODOS[Math.min(Math.max(0, MODOS.findIndex((m) => m.id === (this.data.modo ?? 'normal'))), modos - 1)] ?? MODOS[0];
+      const mod = new Button(t('modos.cambiar', { nombre: t(`${chosen?.i18n}.nombre`) }), portrait ? w - 28 : pw, 18, () => this.cycleModo(), 'b', 'w');
+      mod.position.set(px0, below);
+      this.root.addChild(mod);
       below += 24;
     }
     // Fase 11.6: the pasaje (difficulty), once the first trip is won.

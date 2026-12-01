@@ -1,6 +1,7 @@
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../data/personajes.ts';
 import type { MetaBonus } from '../meta/progress.ts';
 import { defaultSettings, type Settings } from '../meta/save.ts';
+import { MODO } from '../data/modos.ts';
 import { nivelDef } from '../data/niveles.ts';
 import { HORA_PUNTA_BONOS } from '../data/pasajes.ts';
 import type { BaseMods } from './build.ts';
@@ -19,6 +20,8 @@ export interface Loadout {
   pasaje: number;
   /** Which of the five levels (1 = Norte Grande). */
   nivel: number;
+  /** Fase 12.9: the trip mode (normal, acelerado, inverso, infinito). */
+  modo?: string;
   /** Fase 12.9: the arcanas the player has unlocked (one is chosen at the start, others at minutes 11 and 21). */
   arcanas: readonly string[];
 }
@@ -74,14 +77,14 @@ export function baseMods(l: Loadout): BaseMods {
     pickupMult: m.pickupMult + (c.pickupMult ?? 0),
     critChance: (c.critBonus ?? 0) + m.critChance,
     startingKites: m.startingKites,
-    xpMult: m.xpMult + (c.xpMult ?? 0),
+    xpMult: m.xpMult + (c.xpMult ?? 0) + (l.modo === 'acelerado' ? MODO.acelerado.xp : 0),
     guauCooldownMult: c.guauCooldownMult ?? 0,
     shieldEvery: c.shieldEvery ?? 0,
     projSpeedMult: (c.projSpeedMult ?? 0) + m.projSpeedMult + hora * HORA_PUNTA_BONOS.projSpeedMult,
     durationMult: (c.durationMult ?? 0) + m.durationMult,
     regen: (c.regen ?? 0) + m.regen,
     curse: (c.curse ?? 0) + m.curse,
-    greed: (c.greed ?? 0) + nivelDef(l.nivel ?? 1).oro + m.greed + hora * HORA_PUNTA_BONOS.greed,
+    greed: (c.greed ?? 0) + nivelDef(l.nivel ?? 1).oro + m.greed + hora * HORA_PUNTA_BONOS.greed + (l.modo === 'inverso' ? MODO.inverso.greed : 0),
     projectiles: (c.projectiles ?? 0) + m.projectiles,
     charm: m.charm,
     fever: m.fever,

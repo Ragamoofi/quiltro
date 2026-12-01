@@ -12,6 +12,7 @@ import { GameLoop } from './core/loop.ts';
 import { SceneManager, type Scene } from './core/scene.ts';
 import { PERSONAJES } from './data/personajes.ts';
 import { ARCANAS } from './data/arcanas.ts';
+import { MODOS, modosAbiertos } from './data/modos.ts';
 import { nivelesAbiertos } from './data/niveles.ts';
 import { pasajeAt, pasajesOpen } from './data/pasajes.ts';
 import { defaultLoadout, type Loadout } from './game/loadout.ts';
@@ -116,6 +117,10 @@ async function boot(): Promise<void> {
     data.levelBest = { 1: 99, 2: 99, 3: 99, 4: 99 };
     data.nivel = Number(urlParams.get('nivel'));
   }
+  if (urlParams.has('debug') && urlParams.has('modo')) {
+    data.hiperNiveles = [1, 2, 3, 4, 5];
+    data.modo = urlParams.get('modo') ?? 'normal';
+  }
   if (urlParams.has('debug') && urlParams.has('arcanas')) data.arcanas = ARCANAS.map((a) => a.id);
   let wiping = false;
   const persist = (): void => {
@@ -142,6 +147,7 @@ async function boot(): Promise<void> {
     pasaje: forDaily ? 0 : Math.min(data.pasaje, pasajesOpen(data.hiperNiveles, Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest))) - 1),
     nivel: forDaily ? 1 : Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest)),
     arcanas: forDaily ? [] : [...(data.arcanas ?? [])],
+    modo: forDaily ? 'normal' : (MODOS[Math.min(MODOS.findIndex((m) => m.id === (data.modo ?? 'normal')), modosAbiertos(data.hiperNiveles) - 1)]?.id ?? 'normal'),
   });
 
   // ---- Sharing: text to the clipboard, image through the phone's share sheet or a download ----
@@ -254,9 +260,9 @@ async function boot(): Promise<void> {
       mobile: isMobile(),
       chestsBefore: botSeed !== undefined ? 6 : chestsOpened(data),
       loadout: checkpoint?.loadout ?? (botCharacter
-        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])] }
+        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal' }
         : botSeed !== undefined
-          ? { ...loadout(true), pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])] }
+          ? { ...loadout(true), pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal' }
           : loadout(daily !== null)),
       setTimeScale: (v) => {
         loop.timeScale = v;

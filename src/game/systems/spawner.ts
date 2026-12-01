@@ -1,6 +1,7 @@
 import { RING_WAVES_MIN, spawnPerSecond } from '../../data/balance.ts';
 import { ELITE, ENEMIGOS, GUARDIAN } from '../../data/enemigos.ts';
 import { ambienteAt, ZONAS } from '../../data/zonas.ts';
+import { MODO } from '../../data/modos.ts';
 import { nivelDef, type NivelDef } from '../../data/niveles.ts';
 import { NIVEL_MINUTOS, TOPE_TOTAL, type EventoOleada, type OleadaDef } from '../../data/oleadas.ts';
 import { t } from '../../i18n/index.ts';
@@ -25,6 +26,10 @@ export class Spawner {
   enabled = true;
   /** Level mode (the document's 30-minute stages): per-minute waves instead of the old curve. */
   waves = false;
+  /** Infinito mode: no Pelada, the waves start over every 30 minutes, tougher each time. */
+  infinito = false;
+  private cycle = 0;
+  private base: { hp: number; damage: number; spawn: number } | null = null;
   /** The level being played (its waves and the look of its swarms and walls). */
   nivel: NivelDef = nivelDef(1);
   onStageBoss: (id: string, hpPerLevel: number) => void = () => {};
@@ -125,7 +130,18 @@ export class Spawner {
    * events fall outside the waves (luck makes them rarer) and at 30:00 comes La Pelada.
    */
   private updateWaves(dt: number, ctx: RunContext, edge: number): void {
-    const minute = Math.floor(ctx.time / 60);
+    let minute = Math.floor(ctx.time / 60);
+    if (this.infinito) {
+      const cycle = Math.floor(minute / NIVEL_MINUTOS);
+      this.base ??= { hp: ctx.pasaje.hp, damage: ctx.pasaje.damage, spawn: ctx.pasaje.spawn };
+      if (cycle !== this.cycle) {
+        this.cycle = cycle;
+        ctx.pasaje.hp = this.base.hp * (1 + MODO.infinito.hp * cycle);
+        ctx.pasaje.damage = this.base.damage * (1 + MODO.infinito.damage * cycle);
+        ctx.pasaje.spawn = this.base.spawn * (1 + MODO.infinito.spawn * cycle);
+      }
+      minute %= NIVEL_MINUTOS;
+    }
     if (minute >= NIVEL_MINUTOS) {
       if (minute >= this.nextPelada) {
         this.nextPelada = minute + 1;
