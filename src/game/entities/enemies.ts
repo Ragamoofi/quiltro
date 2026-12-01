@@ -5,6 +5,7 @@ import { enemyDamageMult, enemyHpMult, px } from '../../data/balance.ts';
 import { t } from '../../i18n/index.ts';
 import { ELITE, ENEMIGOS, GUARDIAN, ENEMIGOS_ESPECIALES, PARTE_DE_JEFE, type EnemyDef } from '../../data/enemigos.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
+import { ENEMIGOS_NIVELES } from '../../data/niveles.ts';
 import { ENEMIGOS_OLEADA } from '../../data/oleadas.ts';
 import type { RunContext } from '../context.ts';
 
@@ -121,7 +122,7 @@ export interface Enemy {
 }
 
 const FLASH_TIME = 2 / 30;
-const DEFS = new Map([...ENEMIGOS, ...ENEMIGOS_ESPECIALES, ...ENEMIGOS_OLEADA, PARTE_DE_JEFE].map((d) => [d.id, d]));
+const DEFS = new Map([...ENEMIGOS, ...ENEMIGOS_ESPECIALES, ...ENEMIGOS_OLEADA, ...ENEMIGOS_NIVELES, PARTE_DE_JEFE].map((d) => [d.id, d]));
 
 /**
  * Enemy pool with every behaviour from the GDD. Fixed-size arrays and

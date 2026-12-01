@@ -75,7 +75,8 @@ describe('personajes (los del documento)', () => {
     const d = build('huemul').stats();
     expect(d.projSpeedMult).toBeCloseTo(1.4);
     expect(d.durationMult).toBeCloseTo(1.4);
-    expect(d.speedMult).toBeCloseTo(0.6);
+    // 0,6 del personaje + 0,1 del nivel 1 (Norte Grande).
+    expect(d.speedMult).toBeCloseTo(0.7);
     const c = build('vizcacha').stats();
     expect(c.cooldownMult).toBeCloseTo(0.75);
     expect(c.damageMult).toBeCloseTo(0.65);

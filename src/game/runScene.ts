@@ -43,6 +43,7 @@ import { ScreenFx } from './fx/screenFx.ts';
 import { Shake } from './fx/shake.ts';
 import { applyOffer, replacementFor, rollCaja } from './cards.ts';
 import { Journey } from './journey.ts';
+import { nivelDef } from '../data/niveles.ts';
 import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
 import { Clouds } from './systems/clouds.ts';
@@ -440,6 +441,8 @@ export class RunScene implements Scene {
     this.music.setBoss(false);
     this.music.setMuffled(false);
     this.journey.level = true;
+    this.journey.nivel = nivelDef(this.opts.loadout.nivel ?? 1);
+    this.spawner.nivel = this.journey.nivel;
     this.spawner.waves = true;
     this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
     this.journey.begin(this.ctx);
@@ -927,6 +930,7 @@ export class RunScene implements Scene {
         daily: this.opts.daily?.counted === true,
         noHitToSantiago: this.noHitToSantiago,
         pasaje: this.opts.loadout.pasaje,
+        nivel: this.opts.loadout.nivel ?? 1,
       }),
     );
     this.reported = snapshot(ctx, km);

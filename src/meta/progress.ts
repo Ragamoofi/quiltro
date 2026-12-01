@@ -164,6 +164,8 @@ export interface RunResult {
   curse20?: boolean;
   /** The stage (1 to 5) that was finished in this trip. */
   levelWon?: number | undefined;
+  /** Which level was played, for the "level N to open the next" rule. */
+  nivel?: number;
   evolutions?: readonly string[];
   /** A counted Ruta del día. */
   daily?: boolean;
@@ -240,6 +242,10 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   for (const [id, lv] of Object.entries(r.weaponLevels ?? {})) {
     const best = save.bestiary.weaponBest ?? (save.bestiary.weaponBest = {});
     if (lv > (best[id] ?? 0)) best[id] = lv;
+  }
+  if (r.nivel !== undefined && r.level !== undefined) {
+    const best = save.levelBest ?? (save.levelBest = {});
+    if (r.level > (best[r.nivel] ?? 0)) best[r.nivel] = r.level;
   }
   if (r.levelWon !== undefined) {
     const won = save.levelsWon ?? (save.levelsWon = []);

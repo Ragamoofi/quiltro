@@ -95,6 +95,9 @@ export interface SaveData {
   bestiary: { kills: Record<string, number>; weapons: string[]; evolutions: string[]; weaponBest?: Record<string, number> };
   /** Fase 12.6: the stages finished (1 to 5), for the characters that unlock with them. */
   levelsWon?: number[];
+  /** Fase 12.7: the highest character level reached in each level, and the level chosen for the next trip. */
+  levelBest?: Record<number, number>;
+  nivel?: number;
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */
   pasajesGanados: number;
   pasaje: number;

@@ -1,7 +1,8 @@
 import { RING_WAVES_MIN, spawnPerSecond } from '../../data/balance.ts';
 import { ELITE, ENEMIGOS, GUARDIAN } from '../../data/enemigos.ts';
 import { ambienteAt, ZONAS } from '../../data/zonas.ts';
-import { NIVEL_MINUTOS, OLEADAS_NORTE, TOPE_TOTAL, type EventoOleada, type OleadaDef } from '../../data/oleadas.ts';
+import { nivelDef, type NivelDef } from '../../data/niveles.ts';
+import { NIVEL_MINUTOS, TOPE_TOTAL, type EventoOleada, type OleadaDef } from '../../data/oleadas.ts';
 import { t } from '../../i18n/index.ts';
 import type { RunContext } from '../context.ts';
 import { IMPLEMENTED_ENEMIES } from '../entities/enemies.ts';
@@ -24,6 +25,8 @@ export class Spawner {
   enabled = true;
   /** Level mode (the document's 30-minute stages): per-minute waves instead of the old curve. */
   waves = false;
+  /** The level being played (its waves and the look of its swarms and walls). */
+  nivel: NivelDef = nivelDef(1);
   onStageBoss: (id: string, hpPerLevel: number) => void = () => {};
   private waveMinute = -1;
   private waveT = 0;
@@ -132,7 +135,7 @@ export class Spawner {
       }
       return;
     }
-    const wave = OLEADAS_NORTE[minute] as OleadaDef;
+    const wave = this.nivel.oleadas[minute] as OleadaDef;
     if (minute !== this.waveMinute) {
       this.waveMinute = minute;
       this.waveT = 0;
@@ -177,11 +180,11 @@ export class Spawner {
     if (kind === 'flores') {
       for (let i = 0; i < 28 && ctx.enemies.activeCount < TOPE_TOTAL; i++) {
         const a = (i / 28) * Math.PI * 2;
-        ctx.enemies.spawn('florDesierto', p.x + Math.cos(a) * 150, p.y + Math.sin(a) * 115, 0, ctx);
+        ctx.enemies.spawn(this.nivel.muro, p.x + Math.cos(a) * 150, p.y + Math.sin(a) * 115, 0, ctx);
       }
       return;
     }
-    const id = kind === 'enjambre' ? 'enjambreZancudos' : 'enjambreChonchones';
+    const id = kind === 'enjambre' ? this.nivel.enjambre : this.nivel.fantasmas;
     const a = ctx.rngDirector.range(0, Math.PI * 2);
     const cx = p.x + Math.cos(a) * edge;
     const cy = p.y + Math.sin(a) * edge;
