@@ -205,7 +205,13 @@
     "palomaVandala": "paloma",
     "rayosDeLaFiera": "rayo",
     "luminaria": "luz",
-    "torbellino": "golpe"
+    "torbellino": "golpe",
+    "pescado": "jurel",
+    "jurelazo": "jurel",
+    "merluzamoto": "merluza",
+    "reinetaDivina": "reineta",
+    "congrioGigante": "congrio",
+    "pescaderiaInsuperable": "pescado"
   },
   "tutorial": {
     "cartas": "MEJORAS: la partida está pausada. Elige un arma o rasgo. Cambiar gasta un intento; desterrar evita que esa mejora vuelva a salir; saltar da lucas. Confirma esta ayuda para elegir tu carta.",
@@ -481,6 +487,12 @@
     "torbellino": { "nombre": "Torbellino de pandero", "efecto": "Ocho golpes de pandero girando a tu alrededor" },
     "bolsaDeFeria": { "nombre": "Bolsa de la feria", "efecto": "Eliges cualquier arma que no tengas" },
     "ofrenda": { "nombre": "Ofrenda", "efecto": "Eliges cualquier pasiva que no tengas" },
+    "pescado": { "nombre": "Pescado en la cara", "efecto": "Un jurel que sale disparado al enemigo más cercano" },
+    "jurelazo": { "nombre": "Jurelazo", "efecto": "Un jurel más largo que atraviesa a todos" },
+    "merluzamoto": { "nombre": "Merluzamoto", "efecto": "Pescados que remecen: cada vez salen más seguido" },
+    "reinetaDivina": { "nombre": "Reineta divina", "efecto": "Dos reinetas doradas que atraviesan todo" },
+    "congrioGigante": { "nombre": "Congrio gigante", "efecto": "Un congrio enorme que pega más fuerte" },
+    "pescaderiaInsuperable": { "nombre": "Pescadería insuperable", "efecto": "La mejor pescadería: dos pescados que atraviesan y pegan fuerte" },
     "guau": { "nombre": "¡GUAU!", "efecto": "El ladrido: onda de choque que empuja a todos" }
   },
   "rasgos": {
@@ -527,6 +539,11 @@
     "sopaipillaPasada": "Sopaipilla pasada",
     "palomaVandala": "Bandada vándala",
     "torbellino": "Torbellino de pandero",
+    "jurelazo": "Jurelazo",
+    "merluzamoto": "Merluzamoto",
+    "reinetaDivina": "Reineta divina",
+    "congrioGigante": "Congrio gigante",
+    "pescaderiaInsuperable": "Pescadería insuperable",
     "rayosDeLaFiera": "Fiera desatada",
     "animitaMilagrosa": "Animita milagrosa",
     "animaDelCaracu": "Ánima del caracú",
@@ -580,7 +597,12 @@
     "cenizasDelFogon": "Doce llamas enormes en abanico",
     "palomaVandala": "Las palomas blancas y las de jote se funden en una bandada enorme",
     "rayosDeLaFiera": "La fiera y el chincol se funden y disparan hacia ocho lados",
-    "torbellino": "El Viento puelche y el Pandero evolucionado se funden en un torbellino"
+    "torbellino": "El Viento puelche y el Pandero evolucionado se funden en un torbellino",
+    "jurelazo": "El pescado se transforma en Jurelazo",
+    "merluzamoto": "El pescado se transforma en Merluzamoto",
+    "reinetaDivina": "El pescado se transforma en Reineta divina",
+    "congrioGigante": "El pescado se transforma en Congrio gigante",
+    "pescaderiaInsuperable": "El pescado se transforma en Pescadería insuperable"
   },
   "meta": {
     "huevo": "Huevo de oro ({n})",

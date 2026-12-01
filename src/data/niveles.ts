@@ -32,12 +32,12 @@ const perLevel = { hpPerLevel: true } as const;
 const swarm = { behavior: 'recto', speed: 300 } as const;
 
 /** The four kinds of boss every level has: shining (×10 life per level), plated, big and huge. */
-function jefes(p: string, look: string): EnemyDef[] {
+function jefes(p: string, look: string, tint: number): EnemyDef[] {
   return [
-    enemy(p + 'Lum', look, 10, 5, 140, 0.5, 30, perLevel),
-    enemy(p + 'Pla', look, 20, 10, 140, 0.5, 30, perLevel),
-    enemy(p + 'Jefe', look, 60, 11, 170, 0.1, 30, perLevel),
-    enemy(p + 'Grande', look, 200, 20, 180, 0, 50, perLevel),
+    enemy(p + 'Lum', look, 10, 5, 140, 0.5, 30, { ...perLevel, tint: 0xfff2a0, scale: 1.3 }),
+    enemy(p + 'Pla', look, 20, 10, 140, 0.5, 30, { ...perLevel, tint: 0xe0e8f0, scale: 1.3 }),
+    enemy(p + 'Jefe', look, 60, 11, 170, 0.1, 30, { ...perLevel, tint, scale: 1.6 }),
+    enemy(p + 'Grande', look, 200, 20, 180, 0, 50, { ...perLevel, tint, scale: 2 }),
   ];
 }
 
@@ -46,9 +46,10 @@ function nivel(
   filas: string[],
   abbr: string,
   ids: Record<string, string>,
+  tint: number,
 ): { enemigos: EnemyDef[]; oleadas: OleadaDef[] } {
   const enemigos: EnemyDef[] = [];
-  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp));
+  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp, { tint }));
   const lista = (s: string): string[] => (s === '-' ? [] : s.split(',').map((x) => ids[x] ?? abbr + x));
   const ev: Record<string, EventoOleada> = { e: 'enjambre', f: 'fantasmas', m: 'flores' };
   const oleadas = filas.map((fila): OleadaDef => {
@@ -114,6 +115,7 @@ const sant = nivel(
   ],
   's',
   { Lum: 'sLum', Pla: 'sPla', Jefe: 'sJefe', Grande: 'sGrande' },
+  0xc4d8ff,
 );
 
 // ---------------------------------------------------------------- 3. Valparaíso (Planta lechera)
@@ -170,6 +172,7 @@ const valpo = nivel(
   ],
   'v',
   { Lum: 'vLum', Pla: 'vPla', Jefe: 'vJefe', Grande: 'vGrande', Colosal: 'vColosal' },
+  0xffd9a8,
 );
 
 // ---------------------------------------------------------------- 4. Sur y Chiloé (Torre de Gallo)
@@ -226,6 +229,7 @@ const sur = nivel(
   ],
   'u',
   { Lum: 'uLum', Pla: 'uPla', Jefe: 'uJefe', Grande: 'uGrande' },
+  0xc4ecb8,
 );
 
 // ---------------------------------------------------------------- 5. Patagonia (Gran capilla)
@@ -281,9 +285,10 @@ const pata = nivel(
   ],
   'p',
   { Lum: 'pLum', Pla: 'pPla', Jefe: 'pJefe', Grande: 'pGrande' },
+  0xd0f0ff,
 );
 
-const jefesN = [...jefes('s', 'paloma'), ...jefes('v', 'gaviota'), enemy('vColosal', 'loboMarino', 250, 30, 180, 0, 50, perLevel), ...jefes('u', 'chonchon'), ...jefes('p', 'puma')];
+const jefesN = [...jefes('s', 'paloma', 0xc4d8ff), ...jefes('v', 'gaviota', 0xffd9a8), enemy('vColosal', 'loboMarino', 250, 30, 180, 0, 50, { ...perLevel, tint: 0xffd9a8, scale: 2.2 }), ...jefes('u', 'chonchon', 0xc4ecb8), ...jefes('p', 'puma', 0xd0f0ff)];
 const extra = [
   enemy('sEnjambre', 'paloma', 1, 1, 0, 1, 1, swarm),
   enemy('sMuro', 'ananuca', 30, 1, 20, 1, 2, perLevel),

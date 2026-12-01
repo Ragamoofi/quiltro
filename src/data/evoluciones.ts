@@ -68,4 +68,9 @@ export const EVOLUCIONES: readonly EvolutionDef[] = [
   { id: 'palomaVandala', nameKey: 'evoluciones.palomaVandala', weapon: 'palomaBlanca', trait: '', union: 'alasDeJote', result: 'palomaVandala', params: {} },
   { id: 'rayosDeLaFiera', nameKey: 'evoluciones.rayosDeLaFiera', weapon: 'fiera', trait: 'siesta', union: 'gorrion', result: 'rayosDeLaFiera', params: {} },
   { id: 'torbellino', nameKey: 'evoluciones.torbellino', weapon: 'puelche', trait: '', union: 'pandero', unionEvolved: true, result: 'torbellino', params: {} },
+  { id: 'jurelazo', nameKey: 'evoluciones.jurelazo', weapon: 'pescado', trait: '', result: 'jurelazo', params: {} },
+  { id: 'merluzamoto', nameKey: 'evoluciones.merluzamoto', weapon: 'jurelazo', trait: '', result: 'merluzamoto', params: {} },
+  { id: 'reinetaDivina', nameKey: 'evoluciones.reinetaDivina', weapon: 'merluzamoto', trait: '', result: 'reinetaDivina', params: {} },
+  { id: 'congrioGigante', nameKey: 'evoluciones.congrioGigante', weapon: 'reinetaDivina', trait: '', result: 'congrioGigante', params: {} },
+  { id: 'pescaderiaInsuperable', nameKey: 'evoluciones.pescaderiaInsuperable', weapon: 'congrioGigante', trait: '', result: 'pescaderiaInsuperable', params: {} },
 ];

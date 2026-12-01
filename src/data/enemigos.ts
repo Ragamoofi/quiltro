@@ -34,6 +34,9 @@ export interface EnemyDef {
   readonly hpPerLevel?: boolean;
   /** Screen clearers do not remove it. */
   readonly immortal?: boolean;
+  /** A colour that tints its drawing (the later levels reuse the drawings in other colours) and its size. */
+  readonly tint?: number;
+  readonly scale?: number;
 }
 
 export const ENEMIGOS: readonly EnemyDef[] = [

@@ -34,5 +34,11 @@ export const ICONOS_ARMAS: Record<string, Frame> = {
   torbellino: icon(P().disc(7, 7, 5.5, 'b').disc(7, 7, 3.5, 'k').rect(7, 1, 1, 6, 'W').rect(7, 7, 5, 1, 'W').rect(3, 7, 4, 1, 'W').rect(7, 7, 1, 5, 'W')),
   bolsaDeFeria: icon(P().rect(3, 4, 8, 8, 'a').rect(3, 4, 8, 1, 'd').rect(5, 1, 4, 3, 'r').rect(6, 7, 2, 2, 'W').set(4, 6, 'y').set(9, 10, 'y')),
   ofrenda: icon(P().rect(2, 8, 10, 4, 'd').rect(3, 7, 8, 1, 'a').disc(7, 5, 3, 'y').disc(7, 5, 1.5, 'W').rect(6, 0, 2, 2, 'y')),
+  pescado: icon(P().ellipse(7, 7, 5.5, 3, 'o').rect(1, 4, 3, 2, 'r').rect(1, 8, 3, 2, 'r').rect(2, 6, 2, 2, 'o').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'r')),
+  jurelazo: icon(P().ellipse(7, 7, 5.5, 3, 's').rect(1, 4, 3, 2, 'b').rect(1, 8, 3, 2, 'b').rect(2, 6, 2, 2, 's').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'b')),
+  merluzamoto: icon(P().ellipse(7, 7, 5.5, 3, 't').rect(1, 4, 3, 2, 'b').rect(1, 8, 3, 2, 'b').rect(2, 6, 2, 2, 't').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'b')),
+  reinetaDivina: icon(P().ellipse(7, 7, 5.5, 3, 'y').rect(1, 4, 3, 2, 'a').rect(1, 8, 3, 2, 'a').rect(2, 6, 2, 2, 'y').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'a')),
+  congrioGigante: icon(P().ellipse(7, 7, 5.5, 3, 'p').rect(1, 4, 3, 2, 'g').rect(1, 8, 3, 2, 'g').rect(2, 6, 2, 2, 'p').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'g')),
+  pescaderiaInsuperable: icon(P().ellipse(7, 7, 5.5, 3, 'W').rect(1, 4, 3, 2, 'k').rect(1, 8, 3, 2, 'k').rect(2, 6, 2, 2, 'W').set(10, 6, 'k').set(9, 9, 'W').rect(6, 5, 3, 1, 'k')),
   fogon: icon(P().rect(2, 11, 10, 2, 'd').ellipse(7, 7, 3.5, 4.5, 'r').ellipse(7, 8, 2, 3, 'o').set(7, 9, 'y')),
 };

@@ -542,8 +542,8 @@ export class Build {
       this.evolved.add(offer.id);
       // A union: the two weapons fuse into one, which frees a slot.
       const ev = EVOLUCIONES.find((e) => e.id === offer.evolution);
-      if (ev?.union && ev.result) {
-        for (const id of [ev.weapon, ev.union]) {
+      if (ev?.result) {
+        for (const id of [ev.weapon, ...(ev.union ? [ev.union] : [])]) {
           const at = this.weapons.findIndex((w) => w.def.id === id);
           if (at >= 0) this.weapons.splice(at, 1);
         }

@@ -225,7 +225,7 @@ export class Enemies {
     // Cinta roja: some arrive unable to hurt (never a boss).
     if (ctx.mods.disarm > 0 && def.behavior !== 'parte' && ctx.rngDirector.chance(ctx.mods.disarm)) e.damage = 0;
     e.speed = px(def.speed) * ctx.rngDirector.range(0.9, 1.1) * (ctx.pasaje.speed ?? 1);
-    e.radius = look.radius + (elite ? 2 : 0);
+    e.radius = (look.radius + (elite ? 2 : 0)) * (def.scale ?? 1);
     e.flash = e.kiteCooldown = e.stun = e.slow = e.slowTime = 0;
     e.t = 0;
     e.phase = ctx.rngDirector.range(0, Math.PI * 2);
@@ -842,7 +842,9 @@ export class Enemies {
       const a = e.flash > 0 ? e.flashAnim : attacking && e.attackAnim ? e.attackAnim : e.anim;
       const tex = a.textures[frameAt(a, e.t + e.phase)];
       if (tex) e.sprite.texture = tex;
-      e.sprite.scale.x = e.facing;
+      const size = e.def.scale ?? 1;
+      e.sprite.scale.set(e.facing * size, size);
+      e.sprite.tint = e.flash > 0 ? 0xffffff : (e.def.tint ?? 0xffffff);
       // Warning blink before a charge or dive.
       e.sprite.visible = e.state !== 'aviso' || Math.floor(e.t * 20) % 2 === 0;
       e.sprite.position.set(x, y);
