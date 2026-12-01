@@ -22,6 +22,18 @@ export interface EnemyDef {
   readonly size: number;
   /** Behaviour-specific numbers. */
   readonly params?: Readonly<Record<string, number>>;
+  /** Wave enemies (document stats): no hidden multipliers beyond curse and passage. */
+  readonly wave?: boolean;
+  /** Drawing to wear, when it is not its own. */
+  readonly look?: string;
+  /** Experience of the food it drops. */
+  readonly xp?: number;
+  /** Knockback taken, as a multiplier. */
+  readonly knock?: number;
+  /** Life × the player's level when it appears. */
+  readonly hpPerLevel?: boolean;
+  /** Screen clearers do not remove it. */
+  readonly immortal?: boolean;
 }
 
 export const ENEMIGOS: readonly EnemyDef[] = [

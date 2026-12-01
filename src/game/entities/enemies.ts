@@ -5,6 +5,7 @@ import { enemyDamageMult, enemyHpMult, px } from '../../data/balance.ts';
 import { t } from '../../i18n/index.ts';
 import { ELITE, ENEMIGOS, GUARDIAN, ENEMIGOS_ESPECIALES, PARTE_DE_JEFE, type EnemyDef } from '../../data/enemigos.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
+import { ENEMIGOS_OLEADA } from '../../data/oleadas.ts';
 import type { RunContext } from '../context.ts';
 
 /** How each enemy looks: sprite, animations, death particles, hitbox, and height above its shadow. */
@@ -116,7 +117,7 @@ export interface Enemy {
 }
 
 const FLASH_TIME = 2 / 30;
-const DEFS = new Map([...ENEMIGOS, ...ENEMIGOS_ESPECIALES, PARTE_DE_JEFE].map((d) => [d.id, d]));
+const DEFS = new Map([...ENEMIGOS, ...ENEMIGOS_ESPECIALES, ...ENEMIGOS_OLEADA, PARTE_DE_JEFE].map((d) => [d.id, d]));
 
 /**
  * Enemy pool with every behaviour from the GDD. Fixed-size arrays and
@@ -199,7 +200,7 @@ export class Enemies {
   /** Spawns one enemy; returns undefined when the pool is full. */
   spawn(defId: string, x: number, y: number, minutes: number, ctx: RunContext, elite = false): Enemy | undefined {
     const def = DEFS.get(defId);
-    const look = LOOKS[defId];
+    const look = LOOKS[def?.look ?? defId];
     if (!def || !look) throw new Error(`Enemigo desconocido: ${defId}`);
     const e = this.list.find((it) => !it.active);
     if (!e) return undefined;
@@ -214,6 +215,8 @@ export class Enemies {
     e.vx = e.vy = e.kx = e.ky = 0;
     e.maxHp = e.hp = def.hp * enemyHpMult(minutes) * (elite ? ELITE.hpMult : 1) * ctx.pasaje.hp * (def.behavior === 'parte' ? 1 : 1 + ctx.mods.curse);
     e.damage = def.damage * enemyDamageMult(minutes) * ctx.pasaje.damage;
+    // The document: "life × level" enemies are as tough as the player's level when they appear.
+    if (def.hpPerLevel) e.maxHp = e.hp = e.hp * Math.max(1, ctx.progress.level);
     // Cinta roja: some arrive unable to hurt (never a boss).
     if (ctx.mods.disarm > 0 && def.behavior !== 'parte' && ctx.rngDirector.chance(ctx.mods.disarm)) e.damage = 0;
     e.speed = px(def.speed) * ctx.rngDirector.range(0.9, 1.1);
@@ -361,6 +364,9 @@ export class Enemies {
     const attackSpeed = px(e.def.attackSpeed ?? e.def.speed * 3);
 
     switch (e.def.behavior) {
+      case 'recto':
+        // Swarms cross the screen in a straight line.
+        return { x: e.tx * e.speed, y: e.ty * e.speed, direct: true };
       case 'bandada': {
         if (!e.flock) return chase();
         const tx = e.flock.x + e.offX - e.x;
@@ -632,7 +638,7 @@ export class Enemies {
     e.flash = FLASH_TIME;
     if (knock > 0 && e.state !== 'carga') {
       const d = Math.hypot(e.x - fromX, e.y - fromY) || 1;
-      const k = e.elite || e.radius >= 9 ? knock * 0.3 : knock;
+      const k = e.def.knock !== undefined ? knock * e.def.knock : e.elite || e.radius >= 9 ? knock * 0.3 : knock;
       e.kx += ((e.x - fromX) / d) * k;
       e.ky += ((e.y - fromY) / d) * k;
     }
@@ -657,7 +663,7 @@ export class Enemies {
       if (e.stolen > 0) ctx.food.dropValue(e.stolen, e.x, gy, ctx, 10);
       ctx.food.drop('sopaipilla', e.x, gy, ctx);
     } else {
-      ctx.food.drop(e.def.drop, e.x, gy, ctx);
+      if (e.def.xp !== 0) ctx.food.drop(e.def.drop, e.x, gy, ctx, e.def.xp);
     }
     if (e.def.behavior === 'partirse') {
       for (let i = 0; i < (e.def.params?.pieces ?? 3); i++) {
@@ -793,7 +799,7 @@ export class Enemies {
 
   clearAround(x: number, y: number, radius: number): void {
     for (const e of this.list) {
-      if (e.active && !e.boss && Math.hypot(e.x - x, e.y - y) <= radius) this.remove(e);
+      if (e.active && !e.boss && !e.def.immortal && Math.hypot(e.x - x, e.y - y) <= radius) this.remove(e);
     }
   }
 
@@ -804,6 +810,11 @@ export class Enemies {
       const dx = e.x - px0;
       const dy = e.y - py0;
       if (dx * dx + dy * dy < maxDist * maxDist) continue;
+      // A swarm that left is gone; everybody else (bosses too) comes back near the dog.
+      if (e.def.behavior === 'recto') {
+        this.remove(e);
+        continue;
+      }
       const a = Math.atan2(p.vy, p.vx) + ctx.rng.range(-0.8, 0.8);
       const r = Math.hypot(viewW, viewH) / 2 + 20;
       e.x = e.prevX = px0 + Math.cos(a) * r;

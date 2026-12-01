@@ -2,6 +2,7 @@ import type { Container } from 'pixi.js';
 import { kmAt, TEMBLOR_WINDOW_MIN } from '../data/balance.ts';
 import { ANTARTICA_BOSS_EVERY_MIN, JEFES } from '../data/jefes.ts';
 import { ZONAS, type ZoneDef } from '../data/zonas.ts';
+import { NIVEL_MINUTOS } from '../data/oleadas.ts';
 import { t } from '../i18n/index.ts';
 import { Alicanto } from './bosses/alicanto.ts';
 import type { Boss } from './bosses/boss.ts';
@@ -34,6 +35,8 @@ export class Journey {
   zoneIndex = 0;
   boss: Boss | null = null;
   antartica = false;
+  /** The document's stages: 30 minutes in one place, with the waves bringing the bosses. */
+  level = false;
   private readonly hooks: JourneyHooks;
   private bossSpawnedFor = -1;
   private deathT = -1;
@@ -71,6 +74,8 @@ export class Journey {
    */
   km(time: number): number {
     const z = this.zone;
+    // A level covers its zone's road in its 30 minutes.
+    if (this.level) return Math.round((kmAt(z.endMin) - kmAt(z.startMin)) * Math.min(1, time / (NIVEL_MINUTOS * 60)) + kmAt(z.startMin));
     const zoneMinutes = Number.isFinite(z.endMin) ? z.endMin - z.startMin : Number.POSITIVE_INFINITY;
     const elapsed = Math.min(zoneMinutes, (time - this.zoneStart) / 60);
     return Math.round(kmAt(z.startMin + elapsed));
@@ -104,7 +109,7 @@ export class Journey {
 
     // A boss closes each zone.
     const zoneSeconds = (z.endMin - z.startMin) * 60;
-    if (!this.boss && !this.antartica && z.boss && this.bossSpawnedFor !== this.zoneIndex && ctx.time - this.zoneStart >= zoneSeconds) {
+    if (!this.level && !this.boss && !this.antartica && z.boss && this.bossSpawnedFor !== this.zoneIndex && ctx.time - this.zoneStart >= zoneSeconds) {
       this.bossSpawnedFor = this.zoneIndex;
       this.spawnBoss(z.boss, ctx);
     }
@@ -207,6 +212,7 @@ export class Journey {
     this.boss = null;
     this.deathT = -1;
     this.hooks.onBoss(false);
+    if (this.level) return;
     if (boss.def.id === 'caiCai' && !this.antartica) {
       this.hooks.onVictory();
       return;
@@ -228,6 +234,7 @@ export class Journey {
       this.hooks.onBoss(false);
     }
     ctx.time = minutes * 60;
+    if (this.level) return;
     const index = Math.max(0, ZONAS.findIndex((z) => minutes >= z.startMin && minutes < z.endMin));
     this.bossSpawnedFor = index - 1;
     if (index !== this.zoneIndex) this.enterZone(index, ctx);
