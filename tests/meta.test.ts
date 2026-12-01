@@ -8,6 +8,7 @@ import {
   idleEarnings,
   metaBonus,
   nextCost,
+  refundLastUpgrade,
   pillarLevels,
   pillarTier,
   type RunResult,
@@ -86,49 +87,53 @@ describe('save', () => {
 });
 
 describe('La Cucha', () => {
-  it('costs follow base × 1,6^level rounded to 5 and buying applies the effect', () => {
+  it('prices follow the document: initial × (1 + ranks of this one) + 20 × 1,1^(ranks in total)', () => {
     const s = defaultSave();
     const plato = MEJORAS.find((m) => m.id === 'platoLleno');
     if (!plato) throw new Error();
-    expect(nextCost(s, plato)).toBe(40);
+    // Nothing bought yet: just the initial price (200).
+    expect(nextCost(s, plato)).toBe(200);
     expect(canBuy(s, 'platoLleno')).toBe(false);
-    s.lucas = 1000;
-    expect(buy(s, 'platoLleno')).toBe(true);
-    expect(s.lucas).toBe(960);
-    expect(nextCost(s, plato)).toBe(65);
-    expect(metaBonus(s).maxHp).toBe(10);
-    for (let i = 0; i < 10; i++) buy(s, 'platoLleno');
-    expect(s.upgrades.platoLleno).toBe(5);
-    expect(nextCost(s, plato)).toBeNull();
-  });
-
-  it('each upgrade belongs to a pillar, three per pillar', () => {
-    for (const p of CUCHA_PILARES) expect(MEJORAS.filter((m) => m.pillar === p.id), p.id).toHaveLength(3);
-    expect(MEJORAS.every((m) => CUCHA_PILARES.some((p) => p.id === m.pillar))).toBe(true);
-  });
-
-  it('pillar perks wake up at 4 and 8 levels and only the highest tier counts', () => {
-    const s = defaultSave();
     s.lucas = 100_000;
-    // Aguante: Plato lleno ×3 (+30 HP) is 3 levels, nothing yet beyond the upgrade itself.
-    for (let i = 0; i < 3; i++) buy(s, 'platoLleno');
-    expect(pillarLevels(s, 'aguante')).toBe(3);
-    expect(metaBonus(s).maxHp).toBe(30);
-    buy(s, 'platoLleno'); // 4 levels: +15 perk
-    expect(pillarTier(s, 'aguante')).toBe(1);
-    expect(metaBonus(s).maxHp).toBe(40 + 15);
-    for (let i = 0; i < 4; i++) buy(s, i < 1 ? 'platoLleno' : 'frazada'); // plato 5, frazada 3 → 8 levels
-    expect(pillarLevels(s, 'aguante')).toBe(8);
-    expect(pillarTier(s, 'aguante')).toBe(2);
-    // The tier-2 perk replaces tier 1 (+30, not +45): 5 plates = 50 HP.
-    expect(metaBonus(s).maxHp).toBe(50 + 30);
-    // Barrio feeds lucas, Garra the crit, Olfato the experience.
-    for (let i = 0; i < 4; i++) buy(s, 'cuentaRut');
-    expect(metaBonus(s).lucasMult).toBeCloseTo(0.4 + 0.05);
-    for (let i = 0; i < 4; i++) buy(s, 'huesoDeCaracu');
-    expect(metaBonus(s).critChance).toBeCloseTo(0.03);
-    for (let i = 0; i < 4; i++) buy(s, 'buenaOnda');
-    expect(metaBonus(s).xpMult).toBeCloseTo(0.05);
+    expect(buy(s, 'platoLleno')).toBe(true);
+    expect(s.lucas).toBe(99_800);
+    // Second rank: 200 × 2 + floor(20 × 1,1^1) = 422.
+    expect(nextCost(s, plato)).toBe(422);
+    expect(metaBonus(s).maxHp).toBe(11);
+    for (let i = 0; i < 10; i++) buy(s, 'platoLleno');
+    expect(s.upgrades.platoLleno).toBe(3);
+    expect(nextCost(s, plato)).toBeNull();
+    // The order of purchase changes nothing: a refund gives back what the last rank cost.
+    const before = s.lucas;
+    const back = refundLastUpgrade(s, plato);
+    expect(back).toBe(200 * 3 + Math.floor(20 * 1.1 ** 2));
+    expect(s.lucas).toBe(before + back);
+  });
+
+  it('each upgrade belongs to a pillar and the document ones are there', () => {
+    expect(MEJORAS.every((m) => CUCHA_PILARES.some((p) => p.id === m.pillar))).toBe(true);
+    for (const p of CUCHA_PILARES) expect(MEJORAS.some((m) => m.pillar === p.id), p.id).toBe(true);
+    // The document has no pillar perks.
+    const s = defaultSave();
+    s.lucas = 1_000_000;
+    for (let i = 0; i < 6; i++) buy(s, 'huesoDeCaracu');
+    expect(pillarLevels(s, 'garra')).toBe(5);
+    expect(pillarTier(s, 'garra')).toBe(0);
+    expect(metaBonus(s).critChance).toBe(0);
+  });
+
+  it('the new upgrades reach the bonus', () => {
+    const s = defaultSave();
+    s.upgrades = { regeneracion: 5, omnipotencia: 5, encanto: 2, fiebre: 1, desarme: 5, volantinExtra: 1, buenaOnda: 3 };
+    const m = metaBonus(s);
+    expect(m.regen).toBeCloseTo(0.5);
+    expect(m.areaMult).toBeCloseTo(0.1);
+    expect(m.damageMult).toBeCloseTo(0.1);
+    expect(m.charm).toBe(40);
+    expect(m.fever).toBeCloseTo(0.05);
+    expect(m.disarm).toBeCloseTo(0.15);
+    expect(m.projectiles).toBe(1);
+    expect(m.luck).toBe(6);
   });
 
   it('a run pays lucas, first-time zones, achievements and Cuenta RUT', () => {
@@ -146,8 +151,8 @@ describe('La Cucha', () => {
     // Nothing earned twice; only Mil y una (80) is new, with 1.200 enemies in total.
     expect(again.achievementLucas).toBe(80);
     s.upgrades.cuentaRut = 5;
-    // Cuenta RUT ×5 = +50 %, plus the Barrio pillar perk (+5 % from 4 levels).
-    expect(applyRun(s, run()).runLucas).toBe(Math.floor(130 * 1.55 * 2) + 10);
+    // Codicia (formerly Cuenta RUT) now works inside the trip, so the end-of-trip formula stays the same.
+    expect(applyRun(s, run()).runLucas).toBe(Math.floor(130 * 2) + 10);
   });
 
   it('unlocks characters by the conditions of the document', () => {

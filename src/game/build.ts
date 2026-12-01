@@ -110,6 +110,10 @@ export interface BaseMods {
   curse: number;
   greed: number;
   projectiles: number;
+  charm: number;
+  fever: number;
+  conservation: number;
+  disarm: number;
   /** Bonuses that grow with the character's level. */
   growth: readonly CharacterGrowth[];
 }
@@ -133,6 +137,10 @@ export const NO_BASE_MODS: BaseMods = {
   curse: 0,
   greed: 0,
   projectiles: 0,
+  charm: 0,
+  fever: 0,
+  conservation: 0,
+  disarm: 0,
   growth: [],
 };
 
@@ -316,14 +324,14 @@ export class Build {
       greed: b.greed,
       curse: b.curse,
       thorns: 0,
-      disarm: 0,
+      disarm: b.disarm,
       durationMult: 1 + b.durationMult,
-      conservation: 0,
+      conservation: b.conservation,
       projSpeedMult: 1 + b.projSpeedMult,
       maxHpMult: 1,
       revives: 0,
-      charm: 0,
-      fever: 1,
+      charm: b.charm,
+      fever: 1 + b.fever,
     };
     // Bonuses that grow with the character's level (the document: "+10 % every 10 levels, up to 50 %").
     for (const gr of b.growth) {

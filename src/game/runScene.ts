@@ -202,6 +202,7 @@ export class RunScene implements Scene {
       for (let l = 1; l <= st.level; l++) build.apply({ kind: 'trait', id: st.id, rarity: 'comun', toLevel: l });
     }
     this.rerolls = LEVEL_UP.startingRerolls + lo.meta.rerolls;
+    this.banishes += lo.meta.banishes ?? 0;
     this.cards = LEVEL_UP.cards + lo.meta.cards;
     this.revives = lo.meta.revives + (lo.character.mods.extraRevives ?? 0);
     this.extraReviveAt = lo.character.mods.extraReviveAt ?? 0;

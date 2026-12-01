@@ -32,21 +32,39 @@ export interface MetaBonus {
   /** From the pillar perks. */
   critChance: number;
   xpMult: number;
+  /** Fase 12.5 (the document's upgrades). */
+  regen: number;
+  areaMult: number;
+  projSpeedMult: number;
+  durationMult: number;
+  projectiles: number;
+  greed: number;
+  curse: number;
+  charm: number;
+  fever: number;
+  conservation: number;
+  disarm: number;
+  banishes: number;
 }
 
 export function level(save: SaveData, id: string): number {
   return save.upgrades[id] ?? 0;
 }
 
+/** Ranks bought in total (T of the document's price formula). */
+export function totalRanks(save: SaveData): number {
+  return MEJORAS.reduce((a, m) => a + level(save, m.id), 0);
+}
+
 export function nextCost(save: SaveData, def: UpgradeDef): number | null {
   const l = level(save, def.id);
-  return l >= def.maxLevel ? null : upgradeCost(def.baseCost, l);
+  return l >= def.maxLevel ? null : upgradeCost(def.baseCost, l, totalRanks(save));
 }
 
 export function refundLastUpgrade(save: SaveData, def: UpgradeDef): number {
   const current = level(save, def.id);
   if (!Number.isInteger(current) || current < 1 || current > def.maxLevel) return 0;
-  const amount = upgradeCost(def.baseCost, current - 1);
+  const amount = upgradeCost(def.baseCost, current - 1, totalRanks(save) - 1);
   save.upgrades[def.id] = current - 1;
   save.lucas += amount;
   return amount;
@@ -99,6 +117,18 @@ export function metaBonus(save: SaveData): MetaBonus {
     lucasMult: 0,
     critChance: 0,
     xpMult: 0,
+    regen: 0,
+    areaMult: 0,
+    projSpeedMult: 0,
+    durationMult: 0,
+    projectiles: 0,
+    greed: 0,
+    curse: 0,
+    charm: 0,
+    fever: 0,
+    conservation: 0,
+    disarm: 0,
+    banishes: 0,
   };
   for (const def of MEJORAS) {
     const l = level(save, def.id);

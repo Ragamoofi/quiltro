@@ -70,9 +70,10 @@ export function lucasForRun(km: number, kills: number, bosses: number, lucasMult
   return Math.floor((km / 20 + kills / 30 + 50 * bosses) * lucasMult * LUCAS_SCALE);
 }
 
-/** Upgrade cost: base × 1,6^nivel, rounded to the nearest 5. */
-export function upgradeCost(baseCost: number, level: number): number {
-  return Math.round((baseCost * 1.6 ** level) / 5) * 5;
+/** The document's price of the next rank of a permanent upgrade (see meta/progress.ts). */
+export function upgradeCost(initial: number, ranksOfThis: number, ranksInTotal: number): number {
+  if (ranksInTotal === 0) return initial;
+  return initial * (1 + ranksOfThis) + Math.floor(20 * 1.1 ** ranksInTotal);
 }
 
 export const ENEMY_CAP = { desktop: 300, mobile: 180 } as const;

@@ -5,7 +5,7 @@ import { SUELO_PESOS } from '../art/sprites/suelos.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Input } from '../core/input.ts';
 import type { Scene } from '../core/scene.ts';
-import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
+import { CUCHA_PILARES, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
 import { LOGROS } from '../data/logros.ts';
 import { achievementsView } from './achievementsView.ts';
 import { PERSONAJES, type CharacterDef } from '../data/personajes.ts';
@@ -14,7 +14,7 @@ import { FloorLayer } from '../game/world/floor.ts';
 import { Horizon, HORIZON_H } from '../game/world/horizon.ts';
 import { formatNumber, t } from '../i18n/index.ts';
 import { condicionTexto } from './condiciones.ts';
-import { befriend, buy, idleEarnings, level, lucasPerHour, mainNeighbour, nextCost, pillarLevels, refundLastUpgrade } from '../meta/progress.ts';
+import { befriend, buy, idleEarnings, level, lucasPerHour, mainNeighbour, nextCost, refundLastUpgrade } from '../meta/progress.ts';
 import type { SaveData } from '../meta/save.ts';
 import { PixelText } from './text.ts';
 import { Button, C, ditherOverlay, panel } from './widgets.ts';
@@ -58,6 +58,8 @@ const SPOTS_TALL: Readonly<Record<string, { x: number; y: number }>> = {
 /** Row height in the upgrades panel and the tab height. */
 const ROW_H = 32;
 const TAB_H = 16;
+/** Upgrades shown at once in a pillar (the others are on the next pages). */
+const PER_PAGE = 3;
 
 /**
  * La Cucha: the dog's home. A yard with the doghouse and every upgrade placed where it belongs
@@ -78,6 +80,7 @@ export class CuchaScene implements Scene {
   private viewH = 270;
   private time = 0;
   private tab = 'garra';
+  private page = 0;
   /** The upgrade last touched (its row is highlighted). */
   private focus: string | null = null;
   private note = '';
@@ -207,6 +210,7 @@ export class CuchaScene implements Scene {
     // Every upgrade is an object in the yard; greyed out until bought.
     const spots = portrait ? SPOTS_TALL : SPOTS_WIDE;
     for (const def of MEJORAS) {
+      if (!def.object) continue;
       const spot = spots[def.id] ?? { x: 0, y: 0 };
       this.layer.addChild(this.objectButton(def, cx + spot.x, cy + spot.y));
     }
@@ -353,7 +357,10 @@ export class CuchaScene implements Scene {
     box.addChild(body);
 
     const pillar = CUCHA_PILARES.find((p) => p.id === this.tab) ?? (CUCHA_PILARES[0] as (typeof CUCHA_PILARES)[number]);
-    const defs = MEJORAS.filter((m) => m.pillar === pillar.id);
+    const all = MEJORAS.filter((m) => m.pillar === pillar.id);
+    const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+    this.page = Math.min(this.page, pages - 1);
+    const defs = all.slice(this.page * PER_PAGE, this.page * PER_PAGE + PER_PAGE);
     let y = 4;
     for (const def of defs) {
       const row = this.upgradeRow(def, w - 8);
@@ -362,25 +369,26 @@ export class CuchaScene implements Scene {
       y += ROW_H;
     }
 
-    // The pillar's permanent bonus: both tiers, gold once reached.
-    const points = pillarLevels(this.data, pillar.id);
-    const head = new PixelText(`${t(`${pillar.i18n}.nombre`)} ${points}/${CUCHA_PILAR_NIVELES[CUCHA_PILAR_NIVELES.length - 1]}`, { color: pillar.color === 'T' ? 't' : pillar.color, outline: 'k' });
-    head.position.set(6, y + 2);
-    body.addChild(head);
-    y += head.height + 5;
-    CUCHA_PILAR_NIVELES.forEach((n, i) => {
-      const reached = points >= n;
-      const line = new PixelText(t('cucha.bonoSiguiente', { n, bono: t(`${pillar.i18n}.bono${i + 1}`) }), {
-        color: reached ? 'a' : 'G',
-        outline: 'k',
-        maxWidth: w - 12,
-      });
-      line.position.set(6, y);
-      body.addChild(line);
-      y += line.height + 3;
-    });
+    // Page arrows when the pillar has more upgrades than fit.
+    if (pages > 1) {
+      const prev = new Button('<', 18, 14, () => this.turnPage(-1, pages), 'K', 'w');
+      const next = new Button('>', 18, 14, () => this.turnPage(1, pages), 'K', 'w');
+      const label = new PixelText(`${this.page + 1}/${pages}`, { color: 'w', outline: 'k' });
+      prev.position.set(4, y);
+      next.position.set(w - 22, y);
+      label.position.set(Math.round((w - label.width) / 2), y + 3);
+      body.addChild(prev, next, label);
+      y += 17;
+    }
+    y += 2;
     panel(g, 0, TAB_H - 1, w, y + 5, 'K', 'k', 'g', 'k');
     return box;
+  }
+
+  private turnPage(dir: number, pages: number): void {
+    this.page = (this.page + dir + pages) % pages;
+    this.sfx.play('carga', { pitch: 1.5 });
+    this.build();
   }
 
   private refundPending: string | undefined;
@@ -460,6 +468,7 @@ export class CuchaScene implements Scene {
   private openTab(id: string): void {
     if (this.tab === id) return;
     this.tab = id;
+    this.page = 0;
     this.note = '';
     this.sfx.play('carga', { pitch: 1.6 });
     this.build();

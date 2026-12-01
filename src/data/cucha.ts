@@ -12,6 +12,20 @@ export interface UpgradeEffect {
   readonly cards?: number;
   readonly revives?: number;
   readonly lucasMult?: number;
+  /** Fase 12.5: the rest of the document's permanent upgrades. */
+  readonly regen?: number;
+  readonly areaMult?: number;
+  readonly projSpeedMult?: number;
+  readonly durationMult?: number;
+  readonly projectiles?: number;
+  readonly greed?: number;
+  readonly curse?: number;
+  readonly charm?: number;
+  readonly fever?: number;
+  readonly conservation?: number;
+  readonly disarm?: number;
+  readonly banishes?: number;
+  readonly xpMult?: number;
 }
 
 export interface UpgradeDef {
@@ -27,26 +41,48 @@ export interface UpgradeDef {
   readonly perLevel: UpgradeEffect;
 }
 
+/**
+ * The document's permanent upgrades: its ranks, its effect per rank and its starting price
+ * (the price of each rank follows the document's formula, see meta/progress.ts). Those with an
+ * `object` are drawn in the yard; the others only have their row in the panel.
+ */
+const M = (id: string, pillar: string, object: string, maxLevel: number, baseCost: number, perLevel: UpgradeEffect): UpgradeDef => ({ id, pillar, nameKey: `cucha.${id}`, object, maxLevel, baseCost, perLevel });
+
 export const MEJORAS: readonly UpgradeDef[] = [
-  { id: 'platoLleno', pillar: 'aguante', nameKey: 'cucha.platoLleno', object: 'plato', maxLevel: 5, baseCost: 40, perLevel: { maxHp: 10 } },
-  { id: 'frazada', pillar: 'aguante', nameKey: 'cucha.frazada', object: 'frazada', maxLevel: 3, baseCost: 120, perLevel: { armor: 1 } },
-  { id: 'pelota', pillar: 'olfato', nameKey: 'cucha.pelota', object: 'pelota', maxLevel: 5, baseCost: 50, perLevel: { speedMult: 0.05 } },
-  { id: 'huesoDeCaracu', pillar: 'garra', nameKey: 'cucha.huesoDeCaracu', object: 'hueso', maxLevel: 5, baseCost: 60, perLevel: { damageMult: 0.06 } },
-  { id: 'narizHumeda', pillar: 'olfato', nameKey: 'cucha.narizHumeda', object: 'cuadroNariz', maxLevel: 3, baseCost: 40, perLevel: { pickupMult: 0.15 } },
-  { id: 'collarNuevo', pillar: 'garra', nameKey: 'cucha.collarNuevo', object: 'collar', maxLevel: 3, baseCost: 150, perLevel: { cooldownMult: -0.05 } },
-  { id: 'volantinExtra', pillar: 'garra', nameKey: 'cucha.volantinExtra', object: 'volantinPared', maxLevel: 2, baseCost: 300, perLevel: { startingKites: 1 } },
-  { id: 'buenaOnda', pillar: 'olfato', nameKey: 'cucha.buenaOnda', object: 'herradura', maxLevel: 5, baseCost: 80, perLevel: { luck: 1 } },
-  { id: 'otraMano', pillar: 'barrio', nameKey: 'cucha.otraMano', object: 'naipe', maxLevel: 3, baseCost: 100, perLevel: { rerolls: 1 } },
-  { id: 'cuartaCarta', pillar: 'barrio', nameKey: 'cucha.cuartaCarta', object: 'mesita', maxLevel: 1, baseCost: 600, perLevel: { cards: 1 } },
-  { id: 'segundaVida', pillar: 'aguante', nameKey: 'cucha.segundaVida', object: 'medalla', maxLevel: 1, baseCost: 800, perLevel: { revives: 1 } },
-  { id: 'cuentaRut', pillar: 'barrio', nameKey: 'cucha.cuentaRut', object: 'chanchito', maxLevel: 5, baseCost: 100, perLevel: { lucasMult: 0.1 } },
+  // Garra: what hurts.
+  M('huesoDeCaracu', 'garra', 'hueso', 5, 200, { damageMult: 0.05 }),
+  M('collarNuevo', 'garra', 'collar', 2, 900, { cooldownMult: -0.025 }),
+  M('area', 'garra', '', 2, 300, { areaMult: 0.05 }),
+  M('velProyectil', 'garra', '', 2, 300, { projSpeedMult: 0.1 }),
+  M('duracion', 'garra', '', 2, 300, { durationMult: 0.15 }),
+  M('volantinExtra', 'garra', 'volantinPared', 1, 5000, { projectiles: 1 }),
+  M('omnipotencia', 'garra', '', 5, 1000, { damageMult: 0.02, areaMult: 0.02, projSpeedMult: 0.02, durationMult: 0.02 }),
+  M('maldicion', 'garra', '', 5, 1666, { curse: 0.1 }),
+  // Aguante: staying alive.
+  M('platoLleno', 'aguante', 'plato', 3, 200, { maxHp: 11 }),
+  M('frazada', 'aguante', 'frazada', 3, 600, { armor: 1 }),
+  M('regeneracion', 'aguante', '', 5, 200, { regen: 0.1 }),
+  M('segundaVida', 'aguante', 'medalla', 1, 10000, { revives: 1 }),
+  M('desarme', 'aguante', '', 5, 10, { disarm: 0.03 }),
+  M('conservacion', 'aguante', '', 5, 500, { conservation: 0.1 }),
+  // Olfato: reaching things and growing.
+  M('narizHumeda', 'olfato', 'cuadroNariz', 2, 300, { pickupMult: 0.25 }),
+  M('pelota', 'olfato', 'pelota', 2, 600, { speedMult: 0.05 }),
+  M('buenaOnda', 'olfato', 'herradura', 3, 600, { luck: 2 }),
+  M('crecimiento', 'olfato', '', 5, 900, { xpMult: 0.03 }),
+  M('encanto', 'olfato', '', 5, 10000, { charm: 20 }),
+  M('fiebre', 'olfato', '', 5, 50000, { fever: 0.05 }),
+  // Barrio: gold and choices.
+  M('cuentaRut', 'barrio', 'chanchito', 5, 200, { greed: 0.1 }),
+  M('otraMano', 'barrio', 'naipe', 5, 1000, { rerolls: 2 }),
+  M('desterrar', 'barrio', '', 5, 100, { banishes: 2 }),
 ];
 
 /**
  * Pillar perks: the levels bought in a pillar's three upgrades add up, and at 4 and 8 a permanent
  * bonus wakes up (only the highest tier counts). Small on purpose: they stack with the upgrades.
  */
-export const CUCHA_PILAR_NIVELES = [4, 8] as const;
+export const CUCHA_PILAR_NIVELES: readonly number[] = [];
 
 export interface PillarPerk {
   readonly critChance?: number;
@@ -61,12 +97,12 @@ export const CUCHA_PILARES: readonly {
   readonly i18n: string;
   /** Palette char of the tab. */
   readonly color: string;
-  readonly tiers: readonly [PillarPerk, PillarPerk];
+  readonly tiers: readonly PillarPerk[];
 }[] = [
-  { id: 'garra', i18n: 'cucha.pilares.garra', color: 'r', tiers: [{ critChance: 0.03 }, { critChance: 0.06 }] },
-  { id: 'aguante', i18n: 'cucha.pilares.aguante', color: 'T', tiers: [{ maxHp: 15 }, { maxHp: 30 }] },
-  { id: 'olfato', i18n: 'cucha.pilares.olfato', color: 'A', tiers: [{ xpMult: 0.05 }, { xpMult: 0.1 }] },
-  { id: 'barrio', i18n: 'cucha.pilares.barrio', color: 'b', tiers: [{ lucasMult: 0.05 }, { lucasMult: 0.1 }] },
+  { id: 'garra', i18n: 'cucha.pilares.garra', color: 'r', tiers: [] },
+  { id: 'aguante', i18n: 'cucha.pilares.aguante', color: 'T', tiers: [] },
+  { id: 'olfato', i18n: 'cucha.pilares.olfato', color: 'A', tiers: [] },
+  { id: 'barrio', i18n: 'cucha.pilares.barrio', color: 'b', tiers: [] },
 ];
 
 export interface NeighbourDef {
