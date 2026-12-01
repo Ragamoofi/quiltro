@@ -49,7 +49,7 @@ export type UnlockCondition =
 
 /** A bonus that grows with the character's level: `step` every `every` levels, up to `max` (absolute). */
 export interface CharacterGrowth {
-  readonly stat: 'damageMult' | 'xpMult' | 'projSpeedMult' | 'cooldownMult' | 'areaMult' | 'speedMult' | 'curse' | 'durationMult';
+  readonly stat: 'projectiles' | 'damageMult' | 'xpMult' | 'projSpeedMult' | 'cooldownMult' | 'areaMult' | 'speedMult' | 'curse' | 'durationMult';
   readonly step: number;
   readonly every: number;
   readonly max: number;
@@ -369,6 +369,34 @@ const ANTIGUOS: readonly CharacterDef[] = [
  */
 const g = (stat: CharacterGrowth['stat'], step: number, every: number, max: number): CharacterGrowth => ({ stat, step, every, max });
 
+/** The animals of before wearing the document's characters whose weapons arrived in 12.8. */
+const viejo = (id: string, over: Pick<CharacterDef, 'unlock' | 'startingWeapon' | 'mods'>): CharacterDef => {
+  const o = ANTIGUOS.find((a) => a.id === id);
+  if (!o) throw new Error(id);
+  return { ...o, ...over };
+};
+const masProyectiles = [g('projectiles', 1, 20, 3)];
+
+const NUEVOS: readonly CharacterDef[] = [
+  // Pugnala
+  viejo('jaguar', { unlock: { kind: 'nivel', nivel: 1 }, startingWeapon: 'fiera', mods: { growth: [g('damageMult', 0.01, 1, 0.99)] } }),
+  // Poppea
+  viejo('pudu', { unlock: { kind: 'nivel', nivel: 2 }, startingWeapon: 'animita', mods: { growth: [g('durationMult', 0.01, 1, 0.99)] } }),
+  // Mortaccio, Yatta Cavallo, Bianca Ramba, O'Sole Meeo
+  viejo('trauco', { unlock: { kind: 'total', stat: 'kills', cantidad: 3000 }, startingWeapon: 'caracu', mods: { growth: masProyectiles } }),
+  viejo('chinchilla', { unlock: { kind: 'total', stat: 'kills', cantidad: 5000 }, startingWeapon: 'cuete', mods: { growth: masProyectiles } }),
+  viejo('guanaco', { unlock: { kind: 'total', stat: 'kills', cantidad: 8000 }, startingWeapon: 'carretilla', mods: { growth: masProyectiles } }),
+  viejo('tucan', { unlock: { kind: 'total', stat: 'kills', cantidad: 12000 }, startingWeapon: 'polvoDeEstrellas', mods: { growth: masProyectiles } }),
+  // Don Ambrojoe
+  viejo('carpintero', { unlock: { kind: 'total', stat: 'kills', cantidad: 20000 }, startingWeapon: 'cachureos', mods: { projectiles: 1, pickupMult: 0.25, greed: 0.25 } }),
+  // Divano
+  viejo('pillan', { unlock: { kind: 'evolucion', arma: 'escapulario' }, startingWeapon: 'escapulario', mods: { armor: 1, greed: -0.5 } }),
+  // Zi'Assunta
+  viejo('dieciocho', { unlock: { kind: 'nivel', nivel: 4 }, startingWeapon: 'puelche', mods: { growth: [g('damageMult', 0.005, 1, 0.99), g('projSpeedMult', 0.005, 1, 0.99), g('durationMult', 0.005, 1, 0.99), g('areaMult', 0.005, 1, 0.99)] } }),
+  // Roberto Murciélago
+  viejo('chingue', { unlock: { kind: 'evolucion', arma: 'queltehues' }, startingWeapon: 'queltehues', mods: {} }),
+];
+
 export const PERSONAJES: readonly CharacterDef[] = [
   // Antonio
   { id: 'quiltro', nameKey: 'personajes.quiltro', sprite: 'quiltro', unlock: { kind: 'inicio' }, startingWeapon: 'pandero', mods: { maxHp: 120, armor: 1, growth: [g('damageMult', 0.1, 10, 0.5)] } },
@@ -402,6 +430,7 @@ export const PERSONAJES: readonly CharacterDef[] = [
   { id: 'flamenco', nameKey: 'personajes.flamenco', sprite: 'flamenco', voice: { sound: 'graznido' }, flies: true, unlock: { kind: 'nivel', nivel: 5 }, startingWeapon: 'guau', mods: { xpMult: 0.1, durationMult: 0.1, cooldownMult: -0.1, greed: -0.5 } },
   // Gyorunton (secret)
   { id: 'llama', nameKey: 'personajes.llama', sprite: 'llamaPj', voice: { sound: 'zumbido' }, unlock: { kind: 'evolucion', arma: 'boleadora' }, startingWeapon: 'boleadora', mods: {} },
+  ...NUEVOS,
 ];
 
 /** The animals waiting for the document's other slots. */

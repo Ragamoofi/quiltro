@@ -9,7 +9,7 @@ describe('Fase 11.9: cada personaje suena y se mueve distinto', () => {
     for (const s of sounds) expect(PRIORITY[s], s).toBe(3);
     // Only the dogs bark (the quiltro, the ratonera, the fire dog and the party dog).
     const barkers = PERSONAJES.filter((c) => (c.voice?.sound ?? 'guau') === 'guau').map((c) => c.id);
-    expect(barkers.sort()).toEqual(['quiltra', 'quiltro']);
+    expect(barkers.sort()).toEqual(['dieciocho', 'pillan', 'quiltra', 'quiltro']);
     // Characters that share a cry sound different (another pitch).
     const keys = PERSONAJES.map((c) => `${c.voice?.sound ?? 'guau'}@${c.voice?.pitch ?? 1}`);
     expect(new Set(keys).size).toBe(PERSONAJES.length);
@@ -23,6 +23,6 @@ describe('Fase 11.9: cada personaje suena y se mueve distinto', () => {
       expect(trot, c.id).toBeDefined();
       expect(trot).not.toEqual(stand);
     }
-    expect(PERSONAJES.filter((x) => x.flies).map((x) => x.id).sort()).toEqual(['caleuchito', 'condor', 'flamenco', 'paloma']);
+    expect(PERSONAJES.filter((x) => x.flies).map((x) => x.id).sort()).toEqual(['caleuchito', 'carpintero', 'condor', 'flamenco', 'paloma', 'tucan']);
   });
 });

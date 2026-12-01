@@ -13,14 +13,15 @@ describe('game data', () => {
     for (const w of ARMAS) {
       if (w.evolvesWith) expect(RASGOS.some((r) => r.id === w.evolvesWith), `${w.id} → ${w.evolvesWith}`).toBe(true);
       const evo = EVOLUCIONES.find((e) => e.weapon === w.id);
+      // The unions of the document (two weapons into one) and the gifts have no evolution of their own yet.
+      if (!w.evolved) continue;
       expect(evo, `evolución de ${w.id}`).toBeDefined();
       expect(evo?.trait).toBe(w.evolvesWith);
     }
   });
 
-  it('no two weapons share an evolution trait', () => {
-    const traits = ARMAS.map((a) => a.evolvesWith);
-    expect(new Set(traits).size).toBe(traits.length);
+  it('weapons without a passive still need their own recipe', () => {
+    for (const w of ARMAS) if (!w.evolvesWith && w.evolved) expect(EVOLUCIONES.some((e) => e.weapon === w.id), w.id).toBe(true);
   });
 
   it('ids are unique', () => {

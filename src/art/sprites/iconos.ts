@@ -1,5 +1,6 @@
 import { Pix } from '../draw.ts';
 import { outlined, type Frame, type SpriteDef } from '../types.ts';
+import { ICONOS_ARMAS } from './iconosArmas.ts';
 
 /*
  * Íconos de cartas 16×16 (se muestran a ×2 en las cartas y a ×1 en el HUD).
@@ -441,6 +442,8 @@ const ICONS: Record<string, Frame> = {
   // La sobremesa: a cup of tea, steaming.
   sobremesa: icon(P().rect(3, 6, 7, 6, 'w').rect(3, 6, 7, 1, 'C').rect(10, 7, 2, 3, 'w').rect(2, 12, 10, 1, 'G').rows(4, 1, ['.G...G', 'G...G.', '.G...G', 'G...G.'])),
 };
+
+Object.assign(ICONS, ICONOS_ARMAS);
 
 export const ICON_IDS = Object.keys(ICONS);
 
