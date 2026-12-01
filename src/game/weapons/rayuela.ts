@@ -96,10 +96,16 @@ export class Rayuela implements Weapon {
       ctx.grid.query(tj.x, tj.y, RADIUS + 12, this.near);
       for (const id of this.near) {
         const e = ctx.enemies.get(id);
+        if (!tj.active) break;
         if (!e?.active || tj.hit.has(id)) continue;
         if ((e.x - tj.x) ** 2 + (e.y - tj.y) ** 2 > (RADIUS + e.radius) ** 2) continue;
         tj.hit.add(id);
         ctx.enemies.hit(e, n.damage, tj.x - tj.vx * 10, tj.y - tj.vy * 10, 110, ctx, this.id);
+        // The document's axe goes through a set number of enemies.
+        if (tj.hit.size >= n.pierce) {
+          tj.active = false;
+          tj.sprite.visible = false;
+        }
       }
     }
   }

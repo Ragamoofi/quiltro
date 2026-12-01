@@ -4,22 +4,26 @@ import { C } from '../../ui/widgets.ts';
 import type { RunContext } from '../context.ts';
 import { Cooldown, type Weapon } from './weapon.ts';
 
-/** Radians per second the bands turn. */
-const TURN = 4.2;
+const SPEED = 260;
+const LIFE = 1.4;
 
-/** Distance from a point to a segment. */
-function distToSegment(x: number, y: number, x0: number, y0: number, x1: number, y1: number): number {
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const len2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / len2));
-  return Math.hypot(x - (x0 + t * dx), y - (y0 + t * dy));
+interface Shot {
+  x: number;
+  y: number;
+  prevX: number;
+  prevY: number;
+  vx: number;
+  vy: number;
+  t: number;
+  /** Enemies it can still go through (counting the next hit). */
+  left: number;
+  damage: number;
+  readonly hit: Set<number>;
 }
 
 /**
- * Elástico: a stretched band that sweeps around the dog for a while, hitting what it touches
- * and pushing it away, then rests. More levels: longer, longer lasting, more bands. Elástico
- * sin Fin (evolution): the bands never rest.
+ * Elástico: rubber bands shot one after another at the nearest enemy; each one stops after the
+ * enemies it can pierce (the document's magic wand). Al tiro (evolution): it hardly rests.
  */
 export class Elastico implements Weapon {
   readonly id = 'elastico';
@@ -27,69 +31,64 @@ export class Elastico implements Weapon {
   private readonly g = new Graphics();
   private readonly cd = new Cooldown();
   private readonly near: number[] = [];
-  private readonly lastHit = new Map<number, number>();
-  private angle = 0;
-  private sweep = 0;
-  private clock = 0;
-  /** What render draws: the dog's centre and the band tips (world coordinates). */
-  private tips: { x: number; y: number }[] = [];
+  private shots: Shot[] = [];
+  private queued = 0;
+  private queueT = 0;
 
   constructor() {
     this.root.addChild(this.g);
   }
 
   update(dt: number, ctx: RunContext): void {
-    this.clock += dt;
     const p = ctx.player;
     const n = ctx.build.numbers(this.id, ctx.mods);
-    const endless = ctx.build.evolved.has(this.id);
-    if (!endless && this.sweep <= 0 && !p.dead && this.cd.tick(dt, n.cooldown)) {
-      this.sweep = n.duration;
-      ctx.sfx.play('golpe', { pitch: 0.9, gain: 0.8 });
+    if (!p.dead && this.queued <= 0 && this.cd.tick(dt, n.cooldown)) {
+      this.queued = Math.max(1, n.count);
+      this.queueT = 0;
     }
-    this.tips = [];
-    if (!endless && this.sweep <= 0) return;
-    this.sweep -= dt;
-    this.angle += TURN * dt;
-    const length = px(n.area) * (endless ? 1.3 : 1);
-    const bands = Math.max(1, n.count);
-    const cx = p.x;
-    const cy = p.y - 8;
-    for (let b = 0; b < bands; b++) {
-      const a = this.angle + (b / bands) * Math.PI * 2;
-      const x1 = cx + Math.cos(a) * length;
-      const y1 = cy + Math.sin(a) * length;
-      this.tips.push({ x: x1, y: y1 });
-      ctx.grid.query((cx + x1) / 2, (cy + y1) / 2, length / 2 + 14, this.near);
+    this.queueT -= dt;
+    while (this.queued > 0 && this.queueT <= 0 && !p.dead) {
+      this.queued--;
+      this.queueT += n.interval || 0.1;
+      const e = ctx.enemies.nearest(p.x, p.y - 8, px(300), 0);
+      if (!e) continue;
+      const a = Math.atan2(e.y - (p.y - 8), e.x - p.x);
+      const speed = px(SPEED) * (n.speed || 1);
+      this.shots.push({ x: p.x, y: p.y - 8, prevX: p.x, prevY: p.y - 8, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, t: 0, left: n.pierce, damage: n.damage, hit: new Set() });
+      ctx.sfx.play('golpe', { pitch: 1.4, gain: 0.5 });
+    }
+    for (const s of this.shots) {
+      s.prevX = s.x;
+      s.prevY = s.y;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.t += dt;
+      ctx.grid.query(s.x, s.y, 16, this.near);
       for (const id of this.near) {
+        if (s.left <= 0) break;
         const e = ctx.enemies.get(id);
-        if (!e?.active) continue;
-        if (this.clock - (this.lastHit.get(id) ?? -9) < n.tick) continue;
-        if (distToSegment(e.x, e.y, cx, cy, x1, y1) > e.radius + 3) continue;
-        this.lastHit.set(id, this.clock);
-        ctx.enemies.hit(e, n.damage, cx, cy, 130, ctx, this.id);
+        if (!e?.active || s.hit.has(id)) continue;
+        if ((e.x - s.x) ** 2 + (e.y - s.y) ** 2 > (4 + e.radius) ** 2) continue;
+        s.hit.add(id);
+        s.left--;
+        ctx.enemies.hit(e, s.damage, s.prevX, s.prevY, 100, ctx, this.id);
       }
     }
-    if (this.lastHit.size > 200) {
-      for (const [id, t] of this.lastHit) if (this.clock - t > 2) this.lastHit.delete(id);
-    }
+    this.shots = this.shots.filter((s) => s.left > 0 && s.t < LIFE);
   }
 
-  render(alpha: number, ctx: RunContext): void {
+  render(alpha: number): void {
     const g = this.g;
     g.clear();
-    if (this.tips.length === 0) return;
-    const p = ctx.player;
-    const cx = Math.round(p.prevX + (p.x - p.prevX) * alpha);
-    const cy = Math.round(p.prevY + (p.y - p.prevY) * alpha) - 8;
-    for (const tip of this.tips) {
-      const dx = Math.round(tip.x - p.x) + cx;
-      const dy = Math.round(tip.y - (p.y - 8)) + cy;
-      // Ink edge, pink band and a bright core, like a stretched rubber band.
-      g.moveTo(cx + 0.5, cy + 0.5).lineTo(dx + 0.5, dy + 0.5).stroke({ width: 3, color: C('k') });
-      g.moveTo(cx + 0.5, cy + 0.5).lineTo(dx + 0.5, dy + 0.5).stroke({ width: 2, color: C('p') });
-      g.moveTo(cx + 0.5, cy + 0.5).lineTo(dx + 0.5, dy + 0.5).stroke({ width: 1, color: C('W') });
-      g.rect(dx - 1, dy - 1, 3, 3).fill(C('y'));
+    for (const s of this.shots) {
+      const x = Math.round(s.prevX + (s.x - s.prevX) * alpha);
+      const y = Math.round(s.prevY + (s.y - s.prevY) * alpha);
+      const len = Math.hypot(s.vx, s.vy) || 1;
+      const dx = Math.round((s.vx / len) * 4);
+      const dy = Math.round((s.vy / len) * 4);
+      g.moveTo(x - dx, y - dy).lineTo(x + dx, y + dy).stroke({ width: 4, color: C('k') });
+      g.moveTo(x - dx, y - dy).lineTo(x + dx, y + dy).stroke({ width: 2, color: C('p') });
+      g.rect(x + dx - 1, y + dy - 1, 2, 2).fill(C('y'));
     }
   }
 }

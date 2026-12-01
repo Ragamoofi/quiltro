@@ -243,99 +243,69 @@ export class Pandero implements Weapon {
 // ---------------------------------------------------------------------------------------------
 // Cacerola
 
-interface Bonk {
-  age: number;
-  radius: number;
-}
-
-const BONK_LIFE = 0.3;
-
 /**
- * Cacerola: bangs a pot around the dog every few seconds and, whenever something hurts the dog,
- * answers right away with a bigger bang (the damage taken adds to the hit). Cacerolazo
- * (evolution): wider, stronger, and it stuns whatever it hits.
+ * Cacerola: a ring of pot-banging around the dog that never stops (the document's garlic): whatever
+ * stays inside is hurt once every cooldown, without being pushed. Cacerolazo (evolution): wider.
  */
 export class Cacerola implements Weapon {
   readonly id = 'cacerola';
   readonly root = new Container();
   private readonly g = new Graphics();
-  private readonly cd = new Cooldown();
   private readonly near: number[] = [];
-  private lastHp = -1;
-  private queued = 0;
-  private queueT = 0;
-  private guard = 0;
-  private bonks: Bonk[] = [];
+  private readonly lastHit = new Map<number, number>();
+  private clock = 0;
+  private radius = 0;
+  private soundT = 0;
 
   constructor() {
     this.root.addChild(this.g);
   }
 
-  private bang(ctx: RunContext, radius: number, damage: number, evo: boolean): void {
+  update(dt: number, ctx: RunContext): void {
+    this.clock += dt;
+    this.soundT -= dt;
     const p = ctx.player;
+    const n = ctx.build.numbers(this.id, ctx.mods);
+    this.radius = p.dead ? 0 : px(n.area) * (ctx.build.evolved.has(this.id) ? 1.3 : 1);
+    if (this.radius <= 0) return;
     const cx = p.x;
     const cy = p.y - 8;
-    this.bonks.push({ age: 0, radius });
-    ctx.sfx.play('golpe', { pitch: 1.5, gain: 1 });
-    ctx.shake.add(0.15);
-    ctx.grid.query(cx, cy, radius + 16, this.near);
+    ctx.grid.query(cx, cy, this.radius + 16, this.near);
     for (const id of this.near) {
       const e = ctx.enemies.get(id);
       if (!e?.active) continue;
-      if ((e.x - cx) ** 2 + (e.y - cy) ** 2 > (radius + e.radius) ** 2) continue;
-      if (evo && !e.boss) e.stun = Math.max(e.stun, 0.8);
-      ctx.enemies.hit(e, damage, cx, cy, 300, ctx, this.id);
-    }
-  }
-
-  update(dt: number, ctx: RunContext): void {
-    const p = ctx.player;
-    const n = ctx.build.numbers(this.id, ctx.mods);
-    const evo = ctx.build.evolved.has(this.id);
-    this.guard = Math.max(0, this.guard - dt);
-    const radius = px(n.area) * (evo ? 1.3 : 1);
-    if (this.lastHp < 0) this.lastHp = p.hp;
-    if (!p.dead) {
-      const lost = this.lastHp - p.hp;
-      if (lost > 0.5 && this.guard <= 0) {
-        this.guard = 0.5;
-        this.bang(ctx, radius * 1.25, (n.damage + lost * 1.5) * (evo ? 1.5 : 1), evo);
-      } else if (this.cd.tick(dt, n.cooldown)) {
-        // One bang per count (La jauría adds more), in quick succession.
-        this.queued = Math.max(1, n.count);
-        this.queueT = 0;
-      }
-      if (this.queued > 0) {
-        this.queueT -= dt;
-        if (this.queueT <= 0) {
-          this.queued--;
-          this.queueT = 0.18;
-          this.bang(ctx, radius, n.damage * 0.8 * (evo ? 1.5 : 1), evo);
-        }
+      if (this.clock - (this.lastHit.get(id) ?? -9) < n.cooldown) continue;
+      if ((e.x - cx) ** 2 + (e.y - cy) ** 2 > (this.radius + e.radius) ** 2) continue;
+      this.lastHit.set(id, this.clock);
+      ctx.enemies.hit(e, n.damage, cx, cy, 0, ctx, this.id);
+      if (this.soundT <= 0) {
+        this.soundT = 0.6;
+        ctx.sfx.play('golpe', { pitch: 1.5, gain: 0.4 });
       }
     }
-    this.lastHp = p.hp;
-    for (const b of this.bonks) b.age += dt;
-    this.bonks = this.bonks.filter((b) => b.age < BONK_LIFE);
+    if (this.lastHit.size > 300) {
+      for (const [id, t] of this.lastHit) if (this.clock - t > n.cooldown) this.lastHit.delete(id);
+    }
   }
 
   render(alpha: number, ctx: RunContext): void {
     const g = this.g;
     g.clear();
+    if (this.radius <= 0) return;
     const p = ctx.player;
     const cx = Math.round(p.prevX + (p.x - p.prevX) * alpha);
     const cy = Math.round(p.prevY + (p.y - p.prevY) * alpha) - 8;
-    for (const b of this.bonks) {
-      const k = b.age / BONK_LIFE;
-      const r = Math.round(b.radius * (0.3 + 0.7 * k));
-      g.circle(cx, cy, r).stroke({ width: 4, color: C('k'), alpha: 1 - k * 0.8 });
-      g.circle(cx, cy, r).stroke({ width: 2, color: C('a'), alpha: 1 - k * 0.8 });
-      // A little pot spinning at the top of the ring.
-      const px0 = cx + Math.round(Math.cos(k * 9) * r);
-      const py0 = cy + Math.round(Math.sin(k * 9) * r);
-      g.rect(px0 - 2, py0 - 1, 5, 3).fill(C('s'));
-      g.rect(px0 - 3, py0 - 1, 1, 1).fill(C('k'));
-      g.rect(px0 + 3, py0 - 1, 1, 1).fill(C('k'));
+    const r = Math.round(this.radius);
+    g.circle(cx, cy, r).fill({ color: C('a'), alpha: 0.08 });
+    g.circle(cx, cy, r).stroke({ width: 1, color: C('a'), alpha: 0.55 });
+    // Three little pots going round the edge.
+    for (let i = 0; i < 3; i++) {
+      const a = this.clock * 1.8 + (i * Math.PI * 2) / 3;
+      const x = cx + Math.round(Math.cos(a) * r);
+      const y = cy + Math.round(Math.sin(a) * r);
+      g.rect(x - 2, y - 1, 5, 3).fill(C('s'));
+      g.rect(x - 3, y - 1, 1, 1).fill(C('k'));
+      g.rect(x + 3, y - 1, 1, 1).fill(C('k'));
     }
   }
 }
