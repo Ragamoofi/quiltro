@@ -78,7 +78,7 @@ Rarezas de cartas, pilares y cualquier regla que cambie el equilibrio del docume
 ## Orden de trabajo (rama `fase12`)
 1. **12.1 Estadísticas** (parte hecha).
 2. **12.2 Experiencia, pasivas y huecos 6+6** — HECHA: curva exacta, +100 % en los niveles 20 y 40, tope de 400 piezas con gema única, 240 ms de invulnerabilidad, las 23 pasivas con niveles, valores y rarezas, 6 armas y 6 pasivas, sin rarezas de cartas ni pilares. Pendiente de esas pasivas: la fiebre (12.5) y que el encanto sea un número de enemigos por oleada (12.4, hoy sube un poco la aparición). Limpiar el código viejo que ya no se usa (anillo del cascabel, perritos).
-3. **12.3 Armas con sus niveles** (las 16 equivalencias).
+3. **12.3 Armas con sus niveles** — HECHA en los datos: las 15 armas de ranura toman daño, espera, proyectiles, área, velocidad, duración, perforación y niveles 1–8 (6 la Boleadora/Brazalete) del documento, sus números evolucionados y sus recetas; el volantín aparece y descansa como la Biblia; la Ronda borra la pantalla cada 90 s como el Pentagrama. **Pendiente (12.3b):** que cada arma use de verdad perforación, empuje, intervalo, golpes críticos y la probabilidad del Pentagrama; que las que se comportan distinto se parezcan a la del documento (Elástico apunta como la varita, Cables sin cadena, Cacerola como aura continua); convertir el ¡Guau! en la Lanceta (12.4). Medido con el bot: con los números del documento y los enemigos actuales se muere al minuto 3; se equilibra con las oleadas y la vida de enemigos de la 12.4.
 4. **12.4 Nivel 1 completo de 30 minutos**: oleadas, jefes, cofres, evoluciones, La Pelada y desbloqueo del nivel 2. **Primer punto publicable.**
 5. 12.5 Cofres, faroles y mejoras permanentes.
 6. 12.6 Personajes.

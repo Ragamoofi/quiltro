@@ -73,14 +73,15 @@ describe('content data', () => {
     expect(PERSONAJES).toHaveLength(26);
   });
 
-  it('evolutions reference real weapons and traits', () => {
+  it('evolutions reference real weapons and passives (some need none)', () => {
     const weapons = new Set(ARMAS.map((a) => a.id));
     const traits = new Set(RASGOS.map((r) => r.id));
     for (const e of EVOLUCIONES) {
-      expect(weapons.has(e.weapon)).toBe(true);
-      expect(traits.has(e.trait)).toBe(true);
+      expect(weapons.has(e.weapon), e.id).toBe(true);
+      expect(e.trait === '' || traits.has(e.trait), e.id).toBe(true);
+      if (e.also) expect(traits.has(e.also), e.id).toBe(true);
     }
-    for (const a of ARMAS) expect(traits.has(a.evolvesWith)).toBe(true);
+    for (const a of ARMAS) expect(a.evolvesWith === '' || traits.has(a.evolvesWith), a.id).toBe(true);
   });
 
   it('zones chain without gaps and every boss exists', () => {

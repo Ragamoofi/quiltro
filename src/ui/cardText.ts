@@ -1,5 +1,5 @@
 import { ARMAS } from '../data/armas.ts';
-import { PICKUPS, RARITY } from '../data/balance.ts';
+import { PICKUPS } from '../data/balance.ts';
 import { PILLAR_POINTS, pillarOf, pillarTier } from '../data/pilares.ts';
 import { RASGOS, traitEffect, type TraitEffect } from '../data/rasgos.ts';
 import { levelUp, type Build, type Offer } from '../game/build.ts';
@@ -73,30 +73,19 @@ export function describe(offer: Offer): CardText {
     let effect: string;
     if (offer.toLevel === 1) {
       effect = t(`${def.i18n}.efecto`);
-    } else if (def.id === 'guau') {
-      effect = `${t('efectos.guauDamage', { n: 25 })}, ${t('efectos.guauCooldown', { n: '0,6' })}`;
     } else {
       const up = levelUp(def, offer.toLevel);
       const parts: string[] = [];
       if (up.count) parts.push(t('efectos.count', { n: up.count, unidad: t(`unidades.${def.id}`) }));
-      if (up.bounces) parts.push(t('efectos.bounces', { n: up.bounces }));
-      if (up.chains) parts.push(t('efectos.chains', { n: up.chains }));
-      if (up.damageMult) parts.push(t('efectos.damage', { n: pct(up.damageMult) }));
-      if (up.cooldownMult) parts.push(t('efectos.cooldown', { n: pct(up.cooldownMult) }));
-      if (up.durationMult) parts.push(t('efectos.duration', { n: pct(up.durationMult) }));
-      if (up.areaMult) parts.push(t('efectos.area', { n: pct(up.areaMult) }));
+      if (up.damage) parts.push(t('efectos.armaDano', { n: fmt(up.damage) }));
+      if (up.area) parts.push(t('efectos.area', { n: pct(up.area) }));
+      if (up.speed) parts.push(t('efectos.armaVelocidad', { n: pct(up.speed) }));
+      if (up.duration) parts.push(t('efectos.armaDuracion', { n: fmt(up.duration) }));
+      if (up.cooldown) parts.push(t('efectos.armaEspera', { n: fmt(Math.abs(up.cooldown)) }));
+      if (up.pierce) parts.push(t('efectos.armaPerfora', { n: up.pierce }));
+      if (up.interval) parts.push(t('efectos.armaSeguidos'));
+      if (up.chance) parts.push(t('efectos.armaSuerte', { n: pct(up.chance) }));
       effect = parts.join(', ');
-    }
-    const rar = RARITY.find((r) => r.id === offer.rarity);
-    if (rar && rar.weaponDamage > 0) {
-      const extras = [t('efectos.rarityBonus', { n: pct(rar.weaponDamage) })];
-      if (rar.weaponCooldown < 0 && def.base.cooldown !== undefined) {
-        extras.push(t('efectos.rarezaEspera', { n: pct(-rar.weaponCooldown) }));
-      }
-      if (rar.weaponExtra > 0 && (def.base.count !== undefined || def.base.chains !== undefined)) {
-        extras.push(t('efectos.rarezaExtra'));
-      }
-      effect += ` ${extras.join(', ')}`;
     }
     return { title, level, effect, flavor: '', icon: def.id };
   }

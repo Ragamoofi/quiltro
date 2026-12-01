@@ -51,7 +51,7 @@ export class Trompo implements Weapon {
   }
 
   update(dt: number, ctx: RunContext): void {
-    this.speedMult = ctx.mods.projSpeedMult;
+    this.speedMult = ctx.build.numbers(this.id, ctx.mods).speed;
     this.time += dt;
     const p = ctx.player;
     const n = ctx.build.numbers(this.id, ctx.mods);

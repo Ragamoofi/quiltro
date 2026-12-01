@@ -9,9 +9,9 @@ import { hasKey } from '../src/i18n/index.ts';
 
 /** Checks on the game data that the balance bot and the card system rely on. */
 describe('game data', () => {
-  it('every weapon has an existing trait as its evolution partner, and the evolution exists', () => {
+  it('every weapon has its evolution, and its passive exists', () => {
     for (const w of ARMAS) {
-      expect(RASGOS.some((r) => r.id === w.evolvesWith), `${w.id} → ${w.evolvesWith}`).toBe(true);
+      if (w.evolvesWith) expect(RASGOS.some((r) => r.id === w.evolvesWith), `${w.id} → ${w.evolvesWith}`).toBe(true);
       const evo = EVOLUCIONES.find((e) => e.weapon === w.id);
       expect(evo, `evolución de ${w.id}`).toBeDefined();
       expect(evo?.trait).toBe(w.evolvesWith);

@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng.ts';
-import { ARMAS, MAX_WEAPONS, type WeaponDef, type WeaponLevelUp } from '../data/armas.ts';
+import { ARMAS, MAX_WEAPONS, type DocStats, type WeaponDef, type WeaponLevelUp } from '../data/armas.ts';
 import { RARITY } from '../data/balance.ts';
 import { EVOLUCIONES, type EvolutionDef } from '../data/evoluciones.ts';
 import { PLAYER_BASE } from '../data/personajes.ts';
@@ -120,7 +120,7 @@ export const NO_BASE_MODS: BaseMods = {
   shieldEvery: 0,
 };
 
-/** A weapon's numbers after its levels and the dog's passives. */
+/** A weapon's numbers after its levels (the document's table) and the dog's passives. */
 export interface WeaponNumbers {
   damage: number;
   count: number;
@@ -130,8 +130,52 @@ export interface WeaponNumbers {
   duration: number;
   tick: number;
   slow: number;
+  /** Radius or reach in px. */
   area: number;
+  /** Multiplier on the speed of what is thrown. */
+  speed: number;
+  pierce: number;
+  knockback: number;
+  interval: number;
 }
+
+/** The document's numbers of a weapon at a level (or evolved), before the dog's passives. */
+export function docStats(def: WeaponDef, level: number, evolved = false): Required<Omit<DocStats, 'crit'>> {
+  const b = evolved && def.evolved ? def.evolved : def.base;
+  const s = {
+    damage: b.damage,
+    cooldown: b.cooldown,
+    count: b.count ?? 1,
+    area: b.area ?? 1,
+    speed: b.speed ?? 1,
+    duration: b.duration ?? 0,
+    pierce: b.pierce ?? Infinity,
+    knockback: b.knockback ?? 1,
+    interval: b.interval ?? 0,
+    hitDelay: b.hitDelay ?? def.base.hitDelay ?? 0,
+    limit: b.limit ?? def.base.limit ?? Infinity,
+  };
+  if (evolved && def.evolved) return s;
+  for (let l = 2; l <= Math.min(level, def.maxLevel); l++) {
+    const up = levelUp(def, l);
+    s.damage += up.damage ?? 0;
+    s.cooldown += up.cooldown ?? 0;
+    s.count += up.count ?? 0;
+    s.area += up.area ?? 0;
+    s.speed += up.speed ?? 0;
+    s.duration += up.duration ?? 0;
+    s.pierce += up.pierce ?? 0;
+    s.interval += up.interval ?? 0;
+  }
+  return s;
+}
+
+/** The document's limits of the multipliers. */
+const MAX_DAMAGE_MULT = 10;
+const MAX_AREA_MULT = 10;
+const MAX_SPEED_MULT = 5;
+const MAX_DURATION_MULT = 5;
+const MAX_EXTRA_PROJECTILES = 10;
 
 export interface OwnedWeapon {
   readonly def: WeaponDef;
@@ -182,10 +226,8 @@ export type Offer =
   | { kind: 'heal'; rarity: Rarity }
   | { kind: 'lucas'; rarity: Rarity };
 
-const RARITY_BY_ID = Object.fromEntries(RARITY.map((r) => [r.id, r])) as Record<Rarity, (typeof RARITY)[number]>;
-
 /** Lowest a cooldown can go after every reduction. */
-const MIN_COOLDOWN_MULT = 0.4;
+const MIN_COOLDOWN_MULT = 0.1;
 
 /**
  * What the dog carries in this run: up to 4 weapons + ¡GUAU!, up to 4 traits.
@@ -310,33 +352,30 @@ export class Build {
     const owned = this.weapon(id);
     const def = owned?.def ?? ARMAS.find((a) => a.id === id);
     if (!def) throw new Error(`Arma desconocida: ${id}`);
-    const b = def.base;
+    const evolved = this.evolved.has(id);
+    const d = docStats(def, owned?.level ?? 1, evolved);
+    const shape = def.shape;
+    const extra = Math.min(MAX_EXTRA_PROJECTILES, stats.projectiles);
     const n: WeaponNumbers = {
-      damage: b.damage,
-      count: b.count ?? 1,
-      cooldown: b.cooldown ?? 1,
-      bounces: b.bounces ?? 0,
-      chains: b.chains ?? 0,
-      duration: b.duration ?? 0,
-      tick: b.tick ?? 0.25,
-      slow: b.slow ?? 0,
-      area: b.area ?? 0,
+      damage: d.damage * Math.min(MAX_DAMAGE_MULT, stats.damageMult),
+      count: d.count,
+      cooldown: d.cooldown * stats.cooldownMult,
+      bounces: shape.bounce === 'many' ? 99 : shape.bounce === 'pierce' ? Math.max(0, d.pierce - 1) : 0,
+      chains: 0,
+      duration: (d.duration || shape.duration || 0) * Math.min(MAX_DURATION_MULT, stats.durationMult),
+      tick: shape.tick ?? (d.hitDelay || 0.25),
+      slow: shape.slow ?? 0,
+      area: (shape.reach ?? 0) * d.area * Math.min(MAX_AREA_MULT, stats.areaMult),
+      speed: d.speed * Math.min(MAX_SPEED_MULT, stats.projSpeedMult),
+      pierce: d.pierce,
+      knockback: d.knockback,
+      interval: d.interval,
     };
-    const level = owned?.level ?? 1;
-    for (let l = 2; l <= level; l++) applyLevel(n, levelUp(def, l));
-    n.damage *= stats.damageMult * (1 + (owned?.rarityBonus ?? 0));
-    n.cooldown *= stats.cooldownMult * (b.cooldown !== undefined ? 1 + (owned?.cooldownBonus ?? 0) : 1);
-    n.area *= stats.areaMult;
-    n.duration *= stats.durationMult;
     if (id === 'guau') n.cooldown *= 1 + this.base.guauCooldownMult;
-    // La jauría (and the Barrio pillar) give every weapon one more of whatever it throws; the bark,
-    // which throws nothing, barks 15 % harder per point instead.
-    if (def.takesSlot) n.count += stats.projectiles;
-    else if (id === 'guau') n.damage *= 1 + 0.15 * stats.projectiles;
-    if (owned && owned.extra > 0) {
-      if (b.count !== undefined) n.count += owned.extra;
-      else if (b.chains !== undefined) n.chains += owned.extra;
-    }
+    // La jauría gives every weapon one more of whatever it throws; the bark, which throws nothing,
+    // barks 15 % harder per point instead.
+    if (def.takesSlot) n.count += extra;
+    else if (id === 'guau') n.damage *= 1 + 0.15 * extra;
     if (id === 'volantin') n.count += this.base.startingKites;
     return n;
   }
@@ -396,11 +435,21 @@ export class Build {
     return 'comun';
   }
 
-  /** An evolution ready to happen: weapon at max level + its paired trait (any level). */
+  /** Does the bag have what a recipe asks besides the weapon? */
+  passivesFor(ev: EvolutionDef, extraTrait?: string): boolean {
+    return [ev.trait, ev.also].every((id) => {
+      if (!id) return true;
+      const t = this.trait(id);
+      if (ev.maxed) return !!t && t.level >= t.def.maxLevel;
+      return !!t || extraTrait === id;
+    });
+  }
+
+  /** An evolution ready to happen: weapon at max level + what its recipe asks. */
   evolutionReady(): EvolutionDef | undefined {
     return EVOLUCIONES.find((ev) => {
       const w = this.weapon(ev.weapon);
-      return w && w.level >= w.def.maxLevel && this.trait(ev.trait) && !this.evolved.has(ev.weapon);
+      return w && w.level >= w.def.maxLevel && this.passivesFor(ev) && !this.evolved.has(ev.weapon);
     });
   }
 
@@ -411,10 +460,9 @@ export class Build {
       if (this.evolved.has(ev.weapon)) return false;
       const w = this.weapon(ev.weapon);
       const maxAfter = offer.kind === 'weapon' && offer.id === ev.weapon ? offer.toLevel : (w?.level ?? 0);
-      const hasTrait = !!this.trait(ev.trait) || (offer.kind === 'trait' && offer.id === ev.trait);
-      const max = w?.def.maxLevel ?? 5;
-      const readyBefore = (w?.level ?? 0) >= max && !!this.trait(ev.trait);
-      return !readyBefore && maxAfter >= max && hasTrait;
+      const max = w?.def.maxLevel ?? ARMAS.find((a) => a.id === ev.weapon)?.maxLevel ?? 8;
+      const readyBefore = (w?.level ?? 0) >= max && this.passivesFor(ev);
+      return !readyBefore && maxAfter >= max && this.passivesFor(ev, offer.kind === 'trait' ? offer.id : undefined);
     });
   }
 
@@ -428,10 +476,6 @@ export class Build {
       const w = this.weapon(offer.id) ?? (offer.toLevel === 1 ? this.addWeapon(offer.id) : undefined);
       if (!w) return;
       if (offer.toLevel > 1) w.level = Math.min(w.def.maxLevel, w.level + 1);
-      const r = RARITY_BY_ID[offer.rarity];
-      w.rarityBonus += r.weaponDamage;
-      if (w.def.base.cooldown !== undefined) w.cooldownBonus += r.weaponCooldown;
-      if (w.def.base.count !== undefined || w.def.base.chains !== undefined) w.extra += r.weaponExtra;
     } else if (offer.kind === 'trait') {
       let t = this.trait(offer.id);
       if (!t) {
@@ -449,15 +493,5 @@ export class Build {
 }
 
 export function levelUp(def: WeaponDef, level: number): WeaponLevelUp {
-  return def.levels?.[level - 2] ?? def.perLevel ?? {};
-}
-
-function applyLevel(n: WeaponNumbers, up: WeaponLevelUp): void {
-  n.count += up.count ?? 0;
-  n.bounces += up.bounces ?? 0;
-  n.chains += up.chains ?? 0;
-  n.damage *= 1 + (up.damageMult ?? 0);
-  n.cooldown *= 1 + (up.cooldownMult ?? 0);
-  n.duration *= 1 + (up.durationMult ?? 0);
-  n.area *= 1 + (up.areaMult ?? 0);
+  return def.levels[level - 2] ?? {};
 }

@@ -15,18 +15,14 @@ describe('build', () => {
     expect(b.slotWeapons).toHaveLength(1);
   });
 
-  it('applies the volantín level table (Fase 11.10: one kite to start, one more every level)', () => {
+  it('applies the volantín table (Biblia real of the document)', () => {
     const b = new Build();
     expect(b.numbers('volantin').count).toBe(1);
-    levelUp(b, 'volantin'); // nv 2: +1
-    expect(b.numbers('volantin').count).toBe(2);
-    levelUp(b, 'volantin'); // nv 3: +1 and +25 % damage
-    expect(b.numbers('volantin').damage).toBeCloseTo(20 * 1.25);
-    levelUp(b, 'volantin');
-    levelUp(b, 'volantin');
-    expect(b.weapon('volantin')?.level).toBe(5);
-    expect(b.numbers('volantin').count).toBe(5);
-    expect(b.numbers('volantin').damage).toBeCloseTo(20 * 1.25 * 1.35);
+    for (let l = 2; l <= 8; l++) levelUp(b, 'volantin');
+    expect(b.weapon('volantin')?.level).toBe(8);
+    expect(b.numbers('volantin').count).toBe(4);
+    expect(b.numbers('volantin').damage).toBeCloseTo(30);
+    expect(b.numbers('volantin').duration).toBeCloseTo(4);
   });
 
   it('passives stack level by level and the cooldown has a floor', () => {
@@ -43,7 +39,7 @@ describe('build', () => {
     levelUp(b, 'laJauria', 'trait');
     expect(b.stats().projectiles).toBe(1);
     expect(b.numbers('volantin').count).toBe(2);
-    for (const id of ['pandero', 'cacerola', 'cables', 'chaya']) expect(b.numbers(id).count, id).toBe(2);
+    for (const id of ['pandero', 'cacerola', 'cables', 'chaya']) expect(b.numbers(id).count, id).toBe(new Build().numbers(id).count + 1);
     levelUp(b, 'laJauria', 'trait');
     levelUp(b, 'laJauria', 'trait');
     expect(b.trait('laJauria')?.level).toBe(2);

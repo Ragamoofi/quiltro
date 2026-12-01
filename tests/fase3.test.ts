@@ -18,11 +18,11 @@ describe('Fase 3 content', () => {
 });
 
 describe('evolutions', () => {
-  it('are ready with the weapon at level 5 plus its paired trait', () => {
+  it('are ready with the weapon at its maximum level plus its passive', () => {
     const b = new Build();
-    for (let l = 2; l <= 5; l++) b.apply({ kind: 'weapon', id: 'volantin', rarity: 'comun', toLevel: l });
+    for (let l = 2; l <= 8; l++) b.apply({ kind: 'weapon', id: 'volantin', rarity: 'comun', toLevel: l });
     expect(b.evolutionReady()).toBeUndefined();
-    const card = { kind: 'trait' as const, id: 'laOnce', rarity: 'comun' as const, toLevel: 1 };
+    const card = { kind: 'trait' as const, id: 'sobremesa', rarity: 'comun' as const, toLevel: 1 };
     expect(b.completesEvolution(card)).toBe(true);
     b.apply(card);
     expect(b.evolutionReady()?.id).toBe('cieloDelDieciocho');

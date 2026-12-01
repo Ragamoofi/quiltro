@@ -1,50 +1,74 @@
 /**
- * Weapons ("juegos típicos"). Values from the GDD table; systems read only this.
- * `perLevel` is applied once for every level above 1 (levels 2..5) unless a
- * weapon lists explicit `levels`.
+ * Weapons ("juegos típicos"). Each of ours takes the place of a weapon of the mechanics document
+ * (field `doc`) with that weapon's numbers and its table of levels 1–8, exactly as written.
+ * See docs/PLAN-FASE12.md for the equivalences; systems read only this.
  */
-export interface WeaponStats {
+
+/** The numbers of the document: area and speed are multipliers (1 = 100 %), times are seconds. */
+export interface DocStats {
   readonly damage: number;
-  /** Projectiles / kites / sparks fired together. */
+  readonly cooldown: number;
+  /** Projectiles (Pr). */
   readonly count?: number;
-  /** Seconds between shots. */
-  readonly cooldown?: number;
-  readonly bounces?: number;
-  readonly chains?: number;
-  /** Seconds a trail or effect lasts. */
-  readonly duration?: number;
-  /** Seconds between damage ticks. */
-  readonly tick?: number;
-  /** 0..1 slow applied to enemies. */
-  readonly slow?: number;
-  /** Radius in px. */
   readonly area?: number;
+  readonly speed?: number;
+  readonly duration?: number;
+  /** Enemies it goes through; Infinity = unlimited (AdE). */
+  readonly pierce?: number;
   readonly knockback?: number;
+  /** Seconds between projectiles. */
+  readonly interval?: number;
+  /** Seconds before the same enemy can be hit again. */
+  readonly hitDelay?: number;
+  /** Most projectiles alive at once. */
+  readonly limit?: number;
+  /** [chance, multiplier] of a critical hit. */
+  readonly crit?: readonly [number, number];
 }
 
-/** Increments per level: additive for counts, multipliers for the rest (0.2 = +20 %). */
+/** What one level adds (everything is added to the base). */
 export interface WeaponLevelUp {
+  readonly damage?: number;
   readonly count?: number;
-  readonly bounces?: number;
-  readonly chains?: number;
-  readonly damageMult?: number;
-  readonly cooldownMult?: number;
-  readonly durationMult?: number;
-  readonly areaMult?: number;
+  readonly area?: number;
+  readonly speed?: number;
+  readonly duration?: number;
+  readonly cooldown?: number;
+  readonly pierce?: number;
+  readonly interval?: number;
+  /** Pentagrama: chance of keeping the food on the floor. */
+  readonly chance?: number;
+}
+
+/** How our drawing of the weapon turns the document's percentages into pixels. Not part of the balance. */
+export interface WeaponShape {
+  /** Radius or reach in px at 100 % area. */
+  readonly reach?: number;
+  /** Seconds between damage ticks, or a duration our effect needs, when the document gives none. */
+  readonly tick?: number;
+  readonly duration?: number;
+  /** 0..1 slow applied to enemies. */
+  readonly slow?: number;
+  /** 'pierce': bounces = pierce − 1. 'many': bounces while it lives. */
+  readonly bounce?: 'pierce' | 'many';
 }
 
 export interface WeaponDef {
   readonly id: string;
   /** i18n keys under `armas.<id>` */
   readonly i18n: string;
+  /** Name of the document's weapon whose numbers it uses. */
+  readonly doc: string;
   readonly maxLevel: number;
   /** ¡GUAU! is always equipped and takes no slot. */
   readonly takesSlot: boolean;
-  readonly base: WeaponStats;
-  readonly perLevel?: WeaponLevelUp;
-  /** Explicit increments for level 2, 3, 4, 5 (index 0 = level 2). */
-  readonly levels?: readonly WeaponLevelUp[];
-  /** Trait that evolves it (see evoluciones.ts). */
+  readonly base: DocStats;
+  /** Increments for level 2, 3, … (index 0 = level 2). */
+  readonly levels: readonly WeaponLevelUp[];
+  readonly shape: WeaponShape;
+  /** Numbers of the evolved weapon (the document's evolutions table), replacing the levelled ones. */
+  readonly evolved?: DocStats;
+  /** Passive that evolves it ('' = none needed); see evoluciones.ts. */
   readonly evolvesWith: string;
 }
 
@@ -78,153 +102,193 @@ export const ARMAS: readonly WeaponDef[] = [
   {
     id: 'volantin',
     i18n: 'armas.volantin',
-    maxLevel: 5,
+    doc: 'Biblia real',
+    maxLevel: 8,
     takesSlot: true,
-    // Fase 9.2: 8 → 12 and +20 % → +40 % per damage level. The bot measured the kite at ~1/25 of
-    // the fireworks' damage and ~1/5 of the average weapon.
-    // Fase 11.10: one kite to start; every level adds one (five at level 5), and La jauría more.
-    base: { damage: 20, count: 1 },
-    levels: [{ count: 1 }, { count: 1, damageMult: 0.25 }, { count: 1 }, { count: 1, damageMult: 0.35 }],
-    evolvesWith: 'laOnce',
+    base: {damage: 10, cooldown: 3, count: 1, area: 1, speed: 1, duration: 3, pierce: Infinity, knockback: 1, interval: 0, hitDelay: 1.7, limit: 50},
+    levels: [{count: 1}, {area: 0.25, speed: 0.3}, {duration: 0.5, damage: 10}, {count: 1}, {area: 0.25, speed: 0.3}, {duration: 0.5, damage: 10}, {count: 1}],
+    shape: {reach: 1},
+    evolved: {damage: 30, cooldown: 3, count: 4, area: 1.75, speed: 1.5, duration: 3, pierce: Infinity, knockback: 4},
+    evolvesWith: 'sobremesa',
   },
   {
     id: 'trompo',
     i18n: 'armas.trompo',
-    maxLevel: 5,
+    doc: 'Gatos amargos',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 14, count: 1, cooldown: 1.2, bounces: 2 },
-    perLevel: { count: 1, bounces: 1, cooldownMult: -0.1 },
-    evolvesWith: 'laJauria',
+    base: {damage: 10, cooldown: 5, count: 1, area: 1, speed: 0.4, duration: 5, pierce: Infinity, knockback: 0.1, interval: 0.3, hitDelay: 1, limit: 30, crit: [0.1,2]},
+    levels: [{speed: 0.2}, {duration: 1.5}, {speed: 0.2}, {count: 1}, {duration: 1.5}, {speed: 0.2}, {count: 1}],
+    shape: {bounce: 'many'},
+    evolved: {damage: 30, cooldown: 8, count: 2, area: 1, speed: 1, duration: 7, pierce: Infinity, knockback: 0.1},
+    evolvesWith: 'vuelto',
   },
   {
     id: 'cables',
     i18n: 'armas.cables',
-    maxLevel: 5,
+    doc: 'Anillo de relámpagos',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 18, chains: 3, cooldown: 2.2 },
-    perLevel: { chains: 1, damageMult: 0.15 },
-    evolvesWith: 'cachai',
+    base: {damage: 15, cooldown: 4.5, count: 2, area: 1, pierce: Infinity, knockback: 1, interval: 0.05, limit: 50},
+    levels: [{count: 1}, {area: 1, damage: 10}, {count: 1}, {area: 1, damage: 20}, {count: 1}, {area: 1, damage: 20}, {count: 1}],
+    shape: {},
+    evolved: {damage: 65, cooldown: 4.5, count: 6, area: 4, pierce: Infinity, knockback: 1},
+    evolvesWith: 'laJauria',
   },
   {
     id: 'chaya',
     i18n: 'armas.chaya',
-    maxLevel: 5,
+    doc: 'Piñón sombrío',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 5, tick: 0.25, duration: 2, slow: 0.4 },
-    perLevel: { durationMult: 0.3, damageMult: 0.25 },
-    evolvesWith: 'chalequito',
+    base: {damage: 10, cooldown: 6, count: 1, area: 1, speed: 1, duration: 1, pierce: Infinity, knockback: 1, interval: 0.3, hitDelay: 2, limit: 100},
+    levels: [{count: 1}, {damage: 5}, {duration: 0.25}, {damage: 5}, {duration: 0.25}, {damage: 5}, {duration: 0.25}],
+    shape: {tick: 0.25, slow: 0.4},
+    evolved: {damage: 35, cooldown: 6, count: 1, area: 1.4, speed: 3.5, duration: 2, pierce: Infinity, knockback: 1},
+    evolvesWith: 'pataDePerro',
   },
   {
     id: 'fuegos',
     i18n: 'armas.fuegos',
-    maxLevel: 5,
+    doc: 'Varita de fuego',
+    maxLevel: 8,
     takesSlot: true,
-    // Fase 9.2: 20 → 14. The bot measured ~50.000 damage per minute, 25 times the kite.
-    base: { damage: 14, count: 2, cooldown: 1.6, area: 40 },
-    perLevel: { count: 1, areaMult: 0.2 },
+    base: {damage: 20, cooldown: 3, count: 3, area: 1, speed: 0.75, pierce: 1, knockback: 1, interval: 0.02, limit: 30},
+    levels: [{damage: 10}, {damage: 10, speed: 0.2}, {damage: 10}, {damage: 10, speed: 0.2}, {damage: 10}, {damage: 10, speed: 0.2}, {damage: 10}],
+    shape: {reach: 40},
+    evolved: {damage: 100, cooldown: 3, count: 2, area: 1, speed: 1, duration: 0.1, pierce: Infinity, knockback: 1},
     evolvesWith: 'choro',
   },
   {
     id: 'rayuela',
     i18n: 'armas.rayuela',
-    maxLevel: 5,
+    doc: 'Hacha',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 36, count: 1, cooldown: 1.8 },
-    perLevel: { count: 1, damageMult: 0.2 },
-    evolvesWith: 'pataDePerro',
+    base: {damage: 20, cooldown: 4, count: 1, area: 1, speed: 1, pierce: 3, knockback: 1, interval: 0.2, limit: 70, crit: [0.3,2]},
+    levels: [{count: 1}, {damage: 20}, {pierce: 2}, {count: 1}, {damage: 20}, {pierce: 2}, {damage: 20}],
+    shape: {},
+    evolved: {damage: 60, cooldown: 4, count: 9, area: 1.2, speed: 0.8, pierce: 1000, knockback: 1},
+    evolvesWith: 'cachai',
   },
-  // Fase 9.5: cuatro juegos de barrio más.
   {
     id: 'bolitas',
     i18n: 'armas.bolitas',
-    maxLevel: 5,
+    doc: 'Trazarrunas',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 11, count: 4, cooldown: 1.4, bounces: 1 },
-    perLevel: { count: 1, damageMult: 0.15 },
-    evolvesWith: 'colmillo',
+    base: {damage: 10, cooldown: 3, count: 1, area: 1, speed: 1, duration: 2.25, pierce: Infinity, knockback: 1, interval: 0.2, hitDelay: 0.5, limit: 25},
+    levels: [{damage: 5, speed: 0.2}, {duration: 0.25, damage: 5}, {count: 1}, {damage: 5, speed: 0.2}, {duration: 0.25, damage: 5}, {count: 1}, {duration: 0.5}],
+    shape: {bounce: 'many'},
+    evolved: {damage: 30, cooldown: 1, count: 1, area: 1, speed: 2.8, duration: 3, pierce: Infinity, knockback: 1},
+    evolvesWith: 'chalequito',
   },
   {
     id: 'emboque',
     i18n: 'armas.emboque',
-    maxLevel: 5,
+    doc: 'Cruz',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 22, count: 1, cooldown: 2, area: 150 },
-    levels: [{ damageMult: 0.2 }, { count: 1, cooldownMult: -0.08 }, { damageMult: 0.2 }, { count: 1, areaMult: 0.15 }],
-    evolvesWith: 'hambreDeLunes',
+    base: {damage: 5, cooldown: 2, count: 1, area: 1, speed: 1, pierce: Infinity, knockback: 1, interval: 0.1, limit: 100},
+    levels: [{damage: 10}, {area: 0.1, speed: 0.25}, {count: 1}, {damage: 10}, {area: 0.1, speed: 0.25}, {count: 1}, {damage: 10}],
+    shape: {reach: 150},
+    evolved: {damage: 77, cooldown: 3.3, count: 1, area: 1.2, speed: 2, pierce: Infinity, knockback: 6, crit: [0.1,2.5]},
+    evolvesWith: 'cachana',
   },
   {
     id: 'elastico',
     i18n: 'armas.elastico',
-    maxLevel: 5,
+    doc: 'Varita mágica',
+    maxLevel: 8,
     takesSlot: true,
-    // Fase 11.14: it was the weakest weapon in every measure (15 → 22 damage, 70 → 80 reach, rests less).
-    base: { damage: 22, count: 1, cooldown: 2, duration: 1.3, area: 80, tick: 0.25 },
-    levels: [{ areaMult: 0.15 }, { count: 1, damageMult: 0.15 }, { durationMult: 0.2 }, { count: 1, areaMult: 0.15 }],
-    evolvesWith: 'cascabel',
+    base: {damage: 10, cooldown: 1.2, count: 1, area: 1, speed: 1, pierce: 1, knockback: 1, interval: 0.1, limit: 60},
+    levels: [{count: 1}, {cooldown: -0.2}, {count: 1}, {damage: 10}, {count: 1}, {pierce: 1}, {damage: 10}],
+    shape: {reach: 80, duration: 0.6, tick: 0.6},
+    evolved: {damage: 30, cooldown: 0.5, count: 4, area: 1, speed: 2, pierce: 2, knockback: 1},
+    evolvesWith: 'alTiro',
   },
   {
     id: 'ronda',
     i18n: 'armas.ronda',
-    maxLevel: 5,
+    doc: 'Pentagrama',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 17, count: 1, cooldown: 2.6, area: 90 },
-    levels: [{ areaMult: 0.15, damageMult: 0.1 }, { count: 1 }, { damageMult: 0.2 }, { count: 1, areaMult: 0.15 }],
-    evolvesWith: 'manadaChica',
+    base: {damage: 100000, cooldown: 90, count: 1, area: 1, duration: 1, pierce: Infinity, knockback: -2, limit: 10},
+    levels: [{cooldown: -10}, {chance: 0.25}, {cooldown: -10}, {chance: 0.2}, {cooldown: -5}, {chance: 0.2}, {cooldown: -5}],
+    shape: {reach: 480},
+    evolved: {damage: 100000, cooldown: 60, count: 1, area: 1, speed: 1, duration: 1, pierce: Infinity, knockback: 1},
+    evolvesWith: 'hambreDeLunes',
   },
-  // Fase 11.5
   {
     id: 'choripan',
     i18n: 'armas.choripan',
-    maxLevel: 5,
+    doc: 'Cuchillo',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 16, count: 1, cooldown: 1.9, bounces: 2 },
-    levels: [{ damageMult: 0.15 }, { count: 1 }, { bounces: 1, damageMult: 0.1 }, { count: 1, damageMult: 0.15 }],
-    evolvesWith: 'mate',
+    base: {damage: 6.5, cooldown: 1, count: 1, area: 1, speed: 1, pierce: 1, knockback: 0.5, interval: 0.1, limit: 70, crit: [0.3,3]},
+    levels: [{count: 1}, {count: 1, damage: 5}, {count: 1, interval: -0.02}, {pierce: 1}, {count: 1, interval: -0.02}, {count: 1, damage: 5}, {pierce: 1, interval: -0.02}],
+    shape: {bounce: 'pierce'},
+    evolved: {damage: 16.5, cooldown: 0.35, count: 6, area: 1, speed: 1.5, pierce: 3, knockback: 0.5, crit: [0.3,3]},
+    evolvesWith: 'colaAlegre',
   },
   {
     id: 'pandero',
     i18n: 'armas.pandero',
-    maxLevel: 5,
+    doc: 'Látigo',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 40, cooldown: 2.2, area: 95 },
-    levels: [{ areaMult: 0.15 }, { damageMult: 0.2 }, { cooldownMult: -0.1, areaMult: 0.15 }, { damageMult: 0.25 }],
-    evolvesWith: 'cucharaDePalo',
+    base: {damage: 10, cooldown: 1.35, count: 1, area: 1, pierce: Infinity, knockback: 1, interval: 0.1, limit: 30, crit: [0.2,2]},
+    levels: [{count: 1}, {damage: 5}, {area: 0.1, damage: 5}, {damage: 5}, {area: 0.1, damage: 5}, {damage: 5}, {damage: 5}],
+    shape: {reach: 95},
+    evolved: {damage: 40, cooldown: 1.35, count: 2, area: 1.3, pierce: Infinity, knockback: 1, crit: [0.1,2]},
+    evolvesWith: 'laOnce',
   },
   {
     id: 'cacerola',
     i18n: 'armas.cacerola',
-    maxLevel: 5,
+    doc: 'Ajo',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 52, cooldown: 2.6, area: 85 },
-    levels: [{ areaMult: 0.15 }, { damageMult: 0.2 }, { cooldownMult: -0.12 }, { areaMult: 0.2, damageMult: 0.2 }],
-    evolvesWith: 'poncho',
+    base: {damage: 5, cooldown: 1.3, count: 1, area: 1, pierce: Infinity, knockback: 0, limit: 50},
+    levels: [{area: 0.4, damage: 2}, {cooldown: -0.1, damage: 1}, {area: 0.2, damage: 1}, {cooldown: -0.1, damage: 2}, {area: 0.2, damage: 1}, {cooldown: -0.1, damage: 1}, {area: 0.2, damage: 2}],
+    shape: {reach: 55},
+    evolved: {damage: 20, cooldown: 1, count: 1, area: 3, duration: 1.3, pierce: Infinity, knockback: 0},
+    evolvesWith: 'mate',
   },
   {
     id: 'boleadora',
     i18n: 'armas.boleadora',
-    maxLevel: 5,
+    doc: 'Brazalete',
+    maxLevel: 6,
     takesSlot: true,
-    base: { damage: 26, count: 1, cooldown: 3.2, duration: 3, tick: 0.3, area: 95, slow: 0.35 },
-    levels: [{ damageMult: 0.2 }, { count: 1 }, { durationMult: 0.25 }, { count: 1, damageMult: 0.2 }],
-    evolvesWith: 'cachana',
+    base: {damage: 10, cooldown: 1.4, count: 3, area: 0.9, speed: 1, duration: 0.4, pierce: 1, knockback: 1, interval: 0.04, limit: 80},
+    levels: [{damage: 10}, {pierce: 1}, {count: 1, area: 0.1}, {pierce: 1}, {damage: 10}],
+    shape: {reach: 105, duration: 2, tick: 0.3, slow: 0.35},
+    evolved: {damage: 30, cooldown: 1.4, count: 4, area: 1, speed: 1, duration: 0.4, pierce: 3, knockback: 1},
+    evolvesWith: '',
   },
   {
     id: 'sopaipillaCaliente',
     i18n: 'armas.sopaipillaCaliente',
-    maxLevel: 5,
+    doc: 'Agua bendita',
+    maxLevel: 8,
     takesSlot: true,
-    base: { damage: 6.5, count: 2, cooldown: 2.6, duration: 3, tick: 0.4, area: 26 },
-    levels: [{ damageMult: 0.2 }, { count: 1 }, { areaMult: 0.2, durationMult: 0.2 }, { count: 1, damageMult: 0.2 }],
-    evolvesWith: 'chasquilla',
+    base: {damage: 10, cooldown: 4.5, count: 1, area: 1, duration: 2, pierce: Infinity, interval: 0.3, hitDelay: 0.5, limit: 20},
+    levels: [{count: 1, area: 0.2}, {duration: 0.5, damage: 10}, {count: 1, area: 0.2}, {duration: 0.25, damage: 10}, {count: 1, area: 0.2}, {duration: 0.25, damage: 5}, {area: 0.2, damage: 5}],
+    shape: {reach: 26},
+    evolved: {damage: 40, cooldown: 4, count: 4, area: 2, speed: 1, duration: 4, pierce: Infinity},
+    evolvesWith: 'olfato',
   },
+  // ¡Guau! becomes the document's Lanceta de reloj (freezes) when level 1 of Chile is rebuilt (12.4).
   {
     id: 'guau',
     i18n: 'armas.guau',
+    doc: 'Lanceta de reloj',
     maxLevel: 5,
     takesSlot: false,
-    base: { damage: GUAU.damage, cooldown: GUAU.cooldown, area: GUAU.radius },
-    // −0.6 s per level expressed as a fraction of the 6 s base.
-    perLevel: { damageMult: 0.25, areaMult: 0.25, cooldownMult: -0.1 },
-    evolvesWith: 'alTiro',
+    base: { damage: GUAU.damage, cooldown: GUAU.cooldown, area: 1 },
+    levels: Array.from({ length: 4 }, () => ({ damage: 7.5, area: 0.25, cooldown: -0.6 })),
+    shape: { reach: GUAU.radius },
+    evolvesWith: 'manadaChica',
   },
 ];

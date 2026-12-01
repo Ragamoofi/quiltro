@@ -54,7 +54,7 @@ export class Bolitas implements Weapon {
   }
 
   update(dt: number, ctx: RunContext): void {
-    this.speedMult = ctx.mods.projSpeedMult;
+    this.speedMult = ctx.build.numbers(this.id, ctx.mods).speed;
     const p = ctx.player;
     const n = ctx.build.numbers(this.id, ctx.mods);
     const queen = ctx.build.evolved.has(this.id);

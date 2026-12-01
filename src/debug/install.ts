@@ -143,11 +143,11 @@ export async function installDebug(env: DebugEnv): Promise<void> {
     const c = ctx();
     const ev = EVOLUCIONES.find((e) => e.id === id);
     if (!ev) return;
-    for (let i = 0; i < 5 && (c.build.weapon(ev.weapon)?.level ?? 0) < 5; i++) {
+    for (let i = 0; i < 8 && (c.build.weapon(ev.weapon)?.level ?? 0) < 8; i++) {
       const w = c.build.weapon(ev.weapon);
       c.build.apply({ kind: 'weapon', id: ev.weapon, rarity: 'comun', toLevel: w ? w.level + 1 : 1 });
     }
-    if (!c.build.trait(ev.trait)) c.build.apply({ kind: 'trait', id: ev.trait, rarity: 'comun', toLevel: 1 });
+    if (ev.trait && !c.build.trait(ev.trait)) c.build.apply({ kind: 'trait', id: ev.trait, rarity: 'comun', toLevel: 1 });
     c.build.apply({ kind: 'evolution', id: ev.weapon, evolution: ev.id, rarity: 'legendaria' });
     c.refreshMods();
   });

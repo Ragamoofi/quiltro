@@ -21,7 +21,7 @@ describe('guía de evoluciones', () => {
     if (!weapon) throw new Error('volantin');
     weapon.level = weapon.def.maxLevel;
     expect(evolutionProgress(build).find(r => r.evolution.weapon === 'volantin')?.status).toBe('building');
-    build.apply({ kind: 'trait', id: 'laOnce', rarity: 'comun', toLevel: 1 });
+    build.apply({ kind: 'trait', id: 'sobremesa', rarity: 'comun', toLevel: 1 });
     const before = JSON.stringify({ weapons: build.weapons, traits: build.traits, evolved: [...build.evolved] });
     const ready = evolutionProgress(build)[0];
     expect(ready?.status).toBe('ready');

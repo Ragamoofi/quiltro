@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_WEAPONS } from '../src/data/armas.ts';
+import { ARMAS, MAX_WEAPONS } from '../src/data/armas.ts';
+import { EVOLUCIONES } from '../src/data/evoluciones.ts';
 import { FOOD, wallGrowth } from '../src/data/balance.ts';
 import { PILARES } from '../src/data/pilares.ts';
 import { PLAYER_BASE } from '../src/data/personajes.ts';
 import { MAX_TRAITS, RASGOS, traitEffect, type TraitEffect } from '../src/data/rasgos.ts';
-import { Build } from '../src/game/build.ts';
+import { Build, docStats } from '../src/game/build.ts';
 import { describe as cardText } from '../src/ui/cardText.ts';
 import { hasKey } from '../src/i18n/index.ts';
 
@@ -84,5 +85,47 @@ describe('el documento manda: reglas', () => {
     const b = new Build();
     b.apply({ kind: 'trait', id: 'laOnce', rarity: 'comun', toLevel: 1 });
     expect(b.stats().maxHpMult).toBeCloseTo(1.2);
+  });
+});
+
+/** The "Final" column of the document's tables: [document weapon, our id, damage, cooldown, projectiles, area, speed, duration, pierce]. */
+type Final = [string, string, { damage?: number; cooldown?: number; count?: number; area?: number; speed?: number; duration?: number; pierce?: number }];
+const FINALES: Final[] = [
+  ['Látigo', 'pandero', { damage: 40, count: 2, area: 1.2, cooldown: 1.35 }],
+  ['Varita mágica', 'elastico', { damage: 30, count: 4, pierce: 2, cooldown: 1.0 }],
+  ['Cuchillo', 'choripan', { damage: 16.5, count: 6, pierce: 3 }],
+  ['Hacha', 'rayuela', { damage: 80, count: 3, pierce: 7 }],
+  ['Cruz', 'emboque', { damage: 35, count: 3, area: 1.2, speed: 1.5 }],
+  ['Biblia real', 'volantin', { damage: 30, count: 4, area: 1.5, speed: 1.6, duration: 4 }],
+  ['Varita de fuego', 'fuegos', { damage: 90, speed: 1.35 }],
+  ['Ajo', 'cacerola', { damage: 15, area: 2, cooldown: 1.0 }],
+  ['Agua bendita', 'sopaipillaCaliente', { damage: 40, count: 4, area: 1.8, duration: 3 }],
+  ['Trazarrunas', 'bolitas', { damage: 30, count: 3, speed: 1.4, duration: 3.25 }],
+  ['Anillo de relámpagos', 'cables', { damage: 65, count: 6, area: 4 }],
+  ['Piñón sombrío', 'chaya', { damage: 25, count: 2, duration: 1.75 }],
+  ['Gatos amargos', 'trompo', { count: 3, speed: 1, duration: 8 }],
+  ['Brazalete', 'boleadora', { damage: 30, count: 4, pierce: 3, area: 1.0 }],
+];
+
+describe('el documento manda: armas', () => {
+  it('each weapon reaches the numbers of the document at its maximum level', () => {
+    for (const [nombre, id, final] of FINALES) {
+      const def = ARMAS.find((a) => a.id === id);
+      expect(def?.doc, id).toBe(nombre);
+      if (!def) continue;
+      const s = docStats(def, def.maxLevel);
+      for (const [k, v] of Object.entries(final)) expect(s[k as keyof typeof s], `${nombre} ${k}`).toBeCloseTo(v as number);
+    }
+  });
+
+  it('every weapon has one increment per level and its evolved numbers replace the levelled ones', () => {
+    for (const a of ARMAS) expect(a.levels, a.id).toHaveLength(a.maxLevel - 1);
+    const kite = ARMAS.find((a) => a.id === 'volantin');
+    expect(kite && docStats(kite, 8, true).area).toBeCloseTo(1.75);
+  });
+
+  it('the recipes are the document\'s: weapon + passive', () => {
+    const recipe = Object.fromEntries(EVOLUCIONES.map((e) => [e.weapon, e.trait]));
+    expect(recipe).toMatchObject({ pandero: 'laOnce', elastico: 'alTiro', choripan: 'colaAlegre', rayuela: 'cachai', sopaipillaCaliente: 'olfato', volantin: 'sobremesa', fuegos: 'choro', emboque: 'cachana', cables: 'laJauria', cacerola: 'mate', chaya: 'pataDePerro', ronda: 'hambreDeLunes', trompo: 'vuelto', bolitas: 'chalequito', boleadora: '' });
   });
 });
