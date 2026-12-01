@@ -117,3 +117,29 @@ Sin usar en este nivel, para sus niveles (12.7): paloma, micro, colectivo, gavio
 ## Avance 12.3b (2026-12-01)
 
 Hecho: empuje y críticos propios de cada arma, perforación de la Rayuela, el Elástico dispara al más cercano, la Cacerola es un aura continua. Pendiente: intervalo entre proyectiles en el resto, probabilidad del Pentagrama, ¡Guau! como Lanceta. El bot experto sigue muriendo entre los minutos 1 y 5 (6 partidas, media 3,4): revisar la causa (arma inicial, daño por contacto, conducta del bot) antes de tocar cifras del documento.
+
+## 12.6 Personajes: tabla propuesta (pendiente de aprobación)
+Documento: 34 estándar + 22 secretos. Primero van los 16 cuyo arma inicial ya existe; el resto entra con sus armas en 12.8.
+
+| Doc | Arma (nuestra) | Nuestro animal | Pasiva del documento | Desbloqueo (adaptado) |
+| --- | --- | --- | --- | --- |
+| Antonio | Látigo (Pandero) | Quiltro | 120 vida, +1 armadura, +10% daño cada 10 niv (máx 50%) | Inicial |
+| Imelda | Varita mágica (Elástico) | Quiltra | +10% EXP cada 5 niv (máx 30%) | Inicial |
+| Pasqualina | Trazarrunas (Bolitas) | Monito | +10% vel. proyectil, más cada 5 niv | Inicial |
+| Gennaro | Cuchillo (Choripán) | Zorro | 120 vida, +1 proyectil | Inicial |
+| Arca | Varita de fuego (Fuegos) | Paloma rebelde | +10% potencia, −5% recarga cada 10 niv | Fuegos nivel 4 |
+| Porta | Anillo de relámpagos (Cables) | Caleuchito | +30% área, −90% recarga | Cables nivel 4 |
+| Lama | Hacha (Rayuela) | Puma | +10% potencia/vel/maldición, +5% cada 10 niv | 20 min con 10% Mal de ojo |
+| Poe | Ajo (Cacerola) | Lobo marino | 70 vida, +25% imán | Cacerola nivel 7 |
+| Sor Clerici | Agua bendita (Sopaipilla caliente) | Capibara | 150 vida, +0,5 regeneración | Curar 1.000 en total |
+| Dommario | Biblia real (Volantín) | Huemul | +40% vel. proyectil y duración, −40% movimiento | 5.000 lucas en una partida |
+| Krochi | Cruz (Emboque) | Gato | +30% movimiento, +1 reanimación (otra al niv 33) | 100.000 bajas |
+| Christine | Pentagrama (Ronda) | Vizcacha | 50 vida, −25% recarga, −35% potencia | Ronda nivel 7 |
+| Giovanna | Gatos amargos (Trompo) | Cóndor | +1% vel. proyectil por nivel | Cofre secreto del nivel 2 |
+| Concetta | Piñón sombrío (Chaya) | Pingüino | +1% área por nivel, +10% maldición | Cofre secreto del nivel 3 |
+| Gallo Valletto | Lanceta de reloj (¡Guau!) | Flamenco | Crecimiento, duración, recarga; −50% codicia | Terminar el nivel 5 |
+| Gyorunton (secreto) | Brazalete (Boleadora) | Llama | (sin bonos en el doc) | Derrotar a todos los jefes de un nivel con la Boleadora |
+
+Faltan armas (12.8) para: Pugnala, Poppea, Mortaccio, Yatta, Bianca, O'Sole, Don Ambrojoe, Divano, Zi'Assunta, Reina Sigma, Roberto, Zi'Appunta, Gran Alborotador, Eeta, Para, Santa Ladonna, Gazebo, Chula-Reh, Tipo del espacio y los 21 secretos restantes. Animales reservados: Chingue, Chinchilla, Tucán, Jaguar, Carpintero, Dieciocho, Pillán, Trauco.
+
+**12.6 avance (2026-12-01):** tabla aprobada y programada: 16 personajes con arma inicial, pasivas (con crecimiento por nivel) y desbloqueos del documento. Los desbloqueos de nivel (Giovanna 2, Concetta 3, Gallo 5) quedan esperando 12.7; los otros 40 personajes entran con sus armas en 12.8. Los animales sin puesto estan en PERSONAJES_RESERVADOS.

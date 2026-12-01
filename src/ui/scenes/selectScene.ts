@@ -4,11 +4,10 @@ import type { Sfx } from '../../audio/sfx.ts';
 import type { Input } from '../../core/input.ts';
 import type { Scene } from '../../core/scene.ts';
 import { ARMAS } from '../../data/armas.ts';
-import { JEFES } from '../../data/jefes.ts';
 import { pasajeAt, pasajesOpen } from '../../data/pasajes.ts';
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../../data/personajes.ts';
-import { CIUDADES } from '../../data/zonas.ts';
-import { formatNumber, t } from '../../i18n/index.ts';
+import { t } from '../../i18n/index.ts';
+import { condicionTexto } from '../condiciones.ts';
 import type { SaveData } from '../../meta/save.ts';
 import { PixelText } from '../text.ts';
 import { Button, C, FocusList, panel } from '../widgets.ts';
@@ -195,23 +194,7 @@ export class SelectScene implements Scene {
   }
 
   private condition(c: CharacterDef): string {
-    const u = c.unlock;
-    switch (u.kind) {
-      case 'inicio':
-        return t('meta.condicion.inicio');
-      case 'llegarA': {
-        const city = CIUDADES.find((x) => x.id === u.ciudad);
-        return t('meta.condicion.llegarA', { lugar: city ? t(city.i18n) : u.ciudad });
-      }
-      case 'total':
-        return t(`meta.condicion.${u.stat}`, { n: formatNumber(u.cantidad) });
-      case 'pasaje':
-        return t('meta.condicion.pasaje', { nombre: t(`${pasajeAt(u.ganados - 1).i18n}.nombre`) });
-      case 'vencer': {
-        const boss = JEFES.find((j) => j.id === u.jefe);
-        return t('meta.condicion.vencer', { jefe: boss ? t(`${boss.i18n}.nombre`) : u.jefe });
-      }
-    }
+    return condicionTexto(c.unlock);
   }
 
   update(dt: number): void {

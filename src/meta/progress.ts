@@ -2,6 +2,7 @@ import { rewardObjectives } from './objectives.ts';
 import { PASAJES, pasajeAt } from '../data/pasajes.ts';
 import { FIRST_ZONE_BONUS_LUCAS, lucasForRun, upgradeCost } from '../data/balance.ts';
 import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, IDLE, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
+import { EVOLUCIONES } from '../data/evoluciones.ts';
 import { LOGROS } from '../data/logros.ts';
 import { tripAchievements } from './logros.ts';
 import { PERSONAJES } from '../data/personajes.ts';
@@ -157,6 +158,12 @@ export interface RunResult {
   character?: string;
   /** Weapons the dog had at the end, and the evolutions it reached. */
   weapons?: readonly string[];
+  /** Level of each weapon at the end (Fase 12.6 unlocks). */
+  weaponLevels?: Readonly<Record<string, number>>;
+  healed?: number;
+  curse20?: boolean;
+  /** The stage (1 to 5) that was finished in this trip. */
+  levelWon?: number | undefined;
   evolutions?: readonly string[];
   /** A counted Ruta del día. */
   daily?: boolean;
@@ -228,6 +235,16 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   }
   if (r.deathBy && !r.victory) save.stats.deaths[r.deathBy] = (save.stats.deaths[r.deathBy] ?? 0) + 1;
   save.totals.chests = chestsBefore + (r.chests ?? 0);
+  save.totals.healed = (save.totals.healed ?? 0) + (r.healed ?? 0);
+  if (r.curse20) save.totals.curse20 = 1;
+  for (const [id, lv] of Object.entries(r.weaponLevels ?? {})) {
+    const best = save.bestiary.weaponBest ?? (save.bestiary.weaponBest = {});
+    if (lv > (best[id] ?? 0)) best[id] = lv;
+  }
+  if (r.levelWon !== undefined) {
+    const won = save.levelsWon ?? (save.levelsWon = []);
+    if (!won.includes(r.levelWon)) won.push(r.levelWon);
+  }
   save.totals.kills += r.kills;
   save.totals.sopaipillas += r.sopaipillas;
   save.totals.palomas += r.killsBy.paloma ?? 0;
@@ -269,7 +286,13 @@ export function checkUnlocks(save: SaveData): string[] {
       (u.kind === 'llegarA' && save.best.km >= (CIUDADES.find((x) => x.id === u.ciudad)?.km ?? Infinity)) ||
       (u.kind === 'total' && save.totals[u.stat] >= u.cantidad) ||
       (u.kind === 'vencer' && save.bossesBeaten.includes(u.jefe)) ||
-      (u.kind === 'pasaje' && save.pasajesGanados >= u.ganados);
+      (u.kind === 'pasaje' && save.pasajesGanados >= u.ganados) ||
+      (u.kind === 'arma' && (save.bestiary.weaponBest?.[u.arma] ?? 0) >= u.nivel) ||
+      (u.kind === 'curar' && (save.totals.healed ?? 0) >= u.cantidad) ||
+      (u.kind === 'lucasPartida' && save.bestRunLucas >= u.cantidad) ||
+      (u.kind === 'maldicion20' && (save.totals.curse20 ?? 0) > 0) ||
+      (u.kind === 'nivel' && (save.levelsWon ?? []).includes(u.nivel)) ||
+      (u.kind === 'evolucion' && save.bestiary.evolutions.includes(EVOLUCIONES.find((e) => e.weapon === u.arma)?.id ?? '?'));
     if (ok) {
       save.characters.push(c.id);
       fresh.push(c.id);

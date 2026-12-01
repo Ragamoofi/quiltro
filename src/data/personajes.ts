@@ -33,7 +33,27 @@ export type UnlockCondition =
   | { readonly kind: 'total'; readonly stat: 'sopaipillas' | 'palomas' | 'kills'; readonly cantidad: number }
   | { readonly kind: 'vencer'; readonly jefe: string }
   /** Fase 11.14: win the pasaje of this index (1 = Normal, 2 = Hora punta, 3 = Último bus). */
-  | { readonly kind: 'pasaje'; readonly ganados: number };
+  | { readonly kind: 'pasaje'; readonly ganados: number }
+  /** Fase 12.6 (the document's unlocks): a weapon taken to this level in one trip. */
+  | { readonly kind: 'arma'; readonly arma: string; readonly nivel: number }
+  /** Healed this much in total. */
+  | { readonly kind: 'curar'; readonly cantidad: number }
+  /** This many lucas in one trip. */
+  | { readonly kind: 'lucasPartida'; readonly cantidad: number }
+  /** Survived 20 minutes with at least 10 % of Mal de ojo. */
+  | { readonly kind: 'maldicion20' }
+  /** Finished this level (1 to 5). */
+  | { readonly kind: 'nivel'; readonly nivel: number }
+  /** Evolved this weapon. */
+  | { readonly kind: 'evolucion'; readonly arma: string };
+
+/** A bonus that grows with the character's level: `step` every `every` levels, up to `max` (absolute). */
+export interface CharacterGrowth {
+  readonly stat: 'damageMult' | 'xpMult' | 'projSpeedMult' | 'cooldownMult' | 'areaMult' | 'speedMult' | 'curse' | 'durationMult';
+  readonly step: number;
+  readonly every: number;
+  readonly max: number;
+}
 
 /** The cries a character can have (sound ids of audio/sfx.ts). */
 export type VoiceSound = 'guau' | 'miau' | 'yip' | 'balido' | 'rebuzno' | 'arrullo' | 'siseo' | 'relincho' | 'bufido' | 'rugido' | 'bramido' | 'chillido' | 'graznido' | 'ladridoMarino' | 'tamborileo' | 'silbido' | 'chasquido' | 'zumbido' | 'aullido' | 'risa';
@@ -85,6 +105,18 @@ export interface CharacterDef {
     readonly aura?: { readonly dps: number; readonly radius: number };
     /** Guanaco: a free shield every this many seconds. */
     readonly shieldEvery?: number;
+    // ---- The document's passives (Fase 12.6) ----
+    readonly projSpeedMult?: number;
+    readonly durationMult?: number;
+    readonly regen?: number;
+    readonly curse?: number;
+    readonly greed?: number;
+    readonly xpMult?: number;
+    /** Extra projectiles for every weapon. */
+    readonly projectiles?: number;
+    readonly growth?: readonly CharacterGrowth[];
+    /** One more life when the character reaches this level. */
+    readonly extraReviveAt?: number;
   };
 }
 
@@ -92,7 +124,7 @@ export interface CharacterDef {
  * Ten characters, ordered from the easiest unlock to the hardest. Every one starts with a
  * different weapon and has a passive of its own; the costs (less HP, slower…) keep them even.
  */
-export const PERSONAJES: readonly CharacterDef[] = [
+const ANTIGUOS: readonly CharacterDef[] = [
   {
     id: 'quiltro',
     nameKey: 'personajes.quiltro',
@@ -330,3 +362,47 @@ export const PERSONAJES: readonly CharacterDef[] = [
     mods: { speedMult: 0.9, maxHp: 110, hitboxMult: 0.8, damageMult: 0.3 },
   },
 ];
+
+/**
+ * Fase 12.6: the characters of the document, each taking its starting weapon, passive and unlock
+ * (adapted to Chile). The rest of the document's cast comes with their weapons (12.8).
+ */
+const g = (stat: CharacterGrowth['stat'], step: number, every: number, max: number): CharacterGrowth => ({ stat, step, every, max });
+
+export const PERSONAJES: readonly CharacterDef[] = [
+  // Antonio
+  { id: 'quiltro', nameKey: 'personajes.quiltro', sprite: 'quiltro', unlock: { kind: 'inicio' }, startingWeapon: 'pandero', mods: { maxHp: 120, armor: 1, growth: [g('damageMult', 0.1, 10, 0.5)] } },
+  // Imelda
+  { id: 'quiltra', nameKey: 'personajes.quiltra', sprite: 'quiltra', voice: { sound: 'guau', pitch: 1.25 }, unlock: { kind: 'inicio' }, startingWeapon: 'elastico', mods: { growth: [g('xpMult', 0.1, 5, 0.3)] } },
+  // Pasqualina
+  { id: 'monito', nameKey: 'personajes.monito', sprite: 'monito', voice: { sound: 'chillido' }, unlock: { kind: 'inicio' }, startingWeapon: 'bolitas', mods: { projSpeedMult: 0.1, growth: [g('projSpeedMult', 0.1, 5, 0.2)] } },
+  // Gennaro
+  { id: 'zorro', nameKey: 'personajes.zorro', sprite: 'zorro', voice: { sound: 'yip' }, unlock: { kind: 'inicio' }, startingWeapon: 'choripan', mods: { maxHp: 120, projectiles: 1 } },
+  // Arca
+  { id: 'paloma', nameKey: 'personajes.paloma', sprite: 'palomaRebelde', voice: { sound: 'arrullo' }, flies: true, unlock: { kind: 'arma', arma: 'fuegos', nivel: 4 }, startingWeapon: 'fuegos', mods: { damageMult: 0.1, growth: [g('cooldownMult', -0.05, 10, 0.15)] } },
+  // Porta
+  { id: 'caleuchito', nameKey: 'personajes.caleuchito', sprite: 'caleuchito', voice: { sound: 'aullido' }, flies: true, unlock: { kind: 'arma', arma: 'cables', nivel: 4 }, startingWeapon: 'cables', mods: { areaMult: 1.3, cooldownMult: -0.9 } },
+  // Lama
+  { id: 'puma', nameKey: 'personajes.puma', sprite: 'pumaPj', voice: { sound: 'rugido' }, unlock: { kind: 'maldicion20' }, startingWeapon: 'rayuela', mods: { damageMult: 0.1, speedMult: 1.1, curse: 0.1, growth: [g('damageMult', 0.05, 10, 0.25), g('speedMult', 0.05, 10, 0.25), g('curse', 0.05, 10, 0.25)] } },
+  // Poe
+  { id: 'loboMarino', nameKey: 'personajes.loboMarino', sprite: 'loboMarinoPj', voice: { sound: 'ladridoMarino' }, unlock: { kind: 'arma', arma: 'cacerola', nivel: 7 }, startingWeapon: 'cacerola', mods: { maxHp: 70, pickupMult: 0.25 } },
+  // Sor Clerici
+  { id: 'capibara', nameKey: 'personajes.capibara', sprite: 'capibara', voice: { sound: 'chasquido' }, unlock: { kind: 'curar', cantidad: 1000 }, startingWeapon: 'sopaipillaCaliente', mods: { maxHp: 150, regen: 0.5 } },
+  // Dommario
+  { id: 'huemul', nameKey: 'personajes.huemul', sprite: 'huemul', voice: { sound: 'bramido' }, unlock: { kind: 'lucasPartida', cantidad: 5000 }, startingWeapon: 'volantin', mods: { projSpeedMult: 0.4, durationMult: 0.4, speedMult: 0.6 } },
+  // Krochi
+  { id: 'gato', nameKey: 'personajes.gato', sprite: 'gato', voice: { sound: 'miau' }, unlock: { kind: 'total', stat: 'kills', cantidad: 100000 }, startingWeapon: 'emboque', mods: { speedMult: 1.3, extraRevives: 1, extraReviveAt: 33 } },
+  // Christine
+  { id: 'vizcacha', nameKey: 'personajes.vizcacha', sprite: 'vizcacha', voice: { sound: 'silbido' }, unlock: { kind: 'arma', arma: 'ronda', nivel: 7 }, startingWeapon: 'ronda', mods: { maxHp: 50, cooldownMult: -0.25, damageMult: -0.35 } },
+  // Giovanna
+  { id: 'condor', nameKey: 'personajes.condor', sprite: 'condor', voice: { sound: 'siseo' }, flies: true, unlock: { kind: 'nivel', nivel: 2 }, startingWeapon: 'trompo', mods: { growth: [g('projSpeedMult', 0.01, 1, 0.99)] } },
+  // Concetta
+  { id: 'pinguino', nameKey: 'personajes.pinguino', sprite: 'pinguino', voice: { sound: 'rebuzno' }, unlock: { kind: 'nivel', nivel: 3 }, startingWeapon: 'chaya', mods: { curse: 0.1, slides: true, immuneSlow: true, immuneWind: true, growth: [g('areaMult', 0.01, 1, 0.99)] } },
+  // Gallo Valletto
+  { id: 'flamenco', nameKey: 'personajes.flamenco', sprite: 'flamenco', voice: { sound: 'graznido' }, flies: true, unlock: { kind: 'nivel', nivel: 5 }, startingWeapon: 'guau', mods: { xpMult: 0.1, durationMult: 0.1, cooldownMult: -0.1, greed: -0.5 } },
+  // Gyorunton (secret)
+  { id: 'llama', nameKey: 'personajes.llama', sprite: 'llamaPj', voice: { sound: 'zumbido' }, unlock: { kind: 'evolucion', arma: 'boleadora' }, startingWeapon: 'boleadora', mods: {} },
+];
+
+/** The animals waiting for the document's other slots. */
+export const PERSONAJES_RESERVADOS: readonly CharacterDef[] = ANTIGUOS.filter((a) => !PERSONAJES.some((p) => p.id === a.id));

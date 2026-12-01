@@ -15,74 +15,72 @@ const build = (id: string): Build => {
   return new Build(c.startingWeapon, baseMods({ ...defaultLoadout(), character: c }));
 };
 
-describe('personajes', () => {
-  it('there are twenty-six, each with a weapon that exists, a name and a passive text', () => {
-    expect(PERSONAJES).toHaveLength(26);
-    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(26);
-    // The first ten keep a starting weapon each.
-    expect(new Set(PERSONAJES.slice(0, 10).map((p) => p.startingWeapon)).size).toBe(10);
+describe('personajes (los del documento)', () => {
+  it('hay dieciséis, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
+    expect(PERSONAJES).toHaveLength(16);
+    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(16);
+    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(16);
     for (const p of PERSONAJES) {
-      expect(ARMAS.find((a) => a.id === p.startingWeapon)?.takesSlot, p.id).toBe(true);
+      expect(ARMAS.find((a) => a.id === p.startingWeapon), p.id).toBeDefined();
       expect(hasKey(p.nameKey), p.id).toBe(true);
       expect(hasKey('personajesPasiva.' + p.id), p.id).toBe(true);
     }
   });
 
-  it('every unlock condition points at something that exists', () => {
+  it('cada condición de desbloqueo apunta a algo que existe', () => {
     for (const p of PERSONAJES) {
       const u = p.unlock;
       if (u.kind === 'llegarA') expect(CIUDADES.some((c) => c.id === u.ciudad), p.id).toBe(true);
       if (u.kind === 'vencer') expect(JEFES.some((j) => j.id === u.jefe), p.id).toBe(true);
+      if (u.kind === 'arma' || u.kind === 'evolucion') expect(ARMAS.some((a) => a.id === u.arma), p.id).toBe(true);
     }
   });
 
-  it('unlocks by the conditions, in order of difficulty, up to the special ones of the pasajes', () => {
+  it('se desbloquean con las condiciones del documento', () => {
     const s = defaultSave();
-    s.best.km = 600; // Antofagasta
-    expect(checkUnlocks(s)).toEqual(['flamenco']);
-    s.best.km = 1100; // Santiago
-    expect(checkUnlocks(s)).toEqual(['quiltra']);
-    s.best.km = 1700; // Valparaíso
-    expect(checkUnlocks(s)).toEqual(['loboMarino']);
-    s.totals.kills = 3000;
-    expect(checkUnlocks(s)).toEqual(['gato']);
-    s.bossesBeaten.push('alicanto');
-    expect(checkUnlocks(s)).toEqual(['puma']);
-    s.best.km = 2200; // Temuco
-    expect(checkUnlocks(s)).toEqual(['zorro']);
-    s.best.km = 2950; // Puerto Montt and Chiloé
-    expect(checkUnlocks(s).sort()).toEqual(['capibara', 'monito', 'pudu']);
-    s.totals.sopaipillas = 5000;
-    s.bossesBeaten.push('caleuche', 'taco');
-    expect(checkUnlocks(s).sort()).toEqual(['chinchilla', 'chingue', 'condor', 'pinguino']);
-    s.best.km = 4300; // Coyhaique and Punta Arenas
-    expect(checkUnlocks(s).sort()).toEqual(['guanaco', 'huemul']);
-    s.bossesBeaten.push('caiCai');
-    expect(checkUnlocks(s)).toEqual(['paloma']);
-    s.pasajesGanados = 3;
-    expect(checkUnlocks(s).sort()).toEqual(['caleuchito', 'pillan', 'trauco']);
-    s.totals.kills = 50000;
-    s.totals.sopaipillas = 50000;
-    s.totals.palomas = 500;
-    checkUnlocks(s);
-    expect(s.characters).toHaveLength(26);
+    expect(checkUnlocks(s).sort()).toEqual(['monito', 'quiltra', 'zorro']);
+    s.bestiary.weaponBest = { fuegos: 4, cables: 3, cacerola: 7, ronda: 6 };
+    expect(checkUnlocks(s).sort()).toEqual(['loboMarino', 'paloma']);
+    s.totals.healed = 1000;
+    s.bestRunLucas = 5000;
+    s.totals.curse20 = 1;
+    s.totals.kills = 100000;
+    expect(checkUnlocks(s).sort()).toEqual(['capibara', 'gato', 'huemul', 'puma']);
+    s.levelsWon = [1, 2, 3, 5];
+    s.bestiary.evolutions.push('tresMarias');
+    expect(checkUnlocks(s).sort()).toEqual(['condor', 'flamenco', 'llama', 'pinguino']);
   });
 
-  it('the unique passives reach the build', () => {
-    // Quiltro: the ¡GUAU! comes back 20 % faster (6 s → 4,8 s).
-    expect(build('quiltro').numbers('guau').cooldown).toBeCloseTo(4.8);
-    // Guanaco: a shield every 30 s, more armour and life.
-    const g = build('guanaco');
-    expect(g.stats().shieldEvery).toBe(30);
-    expect(g.stats().armor).toBe(1);
-    expect(g.stats().maxHp).toBe(40);
-    // Cóndor: +20 % damage and a pickup radius ×1,6.
-    const c = build('condor');
-    expect(c.stats().damageMult).toBeCloseTo(1.2);
-    expect(c.stats().pickupMult).toBeCloseTo(1.6);
-    // Zorro: 12 % faster weapons. Pingüino: one point of armour. Paloma: 10 % faster.
-    expect(build('zorro').stats().cooldownMult).toBeCloseTo(0.88);
-    expect(build('pinguino').stats().armor).toBe(1);
-    expect(build('paloma').stats().speedMult).toBeCloseTo(1.1);
+  it('las pasivas del documento llegan a la partida', () => {
+    // Antonio (Quiltro): 120 de vida, +1 armadura, +10 % de daño cada 10 niveles hasta +50 %.
+    const q = build('quiltro');
+    expect(q.stats().maxHp).toBe(20);
+    expect(q.stats().armor).toBe(1);
+    expect(q.stats().damageMult).toBeCloseTo(1);
+    q.level = 25;
+    expect(q.stats().damageMult).toBeCloseTo(1.2);
+    q.level = 99;
+    expect(q.stats().damageMult).toBeCloseTo(1.5);
+    // Imelda: +10 % de experiencia cada 5 niveles, hasta +30 %.
+    const i = build('quiltra');
+    i.level = 12;
+    expect(i.stats().xpMult).toBeCloseTo(1.2);
+    i.level = 80;
+    expect(i.stats().xpMult).toBeCloseTo(1.3);
+    // Gennaro: un proyectil más. Arca: +10 % de poder. Porta: 90 % menos de espera.
+    expect(build('zorro').stats().projectiles).toBe(1);
+    expect(build('paloma').stats().damageMult).toBeCloseTo(1.1);
+    expect(build('caleuchito').stats().cooldownMult).toBeCloseTo(0.1);
+    // Dommario: +40 % de proyectil y duración, 40 % más lento. Christine: menos vida, espera y poder.
+    const d = build('huemul').stats();
+    expect(d.projSpeedMult).toBeCloseTo(1.4);
+    expect(d.durationMult).toBeCloseTo(1.4);
+    expect(d.speedMult).toBeCloseTo(0.6);
+    const c = build('vizcacha').stats();
+    expect(c.cooldownMult).toBeCloseTo(0.75);
+    expect(c.damageMult).toBeCloseTo(0.65);
+    // Sor Clerici: regeneración. Gallo Valletto: menos lucas.
+    expect(build('capibara').stats().regen).toBeCloseTo(0.5);
+    expect(build('flamenco').stats().greed).toBeCloseTo(-0.5);
   });
 });

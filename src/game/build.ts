@@ -2,7 +2,7 @@ import type { Rng } from '../core/rng.ts';
 import { ARMAS, MAX_WEAPONS, type DocStats, type WeaponDef, type WeaponLevelUp } from '../data/armas.ts';
 import { RARITY } from '../data/balance.ts';
 import { EVOLUCIONES, type EvolutionDef } from '../data/evoluciones.ts';
-import { PLAYER_BASE } from '../data/personajes.ts';
+import { PLAYER_BASE, type CharacterGrowth } from '../data/personajes.ts';
 import { PILARES } from '../data/pilares.ts';
 import { MAX_TRAITS, RASGOS, traitEffect, type TraitDef, type TraitEffect } from '../data/rasgos.ts';
 
@@ -103,6 +103,15 @@ export interface BaseMods {
   guauCooldownMult: number;
   /** A free shield every this many seconds (0 = none). */
   shieldEvery: number;
+  /** The document's character passives (Fase 12.6). */
+  projSpeedMult: number;
+  durationMult: number;
+  regen: number;
+  curse: number;
+  greed: number;
+  projectiles: number;
+  /** Bonuses that grow with the character's level. */
+  growth: readonly CharacterGrowth[];
 }
 
 export const NO_BASE_MODS: BaseMods = {
@@ -118,6 +127,13 @@ export const NO_BASE_MODS: BaseMods = {
   xpMult: 0,
   guauCooldownMult: 0,
   shieldEvery: 0,
+  projSpeedMult: 0,
+  durationMult: 0,
+  regen: 0,
+  curse: 0,
+  greed: 0,
+  projectiles: 0,
+  growth: [],
 };
 
 /** A weapon's numbers after its levels (the document's table) and the dog's passives. */
@@ -239,6 +255,8 @@ export class Build {
   readonly banished = new Set<string>();
   /** Weapon ids that have evolved. */
   readonly evolved = new Set<string>();
+  /** The character's level in this trip (for its growing bonuses). */
+  level = 1;
   /** "Buena onda": each point moves rarity odds toward the rare side. */
   luck = 0;
 
@@ -276,12 +294,12 @@ export class Build {
       speedMult: 1 + b.speedMult,
       armor: b.armor,
       maxHp: b.maxHp,
-      regen: 0,
+      regen: b.regen,
       areaMult: 1 + b.areaMult,
       damageMult: 1 + b.damageMult,
       cooldownMult: 1 + b.cooldownMult,
       pickupMult: 1 + b.pickupMult,
-      projectiles: 0,
+      projectiles: b.projectiles,
       critChance: PLAYER_BASE.critChance + b.critChance,
       xpMult: 1 + b.xpMult,
       shieldEvery: b.shieldEvery,
@@ -295,18 +313,23 @@ export class Build {
       invulnerability: 0,
       knockMult: 0,
       luck: 1 + LUCK_PER_POINT * this.luck,
-      greed: 0,
-      curse: 0,
+      greed: b.greed,
+      curse: b.curse,
       thorns: 0,
       disarm: 0,
-      durationMult: 1,
+      durationMult: 1 + b.durationMult,
       conservation: 0,
-      projSpeedMult: 1,
+      projSpeedMult: 1 + b.projSpeedMult,
       maxHpMult: 1,
       revives: 0,
       charm: 0,
       fever: 1,
     };
+    // Bonuses that grow with the character's level (the document: "+10 % every 10 levels, up to 50 %").
+    for (const gr of b.growth) {
+      const amount = Math.sign(gr.step) * Math.min(Math.abs(gr.max), Math.abs(gr.step) * Math.floor(this.level / gr.every));
+      s[gr.stat] += amount;
+    }
     for (const t of this.traits) {
       const g = t.totals;
       s.damageMult += g.damageMult;

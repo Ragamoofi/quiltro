@@ -6,7 +6,6 @@ import type { Sfx } from '../audio/sfx.ts';
 import type { Input } from '../core/input.ts';
 import type { Scene } from '../core/scene.ts';
 import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
-import { JEFES } from '../data/jefes.ts';
 import { LOGROS } from '../data/logros.ts';
 import { achievementsView } from './achievementsView.ts';
 import { PERSONAJES, type CharacterDef } from '../data/personajes.ts';
@@ -14,6 +13,7 @@ import { CIUDADES } from '../data/zonas.ts';
 import { FloorLayer } from '../game/world/floor.ts';
 import { Horizon, HORIZON_H } from '../game/world/horizon.ts';
 import { formatNumber, t } from '../i18n/index.ts';
+import { condicionTexto } from './condiciones.ts';
 import { befriend, buy, idleEarnings, level, lucasPerHour, mainNeighbour, nextCost, pillarLevels, refundLastUpgrade } from '../meta/progress.ts';
 import type { SaveData } from '../meta/save.ts';
 import { PixelText } from './text.ts';
@@ -447,23 +447,7 @@ export class CuchaScene implements Scene {
   }
 
   private condition(c: CharacterDef): string {
-    const u = c.unlock;
-    switch (u.kind) {
-      case 'inicio':
-        return t('meta.condicion.inicio');
-      case 'llegarA': {
-        const city = CIUDADES.find((x) => x.id === u.ciudad);
-        return t('meta.condicion.llegarA', { lugar: city ? t(city.i18n) : u.ciudad });
-      }
-      case 'total':
-        return t(`meta.condicion.${u.stat}`, { n: formatNumber(u.cantidad) });
-      case 'vencer': {
-        const boss = JEFES.find((j) => j.id === u.jefe);
-        return t('meta.condicion.vencer', { jefe: boss ? t(`${boss.i18n}.nombre`) : u.jefe });
-      }
-      case 'pasaje':
-        return t('meta.condicion.pasaje', { nombre: t(`pasajes.${['normal', 'horaPunta', 'ultimoBus'][u.ganados - 1] ?? 'normal'}.nombre`) });
-    }
+    return condicionTexto(c.unlock);
   }
 
   private bandanas(): string[] {
