@@ -60,7 +60,8 @@ export interface RunContext {
     /** What dealt the last hit (the cause of death when the dog dies). */
     lastHit: string;
     killsBy: Record<string, number>;
-    bossesBeaten: string[];
+    chests: number;
+  bossesBeaten: string[];
     /** The dog did not move during the Temblor event ("Ni se inmutó"). */
     temblorQuieto: boolean;
   };
@@ -76,6 +77,8 @@ export interface RunContext {
   banner(text: string, color?: string, subtitle?: string): void;
   /** A Caja del Almacén was touched. */
   openCaja(golden: boolean): void;
+  /** Boxes opened in earlier trips (a brand-new save gets fixed first boxes). */
+  readonly chestsBefore: number;
   /** Debug toggles. */
   readonly debug: { invincible: boolean; hitboxes: boolean };
 }

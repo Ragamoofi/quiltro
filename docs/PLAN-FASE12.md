@@ -92,3 +92,24 @@ Pruebas que comparan los datos del juego con los números del documento; `npm ru
 
 ## Nota sobre la 12.1
 Medida con el bot (40 partidas, juego aún de 12 minutos): la versión anterior daba 25 % de victorias y 10,1 min; con las estadísticas nuevas, 17,5 % y 6,9 min. Por eso se queda en la rama y no se publica: el equilibrio se recompone al completar 12.4 con las reglas del documento.
+
+## Enemigos: equivalencias con el documento (Norte Grande, oleadas en `src/data/oleadas.ts`)
+
+Regla del usuario: acoplar nuestros enemigos a los del documento y crear los que falten.
+
+| Documento | Quiltro |
+|---|---|
+| Murciélago | Zancudo |
+| Zombi | Rata del puerto |
+| Esqueleto | Guanaco bravo |
+| Fantasma | Chonchón |
+| Hombre de barro | Lobo de Arica / Lobo cano |
+| Murciélago gigante | Jote gigante |
+| Hombre lobo | Puma |
+| Mantícora | Basilisco |
+| Momia grande | Momia chinchorro (nuevo) |
+| Muro de flores | Añañuca (nuevo) |
+| Venus | Copao carnívoro (nuevo) |
+| La Parca | La Pelada (nuevo) |
+
+Sin usar en este nivel, para sus niveles (12.7): paloma, micro, colectivo, gaviota (Santiago y Valparaíso), camahueto (Sur), témpano y chingue (Patagonia).

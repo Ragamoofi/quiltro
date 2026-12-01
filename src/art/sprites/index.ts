@@ -21,6 +21,7 @@ import { sueloCentro } from './suelos.ts';
 import { ciudadesSprites } from './ciudades.ts';
 import { bolitas, emboqueBola } from './armas3.ts';
 import { enemigosCiudad } from './enemigos3.ts';
+import { enemigosDesierto } from './enemigos4.ts';
 import { vidaSprites } from './vida.ts';
 import { mapasSprites } from './mapas.ts';
 import { mapasSurSprites } from './mapas2.ts';
@@ -87,6 +88,7 @@ export const SPRITES: readonly SpriteDef[] = [
   bolitas,
   emboqueBola,
   ...enemigosCiudad,
+  ...enemigosDesierto,
   ...vidaSprites,
   ...mapasSprites,
   ...mapasSurSprites,

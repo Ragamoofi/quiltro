@@ -6,7 +6,7 @@ import { LOGROS } from '../data/logros.ts';
 import { tripAchievements } from './logros.ts';
 import { PERSONAJES } from '../data/personajes.ts';
 import { CIUDADES } from '../data/zonas.ts';
-import type { SaveData } from './save.ts';
+import { chestsOpened, type SaveData } from './save.ts';
 
 /**
  * Everything La Cucha decides: upgrade costs and effects, run rewards
@@ -140,6 +140,8 @@ export interface RunResult {
   kills: number;
   bosses: number;
   bossesBeaten: readonly string[];
+  /** Boxes opened in this report. */
+  chests?: number;
   /** Zone ids reached during the run (in order). */
   zones: readonly string[];
   killsBy: Readonly<Record<string, number>>;
@@ -191,6 +193,7 @@ export function cityAt(km: number): string {
 export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const bonus = metaBonus(save);
   const pasaje = pasajeAt(r.pasaje ?? 0);
+  const chestsBefore = chestsOpened(save);
   const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult + (r.greed ?? 0))) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
   const newZones = r.zones.filter((z) => !save.zonesReached.includes(z));
   const zoneBonus = newZones.length * FIRST_ZONE_BONUS_LUCAS;
@@ -224,6 +227,7 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
     if (r.character) save.stats.characters[r.character] = (save.stats.characters[r.character] ?? 0) + 1;
   }
   if (r.deathBy && !r.victory) save.stats.deaths[r.deathBy] = (save.stats.deaths[r.deathBy] ?? 0) + 1;
+  save.totals.chests = chestsBefore + (r.chests ?? 0);
   save.totals.kills += r.kills;
   save.totals.sopaipillas += r.sopaipillas;
   save.totals.palomas += r.killsBy.paloma ?? 0;

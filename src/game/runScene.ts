@@ -73,6 +73,8 @@ export interface RunOptions {
   checkpoint?: Checkpoint;
   saveCheckpoint?: (value: Checkpoint) => void;
   seed: number;
+  /** Boxes opened in earlier trips. */
+  chestsBefore: number;
   mobile: boolean;
   loadout: Loadout;
   setTimeScale: (v: number) => void;
@@ -233,7 +235,8 @@ export class RunScene implements Scene {
       },
       time: 0,
       fair: new FairChallenge(),
-      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false },
+      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0 },
+      chestsBefore: opts.chestsBefore,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
         // Quiltra: every so many enemies taken down, a little healing.
@@ -612,7 +615,7 @@ export class RunScene implements Scene {
       this.survived = true;
       const prize = PREMIO_META + PREMIO_VIDA_SIN_USAR * this.revives;
       ctx.progress.lucas += prize;
-      ctx.banner(t('ui.meta'), 'a', t('ui.guardianLucas', { n: prize }));
+      ctx.banner(t('ui.meta'), 'a', t('ui.cofreLucas', { n: prize }));
     }
     if (!this.journey.bossActive && !this.journey.antartica && !ctx.player.dead
       && this.mode === 'playing' && this.checkpointZone !== this.journey.zoneIndex) {
@@ -798,7 +801,7 @@ export class RunScene implements Scene {
 
   private openCaja(golden: boolean): void {
     const ctx = this.ctx;
-    const { rewards, evolution: evo } = rollCaja(ctx, golden);
+    const { rewards, evolution: evo, gold } = rollCaja(ctx);
     if (evo) {
       ctx.banner(t(evo.nameKey), 'a', t('ui.evoluciona'));
       // Cielo del Dieciocho: 20 s of cueca in 6/8 with palmas (GDD "Música").
@@ -815,6 +818,7 @@ export class RunScene implements Scene {
       this.viewH,
       () => ctx.sfx.play('ruleta', { pitch: 0.9 + ctx.rng.range(0, 0.3) }),
       () => ctx.sfx.play(evo ? 'evolucion' : 'cargaLista', { pitch: evo ? 1 : 1.3 }),
+      gold,
     );
   }
 

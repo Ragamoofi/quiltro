@@ -16,6 +16,7 @@ export class CajaView {
   readonly root = new Container();
   private age = 0;
   private rewards: Offer[] = [];
+  private gold = 0;
   private box: Sprite | null = null;
   private wheel: Sprite | null = null;
   private lastIcon = -1;
@@ -30,7 +31,8 @@ export class CajaView {
     return this.root.visible && !this.done;
   }
 
-  show(rewards: Offer[], golden: boolean, viewW: number, viewH: number, onTick: () => void, onReveal: () => void): void {
+  show(rewards: Offer[], golden: boolean, viewW: number, viewH: number, onTick: () => void, onReveal: () => void, gold = 0): void {
+    this.gold = gold;
     this.viewW = viewW;
     this.viewH = viewH;
     this.rewards = rewards;
@@ -117,6 +119,11 @@ export class CajaView {
         label.position.set(x + 20, top + i * rowH + 4);
         this.root.addChild(icon, label);
       });
+      if (this.gold > 0) {
+        const money = new PixelText(t('ui.cofreLucas', { n: this.gold }), { color: 'a', outline: 'k' });
+        money.position.set(Math.round((this.viewW - money.width) / 2), top + this.rewards.length * rowH + 8);
+        this.root.addChild(money);
+      }
       const cont = new PixelText(t('ui.tocaParaSeguir'), { color: 'G', outline: 'k' });
       cont.position.set(Math.round((this.viewW - cont.width) / 2), this.viewH - 16);
       this.root.addChild(cont);
