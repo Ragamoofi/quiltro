@@ -1,8 +1,9 @@
 import { rewardObjectives } from './objectives.ts';
 import { ARCANAS } from '../data/arcanas.ts';
+import { nivelesAbiertos } from '../data/niveles.ts';
 import { pasajeAt } from '../data/pasajes.ts';
 import { FIRST_ZONE_BONUS_LUCAS, lucasForRun, upgradeCost } from '../data/balance.ts';
-import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, IDLE, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
+import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, HUEVO_PRECIO, HUEVOS, IDLE, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
 import { EVOLUCIONES } from '../data/evoluciones.ts';
 import { LOGROS } from '../data/logros.ts';
 import { tripAchievements } from './logros.ts';
@@ -103,7 +104,17 @@ export function affordable(save: SaveData): UpgradeDef | null {
   return best;
 }
 
-export function metaBonus(save: SaveData): MetaBonus {
+/** Buys a golden egg for a character; returns false when there are not enough lucas. */
+export function buyHuevo(save: SaveData, characterId: string, pick: number): boolean {
+  if (save.lucas < HUEVO_PRECIO || !save.characters.includes(characterId)) return false;
+  const eggs = save.huevos ?? (save.huevos = {});
+  const list = eggs[characterId] ?? (eggs[characterId] = []);
+  list.push(Math.max(0, Math.min(HUEVOS.length - 1, Math.floor(pick))));
+  save.lucas -= HUEVO_PRECIO;
+  return true;
+}
+
+export function metaBonus(save: SaveData, characterId?: string): MetaBonus {
   const b: MetaBonus = {
     maxHp: 0,
     armor: 0,
@@ -147,6 +158,11 @@ export function metaBonus(save: SaveData): MetaBonus {
     b.xpMult += perk.xpMult ?? 0;
     b.lucasMult += perk.lucasMult ?? 0;
   }
+  // Golden eggs of this character; the whole-number stats only count whole units.
+  for (const i of (characterId ? save.huevos?.[characterId] : undefined) ?? []) {
+    for (const [k, v] of Object.entries(HUEVOS[i] ?? {}) as [keyof MetaBonus, number][]) b[k] += v;
+  }
+  for (const k of ['projectiles', 'revives', 'rerolls', 'banishes', 'skips'] as const) b[k] = Math.floor(b[k] + 1e-9);
   return b;
 }
 
@@ -225,6 +241,8 @@ export interface RunRewards {
   newRecord: boolean;
   /** The pasaje that this victory opened, if it was a new one (index). */
   newPasaje?: number | undefined;
+  /** A level that opened with this trip. */
+  newNivel?: number | undefined;
 }
 
 export function cityAt(km: number): string {
@@ -287,9 +305,13 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
     const best = save.bestiary.weaponBest ?? (save.bestiary.weaponBest = {});
     if (lv > (best[id] ?? 0)) best[id] = lv;
   }
+  let newNivel: number | undefined;
   if (r.nivel !== undefined && r.level !== undefined) {
+    const opened = nivelesAbiertos(save.levelBest);
     const best = save.levelBest ?? (save.levelBest = {});
     if (r.level > (best[r.nivel] ?? 0)) best[r.nivel] = r.level;
+    const now = nivelesAbiertos(save.levelBest);
+    if (now > opened) newNivel = now;
   }
   if (r.levelWon !== undefined) {
     const won = save.levelsWon ?? (save.levelsWon = []);
@@ -322,7 +344,7 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const objectiveLucas = rewardObjectives(save);
   save.lucas += objectiveLucas;
   save.totals.lucasEarned += objectiveLucas;
-  return { lucas: lucas + objectiveLucas, runLucas, zoneBonus, newZones, newAchievements, achievementLucas, newCharacters, newRecord, newPasaje };
+  return { lucas: lucas + objectiveLucas, runLucas, zoneBonus, newZones, newAchievements, achievementLucas, newCharacters, newRecord, newPasaje, newNivel };
 }
 
 /** Unlocks characters whose condition is now met; returns the new ones. */

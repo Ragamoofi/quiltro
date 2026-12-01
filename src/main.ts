@@ -134,7 +134,7 @@ async function boot(): Promise<void> {
     character: forDaily
       ? defaultLoadout().character
       : (PERSONAJES.find((p) => p.id === data.character && data.characters.includes(p.id)) ?? defaultLoadout().character),
-    meta: forDaily ? defaultLoadout().meta : metaBonus(data),
+    meta: forDaily ? defaultLoadout().meta : metaBonus(data, data.character),
     bandana: data.bandana,
     known: [...data.achievements],
     settings: forDaily ? { ...data.settings, tips: false } : data.settings,
@@ -218,7 +218,7 @@ async function boot(): Promise<void> {
   const onFinishOn = (
     save: typeof data,
     result: RunResult,
-  ): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null } => {
+  ): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null; newNivelName: string | null } => {
     const rewards = applyRun(save, result);
     const cheap = affordable(save);
     return {
@@ -226,9 +226,10 @@ async function boot(): Promise<void> {
       affordable: cheap ? t(cheap.nameKey) : null,
       newCharacterNames: rewards.newCharacters.map((id) => t(PERSONAJES.find((p) => p.id === id)?.nameKey ?? id)),
       newPasajeName: rewards.newPasaje !== undefined ? t(`${pasajeAt(rewards.newPasaje).i18n}.nombre`) : null,
+      newNivelName: rewards.newNivel !== undefined ? t(`niveles.${rewards.newNivel}.nombre`) : null,
     };
   };
-  const onFinish = (result: RunResult): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null } => {
+  const onFinish = (result: RunResult): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null; newNivelName: string | null } => {
     const rewards = onFinishOn(data, result);
     data.lastSeen = Date.now();
     persist();

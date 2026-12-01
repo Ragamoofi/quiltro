@@ -583,6 +583,7 @@
     "torbellino": "El Viento puelche y el Pandero evolucionado se funden en un torbellino"
   },
   "meta": {
+    "huevo": "Huevo de oro ({n})",
     "logro": "¡Logro! {nombre}",
     "segundaVida": "¡Segunda vida!",
     "rapaNuiPista": "Al oeste, más allá del hielo, unas figuras de piedra miran el mar...",
@@ -798,6 +799,7 @@
   },
   "niveles": {
     "cambiar": "Nivel {n}: {nombre}",
+    "abierto": "¡Nivel abierto: {nombre}!",
     "1": { "nombre": "Norte Grande" },
     "2": { "nombre": "Santiago" },
     "3": { "nombre": "Valparaíso y Viña" },

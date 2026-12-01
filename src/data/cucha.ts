@@ -124,6 +124,31 @@ export const VECINOS: readonly NeighbourDef[] = [
   { id: 'tiaOnce', nameKey: 'vecinos.tiaOnce', cost: 1200, lucasPerHour: 12 },
 ];
 
+/**
+ * Huevos de oro (the document): a random permanent bonus for one character, bought from the
+ * merchant. Each egg gives one of these (the number is the amount added).
+ */
+export const HUEVO_PRECIO = 10_000;
+export const HUEVOS: readonly UpgradeEffect[] = [
+  { maxHp: 1 },
+  { regen: 0.1 },
+  { armor: 0.1 },
+  { projectiles: 0.1 },
+  { revives: 0.1 },
+  { rerolls: 0.1 },
+  { damageMult: 0.01 },
+  { areaMult: 0.01 },
+  { projSpeedMult: 0.01 },
+  { durationMult: 0.01 },
+  { speedMult: 0.01 },
+  { xpMult: 0.01 },
+  { greed: 0.01 },
+  { cooldownMult: -0.005 },
+  { pickupMult: 0.3 },
+  { skips: 0.2 },
+  { banishes: 0.2 },
+];
+
 export const IDLE = {
   /** Hours of production stored while away. */
   maxHours: 8,

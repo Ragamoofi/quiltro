@@ -99,6 +99,8 @@ export interface SaveData {
   levelBest?: Record<number, number>;
   /** Levels where Hora punta is open, and the arcanas unlocked. */
   hiperNiveles?: number[];
+  /** Golden eggs bought per character: indexes into HUEVOS. */
+  huevos?: Record<string, number[]>;
   arcanas?: string[];
   nivel?: number;
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */

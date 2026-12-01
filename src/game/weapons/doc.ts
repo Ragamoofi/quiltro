@@ -43,6 +43,10 @@ export interface BalaCfg {
 export interface ZonaCfg {
   readonly kind: 'zona';
   readonly forma: 'columna' | 'rayo' | 'aura' | 'lineas' | 'arco';
+  /** Chance that a hit leaves the enemy unable to hurt (the document's disarm). */
+  readonly desarme?: number;
+  /** A hit slows the enemy (the cold). */
+  readonly frio?: boolean;
   /** The strike falls anywhere near the dog instead of on an enemy. */
   readonly azar?: boolean;
   readonly color: string;
@@ -394,6 +398,11 @@ export class ZonaDoc implements Weapon {
       if (!inside) continue;
       z.hit.add(id);
       ctx.enemies.hit(e, z.damage, z.x, z.y, 90, ctx, this.id);
+      if (this.cfg.desarme && ctx.rng.chance(this.cfg.desarme)) e.damage = 0;
+      if (this.cfg.frio) {
+        e.slow = 0.5;
+        e.slowTime = 1.5;
+      }
     }
   }
 
@@ -487,8 +496,8 @@ export const CONFIG_DOC: Readonly<Record<string, DocCfg>> = {
   queltehues: { kind: 'bala', patron: 'circulo', aspecto: 'ala', color: 'W', borde: 'k', vel: 420, tam: 3, contra: true, vida: 1.4 },
   perdigones: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 'y', borde: 'k', vel: 320, tam: 2, abanico: 0.5 },
   luzMala: { kind: 'zona', forma: 'rayo', color: 'v', borde: 'W' },
-  cuecaHelada: { kind: 'zona', forma: 'aura', color: 't', borde: 'W' },
-  pachamama: { kind: 'zona', forma: 'aura', color: 'v', borde: 'a' },
+  cuecaHelada: { kind: 'zona', forma: 'aura', color: 't', borde: 'W', frio: true },
+  pachamama: { kind: 'zona', forma: 'aura', color: 'v', borde: 'a', desarme: 0.05 },
   neon: { kind: 'zona', forma: 'lineas', color: 'p', borde: 'W' },
   piedraDeLaMachi: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 's', borde: 'k', vel: 230, tam: 3 },
   lanzaDeToqui: { kind: 'bala', patron: 'cercano', aspecto: 'raya', color: 'W', borde: 'd', vel: 420, tam: 6 },

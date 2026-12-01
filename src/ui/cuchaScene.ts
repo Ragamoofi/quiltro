@@ -5,7 +5,7 @@ import { SUELO_PESOS } from '../art/sprites/suelos.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Input } from '../core/input.ts';
 import type { Scene } from '../core/scene.ts';
-import { CUCHA_PILARES, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
+import { CUCHA_PILARES, HUEVO_PRECIO, HUEVOS, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
 import { LOGROS } from '../data/logros.ts';
 import { achievementsView } from './achievementsView.ts';
 import { PERSONAJES, type CharacterDef } from '../data/personajes.ts';
@@ -14,7 +14,7 @@ import { FloorLayer } from '../game/world/floor.ts';
 import { Horizon, HORIZON_H } from '../game/world/horizon.ts';
 import { formatNumber, t } from '../i18n/index.ts';
 import { condicionTexto } from './condiciones.ts';
-import { befriend, buy, idleEarnings, level, lucasPerHour, mainNeighbour, nextCost, refundLastUpgrade } from '../meta/progress.ts';
+import { befriend, buy, buyHuevo, idleEarnings, level, lucasPerHour, mainNeighbour, nextCost, refundLastUpgrade } from '../meta/progress.ts';
 import type { SaveData } from '../meta/save.ts';
 import { PixelText } from './text.ts';
 import { Button, C, ditherOverlay, panel } from './widgets.ts';
@@ -444,6 +444,14 @@ export class CuchaScene implements Scene {
     name.position.set(Math.round((w - name.width) / 2), 8);
     box.addChild(prev, next, name);
     let h = 24;
+    if (has) {
+      const eggs = this.data.huevos?.[char.id]?.length ?? 0;
+      const egg = new Button(`${t('meta.huevo', { n: formatNumber(HUEVO_PRECIO) })} · ${eggs}`, w - 8, 14, () => this.buyEgg(char.id), 'a', 'k');
+      egg.setEnabled(this.data.lucas >= HUEVO_PRECIO);
+      egg.position.set(4, 24);
+      box.addChild(egg);
+      h = 42;
+    }
     if (!has) {
       const cond = new PixelText(this.condition(char), { color: 'G', outline: 'k', maxWidth: w - 12, align: 'center' });
       cond.position.set(Math.round((w - cond.width) / 2), 22);
@@ -508,6 +516,16 @@ export class CuchaScene implements Scene {
     }
     this.note = '';
     this.sfx.play('campana', { pitch: 1.2 });
+    this.hooks.save();
+    this.build();
+  }
+
+  /** A golden egg: a random permanent bonus for the chosen character. */
+  private buyEgg(id: string): void {
+    const pick = Math.floor(Math.random() * HUEVOS.length);
+    if (!buyHuevo(this.data, id, pick)) return;
+    this.note = '';
+    this.sfx.play('campana', { pitch: 1.4 });
     this.hooks.save();
     this.build();
   }
