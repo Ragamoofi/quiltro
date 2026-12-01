@@ -156,6 +156,8 @@ export class RunScene implements Scene {
   private worldTime = 0;
   private cards: number = LEVEL_UP.cards;
   private revives = 0;
+  /** The level at which the character gains one more life (0 = never). */
+  private extraReviveAt = 0;
   private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
@@ -201,6 +203,7 @@ export class RunScene implements Scene {
     this.rerolls = LEVEL_UP.startingRerolls + lo.meta.rerolls;
     this.cards = LEVEL_UP.cards + lo.meta.cards;
     this.revives = lo.meta.revives + (lo.character.mods.extraRevives ?? 0);
+    this.extraReviveAt = lo.character.mods.extraReviveAt ?? 0;
     player.addTo(this.shadows, this.sorted);
     this.ambient = new AmbientLife(opts.seed, this.sorted);
     this.shadows.addChild(this.ambient.shadows);
@@ -235,7 +238,7 @@ export class RunScene implements Scene {
       },
       time: 0,
       fair: new FairChallenge(),
-      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0 },
+      stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0, healed: 0, curse20: false },
       chestsBefore: opts.chestsBefore,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
@@ -453,6 +456,7 @@ export class RunScene implements Scene {
       saved.evolved.forEach(id => ctx.build.evolved.add(id));
       saved.banished.forEach(id => ctx.build.banished.add(id));
       for (const id of saved.relics) ctx.fair?.owned.add(id);
+      ctx.build.level = ctx.progress.level;
       ctx.refreshMods();
       ctx.player.hp = Math.min(ctx.player.maxHp, saved.hp);
       this.journey.restoreCheckpoint(saved.zone, ctx);
@@ -553,6 +557,7 @@ export class RunScene implements Scene {
     if (ctx.progress.xp >= need) {
       ctx.progress.xp -= need;
       ctx.progress.level++;
+      this.levelReached();
       this.pendingLevels++;
       this.startLevelUp();
       return;
@@ -611,6 +616,7 @@ export class RunScene implements Scene {
     this.weather.update(dt, ctx.wind.x, ctx.rng);
     this.journey.update(dt, real, ctx);
     if (this.mode === 'end') return;
+    if (ctx.time >= 1200 && !ctx.stats.curse20 && ctx.mods.curse >= 0.1 && !ctx.player.dead) ctx.stats.curse20 = true;
     if (this.journey.level && !this.survived && ctx.time >= NIVEL_MINUTOS * 60 && !ctx.player.dead) {
       this.survived = true;
       const prize = PREMIO_META + PREMIO_VIDA_SIN_USAR * this.revives;
@@ -781,12 +787,20 @@ export class RunScene implements Scene {
     return true;
   }
 
+  /** The character's growing bonuses follow its level; some also grant a life. */
+  private levelReached(): void {
+    const ctx = this.ctx;
+    ctx.build.level = ctx.progress.level;
+    if (this.extraReviveAt > 0 && ctx.progress.level === this.extraReviveAt) this.revives++;
+  }
+
   private afterCard(): void {
     this.pendingLevels = Math.max(0, this.pendingLevels - 1);
     const need = xpToNext(this.ctx.progress.level);
     if (this.ctx.progress.xp >= need) {
       this.ctx.progress.xp -= need;
       this.ctx.progress.level++;
+      this.levelReached();
       this.pendingLevels++;
     }
     if (this.pendingLevels > 0) {

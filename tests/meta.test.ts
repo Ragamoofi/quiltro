@@ -4,7 +4,6 @@ import {
   befriend,
   buy,
   canBuy,
-  checkUnlocks,
   collectIdle,
   idleEarnings,
   metaBonus,
@@ -151,14 +150,12 @@ describe('La Cucha', () => {
     expect(applyRun(s, run()).runLucas).toBe(Math.floor(130 * 1.55 * 2) + 10);
   });
 
-  it('unlocks characters by the GDD conditions', () => {
+  it('unlocks characters by the conditions of the document', () => {
     const s = defaultSave();
-    applyRun(s, run({ km: 1100 }));
-    expect(s.characters).toContain('quiltra');
-    s.totals.sopaipillas = 5000;
-    s.bossesBeaten.push('caleuche');
-    // The Gato now asks for 3.000 enemies, the Chingue for the 5.000 sopaipillas (and the Chinchilla for 2.000).
-    expect(checkUnlocks(s).sort()).toEqual(['chinchilla', 'chingue', 'pinguino']);
+    applyRun(s, run({ weaponLevels: { fuegos: 4 }, healed: 1000 }));
+    expect(s.characters).toContain('paloma');
+    expect(s.characters).toContain('capibara');
+    expect(s.characters).not.toContain('caleuchito');
   });
 
   it('neighbours: 10 lucas/h, max 8 h, never more than 30 % of a good run', () => {

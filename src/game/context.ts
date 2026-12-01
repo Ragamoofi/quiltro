@@ -61,6 +61,9 @@ export interface RunContext {
     lastHit: string;
     killsBy: Record<string, number>;
     chests: number;
+  /** Life healed in the trip, and whether 20 minutes were survived with Mal de ojo at 10 % or more. */
+  healed: number;
+  curse20: boolean;
   bossesBeaten: string[];
     /** The dog did not move during the Temblor event ("Ni se inmutó"). */
     temblorQuieto: boolean;

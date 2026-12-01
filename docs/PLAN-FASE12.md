@@ -141,3 +141,5 @@ Documento: 34 estándar + 22 secretos. Primero van los 16 cuyo arma inicial ya e
 | Gyorunton (secreto) | Brazalete (Boleadora) | Llama | (sin bonos en el doc) | Derrotar a todos los jefes de un nivel con la Boleadora |
 
 Faltan armas (12.8) para: Pugnala, Poppea, Mortaccio, Yatta, Bianca, O'Sole, Don Ambrojoe, Divano, Zi'Assunta, Reina Sigma, Roberto, Zi'Appunta, Gran Alborotador, Eeta, Para, Santa Ladonna, Gazebo, Chula-Reh, Tipo del espacio y los 21 secretos restantes. Animales reservados: Chingue, Chinchilla, Tucán, Jaguar, Carpintero, Dieciocho, Pillán, Trauco.
+
+**12.6 avance (2026-12-01):** tabla aprobada y programada: 16 personajes con arma inicial, pasivas (con crecimiento por nivel) y desbloqueos del documento. Los desbloqueos de nivel (Giovanna 2, Concetta 3, Gallo 5) quedan esperando 12.7; los otros 40 personajes entran con sus armas en 12.8. Los animales sin puesto estan en PERSONAJES_RESERVADOS.

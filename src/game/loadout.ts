@@ -51,8 +51,15 @@ export function baseMods(l: Loadout): BaseMods {
     pickupMult: l.meta.pickupMult + (c.pickupMult ?? 0),
     critChance: (c.critBonus ?? 0) + l.meta.critChance,
     startingKites: l.meta.startingKites,
-    xpMult: l.meta.xpMult,
+    xpMult: l.meta.xpMult + (c.xpMult ?? 0),
     guauCooldownMult: c.guauCooldownMult ?? 0,
     shieldEvery: c.shieldEvery ?? 0,
+    projSpeedMult: c.projSpeedMult ?? 0,
+    durationMult: c.durationMult ?? 0,
+    regen: c.regen ?? 0,
+    curse: c.curse ?? 0,
+    greed: c.greed ?? 0,
+    projectiles: c.projectiles ?? 0,
+    growth: c.growth ?? [],
   };
 }

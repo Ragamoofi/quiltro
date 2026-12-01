@@ -75,7 +75,7 @@ export interface SaveData {
   achievements: string[];
   /** Palette char of the bandana colour chosen (unlocked by achievements). */
   bandana: string;
-  totals: { runs: number; kills: number; sopaipillas: number; palomas: number; lucasEarned: number; chests?: number };
+  totals: { runs: number; kills: number; sopaipillas: number; palomas: number; lucasEarned: number; chests?: number; healed?: number; curse20?: number };
   best: { km: number; city: string };
   /** Zones reached at least once (first time pays +100 lucas). */
   zonesReached: string[];
@@ -92,7 +92,9 @@ export interface SaveData {
   /** Ruta del día: the last date played, whether its counted attempt is used, and its km. */
   daily: { key: string; counted: boolean; km: number };
   /** Fase 11.2: what the dog has met. Enemies beaten (count), weapons ever used and evolutions ever seen. */
-  bestiary: { kills: Record<string, number>; weapons: string[]; evolutions: string[] };
+  bestiary: { kills: Record<string, number>; weapons: string[]; evolutions: string[]; weaponBest?: Record<string, number> };
+  /** Fase 12.6: the stages finished (1 to 5), for the characters that unlock with them. */
+  levelsWon?: number[];
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */
   pasajesGanados: number;
   pasaje: number;
