@@ -41,8 +41,8 @@ describe('balance formulas (GDD)', () => {
 
   it('enemy scaling', () => {
     expect(enemyHpMult(0)).toBe(1);
-    expect(enemyHpMult(10)).toBeCloseTo(4.5);
-    expect(enemyDamageMult(10)).toBeCloseTo(1.8);
+    expect(enemyHpMult(10)).toBe(1);
+    expect(enemyDamageMult(10)).toBe(1);
   });
 
   it('minute 12 is Punta Arenas (4.300 km)', () => {

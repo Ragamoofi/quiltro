@@ -42,14 +42,16 @@ export function spawnPerSecond(t: number): number {
   return 1.5 + 0.6 * t + 0.05 * t * t;
 }
 
-/** Enemy HP multiplier: 1 + 0,15·t + 0,02·t². */
-export function enemyHpMult(t: number): number {
-  return 1 + 0.15 * t + 0.02 * t * t;
+/**
+ * Fase 12: as in the document, enemies do not grow tougher with the clock; the difficulty comes
+ * from the waves. Kept as functions until the per-minute waves replace this director.
+ */
+export function enemyHpMult(_t: number): number {
+  return 1;
 }
 
-/** Enemy damage multiplier: 1 + 0,08·t. */
-export function enemyDamageMult(t: number): number {
-  return 1 + 0.08 * t;
+export function enemyDamageMult(_t: number): number {
+  return 1;
 }
 
 export function kmAt(t: number): number {
