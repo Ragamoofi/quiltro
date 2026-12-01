@@ -481,6 +481,7 @@ export const CONFIG_DOC: Readonly<Record<string, DocCfg>> = {
   puelche: { kind: 'bala', patron: 'adelante', aspecto: 'raya', color: 'W', borde: 'b', vel: 260, tam: 4, abanico: 0.5, caminando: 1.5 },
   palomaVandala: { kind: 'bala', patron: 'circulo', aspecto: 'ala', color: 'W', borde: 'k', vel: 190, tam: 3 },
   rayosDeLaFiera: { kind: 'bala', patron: 'ocho', aspecto: 'raya', color: 'W', borde: 'p', vel: 260, tam: 3 },
+  torbellino: { kind: 'bala', patron: 'circulo', aspecto: 'raya', color: 'W', borde: 'b', vel: 240, tam: 4 },
   luminaria: { kind: 'zona', forma: 'rayo', color: 'y', borde: 'W', azar: true },
   sableDelRoto: { kind: 'zona', forma: 'arco', color: 'W', borde: 'y' },
   queltehues: { kind: 'bala', patron: 'circulo', aspecto: 'ala', color: 'W', borde: 'k', vel: 420, tam: 3, contra: true, vida: 1.4 },

@@ -16,6 +16,8 @@ export interface EvolutionDef {
   /** A union: this weapon and `union` (both at their maximum) fuse into the weapon `result`. */
   readonly union?: string;
   readonly result?: string;
+  /** The other weapon of the union must already have evolved (instead of being at its maximum level). */
+  readonly unionEvolved?: boolean;
 }
 
 export const EVOLUCIONES: readonly EvolutionDef[] = [
@@ -65,4 +67,5 @@ export const EVOLUCIONES: readonly EvolutionDef[] = [
   { id: 'cenizasDelFogon', nameKey: 'evoluciones.cenizasDelFogon', weapon: 'fogon', trait: 'poncho', params: {} },
   { id: 'palomaVandala', nameKey: 'evoluciones.palomaVandala', weapon: 'palomaBlanca', trait: '', union: 'alasDeJote', result: 'palomaVandala', params: {} },
   { id: 'rayosDeLaFiera', nameKey: 'evoluciones.rayosDeLaFiera', weapon: 'fiera', trait: 'siesta', union: 'gorrion', result: 'rayosDeLaFiera', params: {} },
+  { id: 'torbellino', nameKey: 'evoluciones.torbellino', weapon: 'puelche', trait: '', union: 'pandero', unionEvolved: true, result: 'torbellino', params: {} },
 ];

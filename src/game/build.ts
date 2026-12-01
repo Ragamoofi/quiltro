@@ -439,7 +439,8 @@ export class Build {
     if (this.slotWeapons.length < MAX_WEAPONS) {
       for (const def of ARMAS) {
         if (def.oculta || this.weapon(def.id) || this.banished.has(def.id)) continue;
-        pool.push({ offer: { kind: 'weapon', id: def.id, toLevel: 1 }, weight: 1 });
+        // The two gifts of the document are rare.
+        pool.push({ offer: { kind: 'weapon', id: def.id, toLevel: 1 }, weight: def.id === 'bolsaDeFeria' || def.id === 'ofrenda' ? 0.1 : 1 });
       }
     }
     for (const t of this.traits) {
@@ -487,7 +488,8 @@ export class Build {
   passivesFor(ev: EvolutionDef, extraTrait?: string): boolean {
     if (ev.union) {
       const other = this.weapon(ev.union);
-      if (!other || other.level < other.def.maxLevel) return false;
+      if (!other) return false;
+      if (ev.unionEvolved ? !this.evolved.has(ev.union) : other.level < other.def.maxLevel) return false;
     }
     return [ev.trait, ev.also].every((id) => {
       if (!id) return true;

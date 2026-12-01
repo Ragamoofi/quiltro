@@ -31,5 +31,8 @@ export const ICONOS_ARMAS: Record<string, Frame> = {
   palomaVandala: icon(P().ellipse(7, 8, 3, 2.5, 'W').rect(1, 3, 5, 2, 'W').rect(8, 3, 5, 2, 'W').rect(0, 2, 2, 1, 'k').rect(12, 2, 2, 1, 'k').set(7, 5, 'r')),
   rayosDeLaFiera: icon(P().rect(6, 0, 2, 14, 'W').rect(0, 6, 14, 2, 'W').rect(2, 2, 2, 2, 'p').rect(10, 2, 2, 2, 'p').rect(2, 10, 2, 2, 'p').rect(10, 10, 2, 2, 'p').disc(7, 7, 2, 'r')),
   luminaria: icon(P().disc(7, 6, 4, 'y').disc(7, 6, 2, 'W').rect(6, 10, 2, 3, 'd').rect(4, 13, 6, 1, 'd')),
+  torbellino: icon(P().disc(7, 7, 5.5, 'b').disc(7, 7, 3.5, 'k').rect(7, 1, 1, 6, 'W').rect(7, 7, 5, 1, 'W').rect(3, 7, 4, 1, 'W').rect(7, 7, 1, 5, 'W')),
+  bolsaDeFeria: icon(P().rect(3, 4, 8, 8, 'a').rect(3, 4, 8, 1, 'd').rect(5, 1, 4, 3, 'r').rect(6, 7, 2, 2, 'W').set(4, 6, 'y').set(9, 10, 'y')),
+  ofrenda: icon(P().rect(2, 8, 10, 4, 'd').rect(3, 7, 8, 1, 'a').disc(7, 5, 3, 'y').disc(7, 5, 1.5, 'W').rect(6, 0, 2, 2, 'y')),
   fogon: icon(P().rect(2, 11, 10, 2, 'd').ellipse(7, 7, 3.5, 4.5, 'r').ellipse(7, 8, 2, 3, 'o').set(7, 9, 'y')),
 };

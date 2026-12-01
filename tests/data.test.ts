@@ -62,13 +62,13 @@ describe('balance formulas (GDD)', () => {
 describe('content data', () => {
   it('has the scoped amounts (GDD base plus the Fase 9.5 content)', () => {
     // GDD: 6 weapons, 8 traits, 7 evolutions. Fase 9.5 added 4 weapons, 6 traits and 4 evolutions.
-    expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(41);
+    expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(44);
     expect(RASGOS).toHaveLength(23);
     // 12 in the GDD plus the colectivo and the rata de plaza of Fase 10.4.
     expect(ENEMIGOS).toHaveLength(14);
     expect(JEFES).toHaveLength(4);
-    expect(EVOLUCIONES).toHaveLength(34);
-    expect(MEJORAS).toHaveLength(23);
+    expect(EVOLUCIONES).toHaveLength(35);
+    expect(MEJORAS).toHaveLength(24);
     expect(PERSONAJES).toHaveLength(26);
   });
 

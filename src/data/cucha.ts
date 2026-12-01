@@ -26,6 +26,7 @@ export interface UpgradeEffect {
   readonly disarm?: number;
   readonly banishes?: number;
   readonly xpMult?: number;
+  readonly skips?: number;
 }
 
 export interface UpgradeDef {
@@ -76,6 +77,7 @@ export const MEJORAS: readonly UpgradeDef[] = [
   M('cuentaRut', 'barrio', 'chanchito', 5, 200, { greed: 0.1 }),
   M('otraMano', 'barrio', 'naipe', 5, 1000, { rerolls: 2 }),
   M('desterrar', 'barrio', '', 5, 100, { banishes: 2 }),
+  M('saltar', 'barrio', '', 5, 100, { skips: 2 }),
 ];
 
 /**

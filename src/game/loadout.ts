@@ -50,6 +50,7 @@ export const NO_META: MetaBonus = {
   conservation: 0,
   disarm: 0,
   banishes: 0,
+  skips: 0,
 };
 
 export function defaultLoadout(): Loadout {

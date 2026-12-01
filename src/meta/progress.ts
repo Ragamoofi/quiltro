@@ -46,6 +46,7 @@ export interface MetaBonus {
   conservation: number;
   disarm: number;
   banishes: number;
+  skips: number;
 }
 
 export function level(save: SaveData, id: string): number {
@@ -130,6 +131,7 @@ export function metaBonus(save: SaveData): MetaBonus {
     conservation: 0,
     disarm: 0,
     banishes: 0,
+    skips: 0,
   };
   for (const def of MEJORAS) {
     const l = level(save, def.id);

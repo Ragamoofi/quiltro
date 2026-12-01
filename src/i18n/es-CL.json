@@ -204,7 +204,8 @@
     "fogon": "llama",
     "palomaVandala": "paloma",
     "rayosDeLaFiera": "rayo",
-    "luminaria": "luz"
+    "luminaria": "luz",
+    "torbellino": "golpe"
   },
   "tutorial": {
     "cartas": "MEJORAS: la partida está pausada. Elige un arma o rasgo. Cambiar gasta un intento; desterrar evita que esa mejora vuelva a salir; saltar da lucas. Confirma esta ayuda para elegir tu carta.",
@@ -477,6 +478,9 @@
     "palomaVandala": { "nombre": "Bandada vándala", "efecto": "Veinte palomas rebeldes en círculo, cada vez más seguido" },
     "rayosDeLaFiera": { "nombre": "Fiera desatada", "efecto": "Rayos hacia las ocho direcciones que atraviesan todo" },
     "luminaria": { "nombre": "Luminaria", "efecto": "Cae una luz sobre cualquier lugar cerca tuyo" },
+    "torbellino": { "nombre": "Torbellino de pandero", "efecto": "Ocho golpes de pandero girando a tu alrededor" },
+    "bolsaDeFeria": { "nombre": "Bolsa de la feria", "efecto": "Eliges cualquier arma que no tengas" },
+    "ofrenda": { "nombre": "Ofrenda", "efecto": "Eliges cualquier pasiva que no tengas" },
     "guau": { "nombre": "¡GUAU!", "efecto": "El ladrido: onda de choque que empuja a todos" }
   },
   "rasgos": {
@@ -522,6 +526,7 @@
     "tresMarias": "Las Tres Marías",
     "sopaipillaPasada": "Sopaipilla pasada",
     "palomaVandala": "Bandada vándala",
+    "torbellino": "Torbellino de pandero",
     "rayosDeLaFiera": "Fiera desatada",
     "animitaMilagrosa": "Animita milagrosa",
     "animaDelCaracu": "Ánima del caracú",
@@ -574,7 +579,8 @@
     "conjuroMayor": "Un conjuro que atraviesa a tres enemigos",
     "cenizasDelFogon": "Doce llamas enormes en abanico",
     "palomaVandala": "Las palomas blancas y las de jote se funden en una bandada enorme",
-    "rayosDeLaFiera": "La fiera y el chincol se funden y disparan hacia ocho lados"
+    "rayosDeLaFiera": "La fiera y el chincol se funden y disparan hacia ocho lados",
+    "torbellino": "El Viento puelche y el Pandero evolucionado se funden en un torbellino"
   },
   "meta": {
     "logro": "¡Logro! {nombre}",
@@ -654,7 +660,8 @@
       "crecimiento": "+3% de experiencia",
       "encanto": "+20 enemigos por oleada",
       "fiebre": "+5% de duración de la fiebre",
-      "desterrar": "+2 de Desterrar"
+      "desterrar": "+2 de Desterrar",
+      "saltar": "+2 de Paso"
     }
   },
   "compartir": {
@@ -775,6 +782,7 @@
     "encanto": "Pura simpatía",
     "fiebre": "Fiebre del oro",
     "desterrar": "Chao nomás",
+    "saltar": "Pasito firme",
     "buenaOnda": "Buena onda",
     "otraMano": "Otra mano",
     "cuartaCarta": "Cuarta carta",

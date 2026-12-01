@@ -44,6 +44,8 @@ import { Shake } from './fx/shake.ts';
 import { applyOffer, replacementFor, rollCaja } from './cards.ts';
 import { Journey } from './journey.ts';
 import { ARCANA_AT, ARCANAS } from '../data/arcanas.ts';
+import { ARMAS } from '../data/armas.ts';
+import { RASGOS } from '../data/rasgos.ts';
 import { nivelDef } from '../data/niveles.ts';
 import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
@@ -140,6 +142,10 @@ export class RunScene implements Scene {
   private offers: Offer[] = [];
   private rerolls: number = LEVEL_UP.startingRerolls;
   private banishes = 2;
+  /** Uses of "Paso" (skip a level-up for lucas). */
+  private skips = 3;
+  /** A gift card (Bolsa de la feria, Ofrenda) was taken from a level-up: finish that level-up after its choice. */
+  private afterGift = false;
   private victory = false;
   readonly journey: Journey;
   private readonly horizon = new Horizon();
@@ -207,6 +213,7 @@ export class RunScene implements Scene {
     }
     this.rerolls = LEVEL_UP.startingRerolls + lo.meta.rerolls;
     this.banishes += lo.meta.banishes ?? 0;
+    this.skips += lo.meta.skips ?? 0;
     this.cards = LEVEL_UP.cards + lo.meta.cards;
     this.revives = lo.meta.revives + (lo.character.mods.extraRevives ?? 0);
     this.extraReviveAt = lo.character.mods.extraReviveAt ?? 0;
@@ -773,19 +780,48 @@ export class RunScene implements Scene {
       this.offers.map((o) => b.completesEvolution(o)),
       glowFirst,
       this.offers.map((o) => pillarLine(o, b)),
+      this.arcanaPick ? -1 : this.skips,
     );
   }
 
   private pick(i: number): void {
     const offer = this.offers[i];
     if (!offer) return;
+    const fromLevel = !this.arcanaPick;
     this.applyOffer(offer);
     this.ctx.sfx.play('cargaLista', { pitch: 1.5 });
+    // The gifts of the document: they are not kept, they let you pick something else.
+    if (offer.kind === 'weapon' && (offer.id === 'bolsaDeFeria' || offer.id === 'ofrenda')) {
+      const b = this.ctx.build;
+      const at = b.weapons.findIndex((w) => w.def.id === offer.id);
+      if (at >= 0) b.weapons.splice(at, 1);
+      const gifts: Offer[] = offer.id === 'bolsaDeFeria'
+        ? ARMAS.filter((a) => a.takesSlot && !a.oculta && a.id !== 'bolsaDeFeria' && a.id !== 'ofrenda' && !b.weapon(a.id)).map((a): Offer => ({ kind: 'weapon', id: a.id, rarity: 'legendaria', toLevel: 1 }))
+        : RASGOS.filter((r) => !b.trait(r.id)).map((r): Offer => ({ kind: 'trait', id: r.id, rarity: 'legendaria', toLevel: 1 }));
+      const choose: Offer[] = [];
+      while (choose.length < 4 && gifts.length > 0) {
+        const [g] = gifts.splice(this.ctx.rngCards.int(0, gifts.length - 1), 1);
+        if (g) choose.push(g);
+      }
+      this.ctx.refreshMods();
+      if (choose.length > 0) {
+        this.offers = choose;
+        this.arcanaPick = true;
+        this.afterGift = fromLevel;
+        this.showOffers(true);
+        return;
+      }
+    }
     if (this.arcanaPick) {
       this.arcanaPick = false;
       if (offer.kind === 'arcana' && offer.id === 'santuario') {
         this.rerolls += 3;
         this.banishes += 3;
+      }
+      if (this.afterGift) {
+        this.afterGift = false;
+        this.afterCard();
+        return;
       }
       this.levelUp.hide();
       this.resume();
@@ -820,13 +856,20 @@ export class RunScene implements Scene {
   }
 
   private skip(): void {
-    // Not taking an arcana pays nothing.
+    // Not taking an arcana (or a gift) pays nothing.
     if (this.arcanaPick) {
       this.arcanaPick = false;
+      if (this.afterGift) {
+        this.afterGift = false;
+        this.afterCard();
+        return;
+      }
       this.levelUp.hide();
       this.resume();
       return;
     }
+    if (this.skips <= 0) return;
+    if (!this.keptByYapa()) this.skips--;
     // Skipping pays a few lucas and part of the next level.
     this.ctx.progress.lucas += LEVEL_UP.skipLucas;
     this.ctx.progress.xp += Math.round(xpToNext(this.ctx.progress.level) * LEVEL_UP.skipXpShare);
