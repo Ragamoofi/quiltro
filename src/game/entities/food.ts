@@ -1,6 +1,6 @@
 import { Container, Sprite } from 'pixi.js';
 import { anim, frameAt, type Anim } from '../../art/assets.ts';
-import { FOOD, PICKUPS, px } from '../../data/balance.ts';
+import { FOOD, PICKUPS, px , wallGrowth } from '../../data/balance.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
 import { t } from '../../i18n/index.ts';
 import type { RunContext } from '../context.ts';
@@ -54,10 +54,12 @@ export class Food {
   private foodCount = 0;
   /** Experience of food left far behind (it comes back in the next pieces). */
   private bank = 0;
+  /** The single piece that keeps the overflow once the floor is full. */
+  private reserve: Piece | undefined;
   /** Mate: fractions of life earned from food, paid out in whole points. */
   private healDebt = 0;
 
-  constructor(capacity = 420) {
+  constructor(capacity = 520) {
     this.anims = Object.fromEntries(
       Object.entries(LOOK).map(([k, v]) => [k, anim(v.sprite, v.anim)]),
     ) as Record<PickupKind, Anim>;
@@ -72,6 +74,7 @@ export class Food {
 
   drop(kind: PickupKind, x: number, y: number, ctx: RunContext): void {
     let xp = XP[kind] ?? 0;
+    let isReserve = false;
     // Food forgotten far away comes back in the next pieces (never lost).
     if (xp > 0 && this.bank > 0) {
       const extra = Math.min(this.bank, 40);
@@ -82,11 +85,19 @@ export class Food {
     // join the first piece of the list, which could be a screen away, so the enemies near the dog
     // seemed to stop dropping anything.
     if (xp > 0 && this.foodCount >= FOOD.mergeAbove) {
-      const target = this.nearestPiece(x, y, 60);
-      if (target) {
-        target.xp += xp;
+      // The document's rule: with 400 pieces on the floor no more fall; all new experience piles up
+      // in one single big piece (the "red gem"), which is created next to where this one dropped.
+      if (this.reserve?.active && this.reserve.kind === 'chorrillana') {
+        this.reserve.xp += xp;
         return;
       }
+      const far = this.pool.some((it) => !it.active) ? undefined : this.farthestPiece(ctx);
+      if (far) {
+        xp += far.xp;
+        this.release(far);
+      }
+      kind = 'chorrillana';
+      isReserve = true;
     }
     let p = this.pool.find((it) => !it.active);
     if (!p && xp > 0) {
@@ -101,6 +112,7 @@ export class Food {
     if (!p) return;
     const a = ctx.rng.range(0, Math.PI * 2);
     const pop = xp > 0 ? 18 : 10;
+    if (isReserve) this.reserve = p;
     p.active = true;
     p.kind = kind;
     p.xp = xp;
@@ -174,7 +186,7 @@ export class Food {
         ctx.player.heal(whole, ctx);
       }
     }
-    ctx.progress.xp += p.xp * ctx.mods.xpMult;
+    ctx.progress.xp += p.xp * (ctx.mods.xpMult + wallGrowth(ctx.progress.level));
     ctx.sfx.pickup();
     ctx.particles.burst(ctx.rng, p.x, p.y, 3, ['y', 'W', 'a'], 30, 0.2);
   }
@@ -205,20 +217,6 @@ export class Food {
       default:
         break;
     }
-  }
-
-  private nearestPiece(x: number, y: number, maxDist: number): Piece | undefined {
-    let best: Piece | undefined;
-    let bd = maxDist * maxDist;
-    for (const p of this.pool) {
-      if (!p.active || p.xp === 0 || p.pulled) continue;
-      const d = (p.x - x) ** 2 + (p.y - y) ** 2;
-      if (d < bd) {
-        bd = d;
-        best = p;
-      }
-    }
-    return best;
   }
 
   private farthestPiece(ctx: RunContext): Piece | undefined {

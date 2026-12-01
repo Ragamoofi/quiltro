@@ -82,7 +82,7 @@ export class Choripan implements Weapon {
       }
       ctx.sfx.play('golpe', { pitch: 1.1, gain: 0.7 });
     }
-    const speed = px(300);
+    const speed = px(300) * ctx.mods.projSpeedMult;
     for (const s of this.pool) {
       if (!s.active) continue;
       s.prevX = s.x;

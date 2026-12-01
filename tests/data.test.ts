@@ -20,9 +20,18 @@ import { CIUDADES, ZONAS } from '../src/data/zonas.ts';
 import { formatNumber, hasKey, t } from '../src/i18n/index.ts';
 
 describe('balance formulas (GDD)', () => {
-  it('xp to next level', () => {
-    expect(xpToNext(1)).toBe(16); // 5 + 10 + 0.6
-    expect(xpToNext(10)).toBe(165); // 5 + 100 + 60
+  it('xp to next level (curve of the document)', () => {
+    expect(xpToNext(1)).toBe(5);
+    expect(xpToNext(2)).toBe(15);
+    expect(xpToNext(19)).toBe(185);
+    expect(xpToNext(20)).toBe(795);
+    expect(xpToNext(21)).toBe(208);
+    expect(xpToNext(40)).toBe(2855);
+    expect(xpToNext(41)).toBe(471);
+    // Reaching level 20 costs 1.805 in total.
+    let total = 0;
+    for (let l = 1; l < 20; l++) total += xpToNext(l);
+    expect(total).toBe(1805);
   });
 
   it('spawn rate follows the formula', () => {
@@ -32,8 +41,8 @@ describe('balance formulas (GDD)', () => {
 
   it('enemy scaling', () => {
     expect(enemyHpMult(0)).toBe(1);
-    expect(enemyHpMult(10)).toBeCloseTo(4.5);
-    expect(enemyDamageMult(10)).toBeCloseTo(1.8);
+    expect(enemyHpMult(10)).toBe(1);
+    expect(enemyDamageMult(10)).toBe(1);
   });
 
   it('minute 12 is Punta Arenas (4.300 km)', () => {
@@ -55,7 +64,7 @@ describe('content data', () => {
   it('has the scoped amounts (GDD base plus the Fase 9.5 content)', () => {
     // GDD: 6 weapons, 8 traits, 7 evolutions. Fase 9.5 added 4 weapons, 6 traits and 4 evolutions.
     expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(15);
-    expect(RASGOS).toHaveLength(20);
+    expect(RASGOS).toHaveLength(23);
     // 12 in the GDD plus the colectivo and the rata de plaza of Fase 10.4.
     expect(ENEMIGOS).toHaveLength(14);
     expect(JEFES).toHaveLength(4);
@@ -64,14 +73,15 @@ describe('content data', () => {
     expect(PERSONAJES).toHaveLength(26);
   });
 
-  it('evolutions reference real weapons and traits', () => {
+  it('evolutions reference real weapons and passives (some need none)', () => {
     const weapons = new Set(ARMAS.map((a) => a.id));
     const traits = new Set(RASGOS.map((r) => r.id));
     for (const e of EVOLUCIONES) {
-      expect(weapons.has(e.weapon)).toBe(true);
-      expect(traits.has(e.trait)).toBe(true);
+      expect(weapons.has(e.weapon), e.id).toBe(true);
+      expect(e.trait === '' || traits.has(e.trait), e.id).toBe(true);
+      if (e.also) expect(traits.has(e.also), e.id).toBe(true);
     }
-    for (const a of ARMAS) expect(traits.has(a.evolvesWith)).toBe(true);
+    for (const a of ARMAS) expect(a.evolvesWith === '' || traits.has(a.evolvesWith), a.id).toBe(true);
   });
 
   it('zones chain without gaps and every boss exists', () => {

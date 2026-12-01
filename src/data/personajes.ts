@@ -23,7 +23,7 @@ export const PLAYER_BASE: PlayerStats = {
   armor: 0,
   critChance: 0.05,
   critMultiplier: 2,
-  invulnerability: 0.5,
+  invulnerability: 0.24,
   areaMult: 1,
 };
 

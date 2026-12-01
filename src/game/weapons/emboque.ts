@@ -73,7 +73,7 @@ export class Emboque implements Weapon {
       b.prevX = b.x;
       b.prevY = b.y;
       if (!b.back) {
-        const step = px(SPEED_OUT) * dt;
+        const step = (px(SPEED_OUT) * ctx.mods.projSpeedMult) * dt;
         b.x += Math.cos(b.angle) * step;
         b.y += Math.sin(b.angle) * step;
         b.travelled += step;
@@ -85,7 +85,7 @@ export class Emboque implements Weapon {
         const dx = p.x - b.x;
         const dy = p.y - 8 - b.y;
         const d = Math.hypot(dx, dy) || 1;
-        const step = px(SPEED_BACK) * dt;
+        const step = (px(SPEED_BACK) * ctx.mods.projSpeedMult) * dt;
         if (d <= step + 6) {
           // Caught. The eternal one throws itself out again once.
           if (eternal && b.trips < 2) {

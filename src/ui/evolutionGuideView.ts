@@ -43,7 +43,7 @@ export function evolutionGuideView(build: Build, viewW: number, viewH: number, f
       name.position.set(32, y);
       const recipe = new PixelText(t('guiaEvoluciones.receta', {
         arma: weapon ? t(`${weapon.i18n}.nombre`) : e.weapon, nivel: level, max: maxLevel,
-        rasgo: trait ? t(`${trait.i18n}.nombre`) : e.trait, tiene: hasTrait ? '+' : '-',
+        rasgo: trait ? t(`${trait.i18n}.nombre`) : t('ui.sinPasiva'), tiene: hasTrait ? '+' : '-',
       }), { color: 'G', maxWidth: w - 44 });
       recipe.position.set(32, y + 10);
       const hint = new PixelText(t(`guiaEvoluciones.${status}`), { color, maxWidth: w - 44 });

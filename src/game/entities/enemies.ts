@@ -212,8 +212,10 @@ export class Enemies {
     e.x = e.prevX = x;
     e.y = e.prevY = y;
     e.vx = e.vy = e.kx = e.ky = 0;
-    e.maxHp = e.hp = def.hp * enemyHpMult(minutes) * (elite ? ELITE.hpMult : 1) * ctx.pasaje.hp;
+    e.maxHp = e.hp = def.hp * enemyHpMult(minutes) * (elite ? ELITE.hpMult : 1) * ctx.pasaje.hp * (def.behavior === 'parte' ? 1 : 1 + ctx.mods.curse);
     e.damage = def.damage * enemyDamageMult(minutes) * ctx.pasaje.damage;
+    // Cinta roja: some arrive unable to hurt (never a boss).
+    if (ctx.mods.disarm > 0 && def.behavior !== 'parte' && ctx.rngDirector.chance(ctx.mods.disarm)) e.damage = 0;
     e.speed = px(def.speed) * ctx.rngDirector.range(0.9, 1.1);
     e.radius = look.radius + (elite ? 2 : 0);
     e.flash = e.kiteCooldown = e.stun = e.slow = e.slowTime = 0;

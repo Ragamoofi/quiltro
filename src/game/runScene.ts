@@ -25,7 +25,7 @@ import { LOGROS } from '../data/logros.ts';
 import type { RunResult, RunRewards } from '../meta/progress.ts';
 import { shareText, type DailyRun, type ShareInfo } from '../meta/daily.ts';
 
-import { Build, type Offer } from './build.ts';
+import { Build, fourthCardChance, type Offer } from './build.ts';
 import type { Music } from '../audio/music.ts';
 import { setForZone } from '../audio/musicData.ts';
 import { baseMods, type Loadout } from './loadout.ts';
@@ -151,6 +151,7 @@ export class RunScene implements Scene {
   private worldTime = 0;
   private cards: number = LEVEL_UP.cards;
   private revives = 0;
+  private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
   private readonly moais: AnimatedMoai[] = [];
@@ -554,6 +555,11 @@ export class RunScene implements Scene {
     if (p.sinceHurt >= 300) this.achieve('puroAguante');
     if (ctx.enemies.activeCount >= 300) this.achieve('paLaFoto');
 
+    // Lives from passives (La siesta) join the ones already there, once each.
+    if (ctx.mods.revives > this.passiveLives) {
+      this.revives += ctx.mods.revives - this.passiveLives;
+      this.passiveLives = ctx.mods.revives;
+    }
     // Segunda vida, or the end of the road (victory comes from beating Cai Cai Vilú).
     if (p.dead && p.deadFor > DEATH_DELAY * 0.7 && this.revives > 0) {
       this.revives--;
@@ -675,7 +681,11 @@ export class RunScene implements Scene {
   }
 
   private showCards(fresh: boolean): void {
-    if (fresh) this.offers = this.ctx.build.offers(this.ctx.rngCards, this.cards);
+    if (fresh) {
+      // Luck can put a fourth card on the table.
+      const lucky = this.cards < 4 && this.ctx.rngCards.chance(fourthCardChance(this.ctx.mods.luck));
+      this.offers = this.ctx.build.offers(this.ctx.rngCards, this.cards + (lucky ? 1 : 0), this.ctx.progress.level);
+    }
     this.mode = 'cards';
     this.input.clear();
     this.ctx.sfx.setBuzz(0);
@@ -727,23 +737,33 @@ export class RunScene implements Scene {
 
   private reroll(): void {
     if (this.rerolls <= 0) return;
-    this.rerolls--;
-    this.offers = this.ctx.build.offers(this.ctx.rngCards, this.offers.length);
+    if (!this.keptByYapa()) this.rerolls--;
+    this.offers = this.ctx.build.offers(this.ctx.rngCards, this.offers.length, this.ctx.progress.level);
     this.showOffers(false);
   }
 
   private banish(i: number): void {
     const offer = this.offers[i];
     if (!offer || this.banishes <= 0 || offer.kind === 'heal' || offer.kind === 'lucas') return;
-    this.banishes--;
+    if (!this.keptByYapa()) this.banishes--;
     this.ctx.build.banished.add(offer.id);
     this.offers[i] = replacementFor(this.ctx, this.offers);
     this.showOffers(false);
   }
 
   private skip(): void {
+    // Skipping pays a few lucas and part of the next level.
     this.ctx.progress.lucas += LEVEL_UP.skipLucas;
+    this.ctx.progress.xp += Math.round(xpToNext(this.ctx.progress.level) * LEVEL_UP.skipXpShare);
     this.afterCard();
+  }
+
+  /** La yapa: sometimes the use is not spent. */
+  private keptByYapa(): boolean {
+    const chance = this.ctx.mods.conservation;
+    if (chance <= 0 || !this.ctx.rngCards.chance(chance)) return false;
+    this.banner.show(t('efectos.yapa'), 'a');
+    return true;
   }
 
   private afterCard(): void {

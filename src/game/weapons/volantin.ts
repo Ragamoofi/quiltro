@@ -51,6 +51,10 @@ export class Volantin implements Weapon {
   /** Debug override for the number of kites (0 = use the build). */
   forceCount = 0;
   private evolved = false;
+  /** The kites are up for the weapon's duration and rest during its cooldown (Biblia real). */
+  private cycle = 0;
+  private flying = true;
+  private hitDelay = HIT_COOLDOWN;
 
   constructor() {
     this.root.addChild(this.lines);
@@ -88,11 +92,10 @@ export class Volantin implements Weapon {
   }
 
   /** Orbit radius in native px (Cachai widens it). */
-  radius(ctx: RunContext): number {
+  radius(): number {
     const e = this.hilo * this.hilo * (3 - 2 * this.hilo);
     return (
-      px(VOLANTIN_ORBIT.shortRadius + (VOLANTIN_ORBIT.longRadius - VOLANTIN_ORBIT.shortRadius) * e) *
-      ctx.mods.areaMult
+      px(VOLANTIN_ORBIT.shortRadius + (VOLANTIN_ORBIT.longRadius - VOLANTIN_ORBIT.shortRadius) * e)
     );
   }
 
@@ -101,8 +104,7 @@ export class Volantin implements Weapon {
     const n = ctx.build.numbers('volantin', ctx.mods);
     // Cielo del Dieciocho: 8 kites of every colour with long trails.
     this.evolved = ctx.build.evolved.has('volantin');
-    const count = this.evolved ? Math.max(8, n.count + 3) : n.count;
-    this.ensure(this.forceCount || count);
+    this.ensure(this.forceCount || n.count);
     this.time += dt;
     const giving = p.holding && !p.dead;
     // Open smoothly while holding; reel in fast on release ("recoge el hilo de golpe").
@@ -111,8 +113,11 @@ export class Volantin implements Weapon {
     const turns =
       VOLANTIN_ORBIT.shortTurnsPerSecond +
       (VOLANTIN_ORBIT.longTurnsPerSecond - VOLANTIN_ORBIT.shortTurnsPerSecond) * this.hilo;
-    this.angle += turns * Math.PI * 2 * dt;
-    const r = this.radius(ctx);
+    this.angle += turns * n.speed * Math.PI * 2 * dt;
+    this.cycle += dt;
+    this.flying = this.cycle % (n.duration + n.cooldown) < n.duration;
+    const r = this.radius() * n.area;
+    this.hitDelay = n.tick;
     const cx = p.x;
     const cy = p.y - HAND_Y;
     const damage = n.damage * (1 + VOLANTIN_ORBIT.shortDamageBonus * (1 - this.hilo));
@@ -134,7 +139,7 @@ export class Volantin implements Weapon {
         k.tailX.length = tail;
         k.tailY.length = tail;
       }
-      if (p.dead) continue;
+      if (p.dead || !this.flying) continue;
       // Two samples per step so fast kites do not tunnel through small enemies.
       this.hitAt((k.x + k.prevX) / 2, (k.y + k.prevY) / 2, damage, ctx, k);
       this.hitAt(k.x, k.y, damage, ctx, k);
@@ -150,7 +155,7 @@ export class Volantin implements Weapon {
       const dx = e.x - x;
       const dy = e.y - y;
       if (dx * dx + dy * dy > rr * rr) continue;
-      e.kiteCooldown = HIT_COOLDOWN;
+      e.kiteCooldown = this.hitDelay;
       kite.flash = 1;
       kite.tug = 1;
       ctx.shake.add(0.03);
@@ -164,7 +169,7 @@ export class Volantin implements Weapon {
     const g = this.lines;
     g.clear();
     const p = ctx.player;
-    this.root.visible = !p.dead;
+    this.root.visible = !p.dead && this.flying;
     if (p.dead) return;
     const hx = Math.round(p.prevX + (p.x - p.prevX) * alpha);
     const hy = Math.round(p.prevY + (p.y - p.prevY) * alpha) - HAND_Y;

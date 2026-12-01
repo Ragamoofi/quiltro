@@ -1,10 +1,10 @@
 import type { Rng } from '../core/rng.ts';
-import { ARMAS, MAX_WEAPONS, type WeaponDef, type WeaponLevelUp } from '../data/armas.ts';
+import { ARMAS, MAX_WEAPONS, type DocStats, type WeaponDef, type WeaponLevelUp } from '../data/armas.ts';
 import { RARITY } from '../data/balance.ts';
 import { EVOLUCIONES, type EvolutionDef } from '../data/evoluciones.ts';
 import { PLAYER_BASE } from '../data/personajes.ts';
-import { PILARES, pillarTier } from '../data/pilares.ts';
-import { MAX_TRAITS, RASGOS, type TraitDef } from '../data/rasgos.ts';
+import { PILARES } from '../data/pilares.ts';
+import { MAX_TRAITS, RASGOS, traitEffect, type TraitDef, type TraitEffect } from '../data/rasgos.ts';
 
 export type Rarity = (typeof RARITY)[number]['id'];
 
@@ -44,7 +44,43 @@ export interface Stats {
   invulnerability: number;
   /** Added to every hit's knockback (Cuchara de palo). */
   knockMult: number;
+  /** Total luck as a multiplier: 1 = 100 %. Fourth card and own cards more often. */
+  luck: number;
+  /** Extra lucas (Vuelto). */
+  greed: number;
+  /** Extra enemy life and enemies per second (Mal de ojo). */
+  curse: number;
+  /** Damage thrown back around the dog when hit (Espina de cactus). */
+  thorns: number;
+  /** 0..0.5 of the enemies arrive harmless (Cinta roja). */
+  disarm: number;
+  /** Weapon effect duration (Sobremesa). */
+  durationMult: number;
+  /** 0..0.5 chance of keeping a reroll / banish / skip use. */
+  conservation: number;
+  /** Speed of what the weapons throw. */
+  projSpeedMult: number;
+  /** Share of the base life added on top. */
+  maxHpMult: number;
+  /** Extra lives from passives. */
+  revives: number;
+  /** Charm: more enemies. */
+  charm: number;
+  /** Longer gold fever. */
+  fever: number;
 }
+
+/** Each point of luck (La Cucha, Cachaña) adds 5 % to the luck total. */
+export const LUCK_PER_POINT = 0.05;
+export const MAX_DISARM = 0.5;
+export const MAX_CONSERVATION = 0.5;
+
+/** Chance of a fourth card with a total luck `l` (1 = 100 %). */
+export const fourthCardChance = (l: number): number => Math.max(0, 1 - 1 / Math.max(1, l));
+
+/** Chance that one of the first two cards is something the dog already has (more often on even levels). */
+export const ownCardChance = (l: number, level: number): number =>
+  Math.max(0, Math.min(1, 1 + 0.3 * (level % 2 === 0 ? 2 : 1) - 1 / Math.max(1, l)));
 
 /**
  * Bonuses that exist before the first card: La Cucha's upgrades and the
@@ -84,7 +120,7 @@ export const NO_BASE_MODS: BaseMods = {
   shieldEvery: 0,
 };
 
-/** A weapon's numbers after its levels and the dog's passives. */
+/** A weapon's numbers after its levels (the document's table) and the dog's passives. */
 export interface WeaponNumbers {
   damage: number;
   count: number;
@@ -94,8 +130,52 @@ export interface WeaponNumbers {
   duration: number;
   tick: number;
   slow: number;
+  /** Radius or reach in px. */
   area: number;
+  /** Multiplier on the speed of what is thrown. */
+  speed: number;
+  pierce: number;
+  knockback: number;
+  interval: number;
 }
+
+/** The document's numbers of a weapon at a level (or evolved), before the dog's passives. */
+export function docStats(def: WeaponDef, level: number, evolved = false): Required<Omit<DocStats, 'crit'>> {
+  const b = evolved && def.evolved ? def.evolved : def.base;
+  const s = {
+    damage: b.damage,
+    cooldown: b.cooldown,
+    count: b.count ?? 1,
+    area: b.area ?? 1,
+    speed: b.speed ?? 1,
+    duration: b.duration ?? 0,
+    pierce: b.pierce ?? Infinity,
+    knockback: b.knockback ?? 1,
+    interval: b.interval ?? 0,
+    hitDelay: b.hitDelay ?? def.base.hitDelay ?? 0,
+    limit: b.limit ?? def.base.limit ?? Infinity,
+  };
+  if (evolved && def.evolved) return s;
+  for (let l = 2; l <= Math.min(level, def.maxLevel); l++) {
+    const up = levelUp(def, l);
+    s.damage += up.damage ?? 0;
+    s.cooldown += up.cooldown ?? 0;
+    s.count += up.count ?? 0;
+    s.area += up.area ?? 0;
+    s.speed += up.speed ?? 0;
+    s.duration += up.duration ?? 0;
+    s.pierce += up.pierce ?? 0;
+    s.interval += up.interval ?? 0;
+  }
+  return s;
+}
+
+/** The document's limits of the multipliers. */
+const MAX_DAMAGE_MULT = 10;
+const MAX_AREA_MULT = 10;
+const MAX_SPEED_MULT = 5;
+const MAX_DURATION_MULT = 5;
+const MAX_EXTRA_PROJECTILES = 10;
 
 export interface OwnedWeapon {
   readonly def: WeaponDef;
@@ -108,32 +188,36 @@ export interface OwnedWeapon {
   extra: number;
 }
 
+type Totals = { -readonly [K in keyof TraitEffect]-?: number };
+
 export interface OwnedTrait {
   readonly def: TraitDef;
   level: number;
-  /** Sum of the level-ups taken, each scaled by its card rarity. */
-  totals: {
-    speedMult: number;
-    armor: number;
-    maxHp: number;
-    regen: number;
-    areaMult: number;
-    damageMult: number;
-    cooldownMult: number;
-    pickupMult: number;
-    critChance: number;
-    killHaste: number;
-    restRegen: number;
-    xpMult: number;
-    bell: number;
-    foodHeal: number;
-    shotArmor: number;
-    critDamage: number;
-    invulnerability: number;
-    knockMult: number;
-    luck: number;
-  };
+  /** Sum of the levels taken. */
+  totals: Totals;
 }
+
+const emptyEffect = (): Totals => ({
+  damageMult: 0,
+  areaMult: 0,
+  speedMult: 0,
+  cooldownMult: 0,
+  pickupMult: 0,
+  armor: 0,
+  maxHpMult: 0,
+  regen: 0,
+  xpMult: 0,
+  greed: 0,
+  curse: 0,
+  projSpeedMult: 0,
+  durationMult: 0,
+  luck: 0,
+  projectiles: 0,
+  revives: 0,
+  invulnerability: 0,
+  charm: 0,
+  fever: 0,
+});
 
 export type Offer =
   | { kind: 'evolution'; id: string; evolution: string; rarity: Rarity }
@@ -142,15 +226,8 @@ export type Offer =
   | { kind: 'heal'; rarity: Rarity }
   | { kind: 'lucas'; rarity: Rarity };
 
-const RARITY_BY_ID = Object.fromEntries(RARITY.map((r) => [r.id, r])) as Record<Rarity, (typeof RARITY)[number]>;
-
-const RARITY_MULT: Record<Rarity, number> = Object.fromEntries(RARITY.map((r) => [r.id, r.mult])) as Record<
-  Rarity,
-  number
->;
-
 /** Lowest a cooldown can go after every reduction. */
-const MIN_COOLDOWN_MULT = 0.4;
+const MIN_COOLDOWN_MULT = 0.1;
 
 /**
  * What the dog carries in this run: up to 4 weapons + ¡GUAU!, up to 4 traits.
@@ -217,44 +294,50 @@ export class Build {
       critDamage: 0,
       invulnerability: 0,
       knockMult: 0,
+      luck: 1 + LUCK_PER_POINT * this.luck,
+      greed: 0,
+      curse: 0,
+      thorns: 0,
+      disarm: 0,
+      durationMult: 1,
+      conservation: 0,
+      projSpeedMult: 1,
+      maxHpMult: 1,
+      revives: 0,
+      charm: 0,
+      fever: 1,
     };
     for (const t of this.traits) {
-      s.speedMult += t.totals.speedMult;
-      s.armor += t.totals.armor;
-      s.maxHp += t.totals.maxHp;
-      s.regen += t.totals.regen;
-      s.areaMult += t.totals.areaMult;
-      s.damageMult += t.totals.damageMult;
-      s.cooldownMult += t.totals.cooldownMult;
-      s.pickupMult += t.totals.pickupMult;
-      s.critChance += t.totals.critChance;
-      s.killHaste += t.totals.killHaste;
-      s.restRegen += t.totals.restRegen;
-      s.xpMult += t.totals.xpMult;
-      s.bell += t.totals.bell;
-      s.foodHeal += t.totals.foodHeal;
-      s.shotArmor += t.totals.shotArmor;
-      s.critDamage += t.totals.critDamage;
-      s.invulnerability += t.totals.invulnerability;
-      s.knockMult += t.totals.knockMult;
-      const at = t.def.perLevel.projectilesAtLevels;
-      if (at) s.projectiles += at.filter((l) => t.level >= l).length;
-      const pets = t.def.perLevel.petsAtLevels;
-      if (pets) s.pets += pets.filter((l) => t.level >= l).length;
-    }
-    for (const pillar of PILARES) {
-      const tier = pillarTier(this.pillarPoints(pillar.id));
-      const bonus = tier > 0 ? pillar.tiers[tier - 1] : undefined;
-      if (!bonus) continue;
-      s.critChance += bonus.critChance ?? 0;
-      s.maxHp += bonus.maxHp ?? 0;
-      s.xpMult += bonus.xpMult ?? 0;
-      s.areaMult += bonus.areaMult ?? 0;
-      s.projectiles += bonus.projectiles ?? 0;
-      if (bonus.shieldEvery) s.shieldEvery = s.shieldEvery > 0 ? Math.min(s.shieldEvery, bonus.shieldEvery) : bonus.shieldEvery;
+      const g = t.totals;
+      s.damageMult += g.damageMult;
+      s.areaMult += g.areaMult;
+      s.speedMult += g.speedMult;
+      s.cooldownMult += g.cooldownMult;
+      s.pickupMult += g.pickupMult;
+      s.armor += g.armor;
+      s.maxHpMult += g.maxHpMult;
+      s.regen += g.regen;
+      s.xpMult += g.xpMult;
+      s.greed += g.greed;
+      s.curse += g.curse;
+      s.projSpeedMult += g.projSpeedMult;
+      s.durationMult += g.durationMult;
+      s.luck += g.luck;
+      s.projectiles += g.projectiles;
+      s.revives += g.revives;
+      s.invulnerability += g.invulnerability;
+      s.charm += g.charm;
+      s.fever += g.fever;
     }
     s.cooldownMult = Math.max(MIN_COOLDOWN_MULT, s.cooldownMult);
+    s.disarm = Math.min(MAX_DISARM, s.disarm);
+    s.conservation = Math.min(MAX_CONSERVATION, s.conservation);
     return s;
+  }
+
+  /** Total luck: La Cucha's points plus the passives (1 = 100 %). */
+  totalLuck(): number {
+    return 1 + LUCK_PER_POINT * this.luck + this.traits.reduce((a, t) => a + t.totals.luck, 0);
   }
 
   /** Levels summed over the owned traits of a pillar. */
@@ -269,38 +352,36 @@ export class Build {
     const owned = this.weapon(id);
     const def = owned?.def ?? ARMAS.find((a) => a.id === id);
     if (!def) throw new Error(`Arma desconocida: ${id}`);
-    const b = def.base;
+    const evolved = this.evolved.has(id);
+    const d = docStats(def, owned?.level ?? 1, evolved);
+    const shape = def.shape;
+    const extra = Math.min(MAX_EXTRA_PROJECTILES, stats.projectiles);
     const n: WeaponNumbers = {
-      damage: b.damage,
-      count: b.count ?? 1,
-      cooldown: b.cooldown ?? 1,
-      bounces: b.bounces ?? 0,
-      chains: b.chains ?? 0,
-      duration: b.duration ?? 0,
-      tick: b.tick ?? 0.25,
-      slow: b.slow ?? 0,
-      area: b.area ?? 0,
+      damage: d.damage * Math.min(MAX_DAMAGE_MULT, stats.damageMult),
+      count: d.count,
+      cooldown: d.cooldown * stats.cooldownMult,
+      bounces: shape.bounce === 'many' ? 99 : shape.bounce === 'pierce' ? Math.max(0, d.pierce - 1) : 0,
+      chains: 0,
+      duration: (d.duration || shape.duration || 0) * Math.min(MAX_DURATION_MULT, stats.durationMult),
+      tick: shape.tick ?? (d.hitDelay || 0.25),
+      slow: shape.slow ?? 0,
+      area: (shape.reach ?? 0) * d.area * Math.min(MAX_AREA_MULT, stats.areaMult),
+      speed: d.speed * Math.min(MAX_SPEED_MULT, stats.projSpeedMult),
+      pierce: d.pierce,
+      knockback: d.knockback,
+      interval: d.interval,
     };
-    const level = owned?.level ?? 1;
-    for (let l = 2; l <= level; l++) applyLevel(n, levelUp(def, l));
-    n.damage *= stats.damageMult * (1 + (owned?.rarityBonus ?? 0));
-    n.cooldown *= stats.cooldownMult * (b.cooldown !== undefined ? 1 + (owned?.cooldownBonus ?? 0) : 1);
-    n.area *= stats.areaMult;
     if (id === 'guau') n.cooldown *= 1 + this.base.guauCooldownMult;
-    // La jauría (and the Barrio pillar) give every weapon one more of whatever it throws; the bark,
-    // which throws nothing, barks 15 % harder per point instead.
-    if (def.takesSlot) n.count += stats.projectiles;
-    else if (id === 'guau') n.damage *= 1 + 0.15 * stats.projectiles;
-    if (owned && owned.extra > 0) {
-      if (b.count !== undefined) n.count += owned.extra;
-      else if (b.chains !== undefined) n.chains += owned.extra;
-    }
+    // La jauría gives every weapon one more of whatever it throws; the bark, which throws nothing,
+    // barks 15 % harder per point instead.
+    if (def.takesSlot) n.count += extra;
+    else if (id === 'guau') n.damage *= 1 + 0.15 * extra;
     if (id === 'volantin') n.count += this.base.startingKites;
     return n;
   }
 
   /** Level-up choices: `count` different cards. */
-  offers(rng: Rng, count: number): Offer[] {
+  offers(rng: Rng, count: number, level = 0): Offer[] {
     const pool: { offer: { kind: 'weapon' | 'trait'; id: string; toLevel: number }; weight: number }[] = [];
     for (const w of this.weapons) {
       if (w.level < w.def.maxLevel && !this.banished.has(w.def.id)) {
@@ -315,19 +396,30 @@ export class Build {
     }
     for (const t of this.traits) {
       if (t.level < t.def.maxLevel && !this.banished.has(t.def.id)) {
-        pool.push({ offer: { kind: 'trait', id: t.def.id, toLevel: t.level + 1 }, weight: 1.2 });
+        pool.push({ offer: { kind: 'trait', id: t.def.id, toLevel: t.level + 1 }, weight: t.def.weight });
       }
     }
     if (this.traits.length < MAX_TRAITS) {
       for (const def of RASGOS) {
         if (this.trait(def.id) || this.banished.has(def.id)) continue;
-        pool.push({ offer: { kind: 'trait', id: def.id, toLevel: 1 }, weight: 1 });
+        pool.push({ offer: { kind: 'trait', id: def.id, toLevel: 1 }, weight: def.weight });
       }
     }
 
     const out: Offer[] = [];
+    // With room left in the bag, the first two cards try to be something already owned (more with luck).
+    const owned = (p: (typeof pool)[number]): boolean => p.offer.toLevel > 1;
+    const room = this.slotWeapons.length < MAX_WEAPONS || this.traits.length < MAX_TRAITS;
+    const total = this.totalLuck();
+    let tries = level > 0 && room ? 2 : 0;
     while (out.length < count && pool.length > 0) {
-      const i = rng.weighted(pool.map((p) => p.weight));
+      let i = -1;
+      if (tries > 0) {
+        tries--;
+        const mine = pool.map((p, at) => ({ p, at })).filter((x) => owned(x.p));
+        if (mine.length > 0 && rng.chance(ownCardChance(total, level))) i = mine[rng.weighted(mine.map((x) => x.p.weight))]?.at ?? -1;
+      }
+      if (i < 0) i = rng.weighted(pool.map((p) => p.weight));
       const [picked] = pool.splice(i, 1);
       if (picked) out.push({ ...picked.offer, rarity: this.rollRarity(rng) });
     }
@@ -338,18 +430,26 @@ export class Build {
     return out;
   }
 
-  rollRarity(rng: Rng): Rarity {
-    const luck = this.luck + this.traits.reduce((a, t) => a + t.totals.luck, 0);
-    const shift = Math.min(0.3, luck * 0.02);
-    const weights = RARITY.map((r) => (r.id === 'comun' ? r.chance - shift : r.chance + (shift * r.chance) / 0.3));
-    return RARITY[rng.weighted(weights)]?.id ?? 'comun';
+  /** The document has no card rarities: every card is a plain one. */
+  rollRarity(_rng: Rng): Rarity {
+    return 'comun';
   }
 
-  /** An evolution ready to happen: weapon at max level + its paired trait (any level). */
+  /** Does the bag have what a recipe asks besides the weapon? */
+  passivesFor(ev: EvolutionDef, extraTrait?: string): boolean {
+    return [ev.trait, ev.also].every((id) => {
+      if (!id) return true;
+      const t = this.trait(id);
+      if (ev.maxed) return !!t && t.level >= t.def.maxLevel;
+      return !!t || extraTrait === id;
+    });
+  }
+
+  /** An evolution ready to happen: weapon at max level + what its recipe asks. */
   evolutionReady(): EvolutionDef | undefined {
     return EVOLUCIONES.find((ev) => {
       const w = this.weapon(ev.weapon);
-      return w && w.level >= w.def.maxLevel && this.trait(ev.trait) && !this.evolved.has(ev.weapon);
+      return w && w.level >= w.def.maxLevel && this.passivesFor(ev) && !this.evolved.has(ev.weapon);
     });
   }
 
@@ -360,16 +460,14 @@ export class Build {
       if (this.evolved.has(ev.weapon)) return false;
       const w = this.weapon(ev.weapon);
       const maxAfter = offer.kind === 'weapon' && offer.id === ev.weapon ? offer.toLevel : (w?.level ?? 0);
-      const hasTrait = !!this.trait(ev.trait) || (offer.kind === 'trait' && offer.id === ev.trait);
-      const max = w?.def.maxLevel ?? 5;
-      const readyBefore = (w?.level ?? 0) >= max && !!this.trait(ev.trait);
-      return !readyBefore && maxAfter >= max && hasTrait;
+      const max = w?.def.maxLevel ?? ARMAS.find((a) => a.id === ev.weapon)?.maxLevel ?? 8;
+      const readyBefore = (w?.level ?? 0) >= max && this.passivesFor(ev);
+      return !readyBefore && maxAfter >= max && this.passivesFor(ev, offer.kind === 'trait' ? offer.id : undefined);
     });
   }
 
   /** Applies a weapon/trait/evolution card. Heal and lucas are handled by the run. */
   apply(offer: Offer): void {
-    const mult = RARITY_MULT[offer.rarity];
     if (offer.kind === 'evolution') {
       this.evolved.add(offer.id);
       return;
@@ -378,77 +476,22 @@ export class Build {
       const w = this.weapon(offer.id) ?? (offer.toLevel === 1 ? this.addWeapon(offer.id) : undefined);
       if (!w) return;
       if (offer.toLevel > 1) w.level = Math.min(w.def.maxLevel, w.level + 1);
-      const r = RARITY_BY_ID[offer.rarity];
-      w.rarityBonus += r.weaponDamage;
-      if (w.def.base.cooldown !== undefined) w.cooldownBonus += r.weaponCooldown;
-      if (w.def.base.count !== undefined || w.def.base.chains !== undefined) w.extra += r.weaponExtra;
     } else if (offer.kind === 'trait') {
       let t = this.trait(offer.id);
       if (!t) {
         const def = RASGOS.find((r) => r.id === offer.id);
         if (!def) return;
-        t = {
-          def,
-          level: 0,
-          totals: {
-            speedMult: 0,
-            armor: 0,
-            maxHp: 0,
-            regen: 0,
-            areaMult: 0,
-            damageMult: 0,
-            cooldownMult: 0,
-            pickupMult: 0,
-            critChance: 0,
-            killHaste: 0,
-            restRegen: 0,
-            xpMult: 0,
-            bell: 0,
-            foodHeal: 0,
-            shotArmor: 0,
-            critDamage: 0,
-            invulnerability: 0,
-            knockMult: 0,
-            luck: 0,
-          },
-        };
+        t = { def, level: 0, totals: emptyEffect() };
         this.traits.push(t);
       }
-      t.level = Math.min(t.def.maxLevel, t.level + 1);
-      const p = t.def.perLevel;
-      t.totals.speedMult += (p.speedMult ?? 0) * mult;
-      t.totals.armor += Math.round((p.armor ?? 0) * mult);
-      t.totals.maxHp += (p.maxHp ?? 0) * mult;
-      t.totals.regen += (p.regen ?? 0) * mult;
-      t.totals.areaMult += (p.areaMult ?? 0) * mult;
-      t.totals.damageMult += (p.damageMult ?? 0) * mult;
-      t.totals.cooldownMult += (p.cooldownMult ?? 0) * mult;
-      t.totals.pickupMult += (p.pickupMult ?? 0) * mult;
-      t.totals.critChance += (p.critChance ?? 0) * mult;
-      t.totals.killHaste += (p.killHaste ?? 0) * mult;
-      t.totals.restRegen += (p.restRegen ?? 0) * mult;
-      t.totals.xpMult += (p.xpMult ?? 0) * mult;
-      t.totals.bell += (p.bell ?? 0) * mult;
-      t.totals.foodHeal += (p.foodHeal ?? 0) * mult;
-      t.totals.shotArmor += (p.shotArmor ?? 0) * mult;
-      t.totals.critDamage += (p.critDamage ?? 0) * mult;
-      t.totals.invulnerability += (p.invulnerability ?? 0) * mult;
-      t.totals.knockMult += (p.knockMult ?? 0) * mult;
-      t.totals.luck += (p.luck ?? 0) * mult;
+      if (t.level >= t.def.maxLevel) return;
+      t.level++;
+      const gain = traitEffect(t.def, t.level);
+      for (const key of Object.keys(gain) as (keyof TraitEffect)[]) t.totals[key] += gain[key] ?? 0;
     }
   }
 }
 
 export function levelUp(def: WeaponDef, level: number): WeaponLevelUp {
-  return def.levels?.[level - 2] ?? def.perLevel ?? {};
-}
-
-function applyLevel(n: WeaponNumbers, up: WeaponLevelUp): void {
-  n.count += up.count ?? 0;
-  n.bounces += up.bounces ?? 0;
-  n.chains += up.chains ?? 0;
-  n.damage *= 1 + (up.damageMult ?? 0);
-  n.cooldown *= 1 + (up.cooldownMult ?? 0);
-  n.duration *= 1 + (up.durationMult ?? 0);
-  n.area *= 1 + (up.areaMult ?? 0);
+  return def.levels[level - 2] ?? {};
 }
