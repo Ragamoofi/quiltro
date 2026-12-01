@@ -42,6 +42,12 @@ export class WeaponSet {
   private readonly active = new Map<string, Weapon>();
 
   sync(ctx: RunContext): void {
+    // A weapon fused into another one (a union) stops working.
+    for (const [id, weapon] of this.active) {
+      if (ctx.build.weapon(id)) continue;
+      weapon.root.parent?.removeChild(weapon.root);
+      this.active.delete(id);
+    }
     for (const w of ctx.build.weapons) {
       const id = w.def.id;
       if (this.active.has(id)) continue;

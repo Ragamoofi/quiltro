@@ -70,6 +70,8 @@ export interface WeaponDef {
   readonly evolved?: DocStats;
   /** Passive that evolves it ('' = none needed); see evoluciones.ts. */
   readonly evolvesWith: string;
+  /** Only comes out of a union (two weapons fused into this one): never offered as a card. */
+  readonly oculta?: boolean;
 }
 
 export const MAX_WEAPONS = 6;
@@ -548,6 +550,41 @@ export const ARMAS: readonly WeaponDef[] = [
     shape: {reach: 0},
     evolved: {damage: 50, cooldown: 2, count: 12, area: 2, speed: 1.5, duration: 0.4, pierce: Infinity, knockback: 1},
     evolvesWith: 'poncho',
+  },
+  {
+    id: 'palomaVandala',
+    i18n: 'armas.palomaVandala',
+    doc: 'Paloma vándala',
+    maxLevel: 8,
+    takesSlot: true,
+    oculta: true,
+    base: {damage: 28, cooldown: 1, count: 20, area: 2.2, speed: 1, duration: 4, pierce: Infinity, knockback: 2, interval: 0.025, hitDelay: 0.06, limit: 100},
+    levels: [{area: 0.2}, {cooldown: -0.25}, {area: 0.2}, {cooldown: -0.25}, {area: 0.2}, {cooldown: -0.25}, {area: 0.2}],
+    shape: {reach: 0},
+    evolvesWith: '',
+  },
+  {
+    id: 'rayosDeLaFiera',
+    i18n: 'armas.rayosDeLaFiera',
+    doc: 'Rayos de la fiera',
+    maxLevel: 1,
+    takesSlot: true,
+    oculta: true,
+    base: {damage: 15, cooldown: 1.4, count: 4, area: 1, speed: 1, pierce: 7, knockback: 0.05, interval: 0.1, limit: 200},
+    levels: [],
+    shape: {reach: 0},
+    evolvesWith: '',
+  },
+  {
+    id: 'luminaria',
+    i18n: 'armas.luminaria',
+    doc: 'Gran jubileo',
+    maxLevel: 9,
+    takesSlot: true,
+    base: {damage: 10, cooldown: 3, count: 1, area: 1, speed: 1, duration: 0.1, pierce: Infinity, knockback: 1, interval: 0.2, hitDelay: 0.5, limit: 100, crit: [0.05, 2]},
+    levels: [{count: 1}, {cooldown: -0.5, damage: 10}, {count: 1}, {area: 0.25, damage: 10}, {count: 1}, {area: 0.25, cooldown: -0.5}, {count: 1}, {damage: 20}],
+    shape: {reach: 26},
+    evolvesWith: '',
   },
   {
     id: 'guau',

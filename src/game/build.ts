@@ -413,7 +413,7 @@ export class Build {
     }
     if (this.slotWeapons.length < MAX_WEAPONS) {
       for (const def of ARMAS) {
-        if (this.weapon(def.id) || this.banished.has(def.id)) continue;
+        if (def.oculta || this.weapon(def.id) || this.banished.has(def.id)) continue;
         pool.push({ offer: { kind: 'weapon', id: def.id, toLevel: 1 }, weight: 1 });
       }
     }
@@ -460,6 +460,10 @@ export class Build {
 
   /** Does the bag have what a recipe asks besides the weapon? */
   passivesFor(ev: EvolutionDef, extraTrait?: string): boolean {
+    if (ev.union) {
+      const other = this.weapon(ev.union);
+      if (!other || other.level < other.def.maxLevel) return false;
+    }
     return [ev.trait, ev.also].every((id) => {
       if (!id) return true;
       const t = this.trait(id);
@@ -501,6 +505,15 @@ export class Build {
   apply(offer: Offer): void {
     if (offer.kind === 'evolution') {
       this.evolved.add(offer.id);
+      // A union: the two weapons fuse into one, which frees a slot.
+      const ev = EVOLUCIONES.find((e) => e.id === offer.evolution);
+      if (ev?.union && ev.result) {
+        for (const id of [ev.weapon, ev.union]) {
+          const at = this.weapons.findIndex((w) => w.def.id === id);
+          if (at >= 0) this.weapons.splice(at, 1);
+        }
+        if (!this.weapon(ev.result)) this.addWeapon(ev.result);
+      }
       return;
     }
     if (offer.kind === 'weapon') {

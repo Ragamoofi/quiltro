@@ -12,7 +12,7 @@ import { Cooldown, type Weapon } from './weapon.ts';
  *  - Zona: things that appear (a column, a strike, a ring, a line, a slash) and hurt what is inside.
  */
 
-type Patron = 'cercano' | 'azar' | 'cuatro' | 'diagonal' | 'circulo' | 'opuestos' | 'adelante';
+type Patron = 'cercano' | 'azar' | 'cuatro' | 'diagonal' | 'ocho' | 'circulo' | 'opuestos' | 'adelante';
 type Aspecto = 'punto' | 'raya' | 'ala' | 'hueso';
 
 export interface BalaCfg {
@@ -34,11 +34,17 @@ export interface BalaCfg {
   readonly contra?: boolean;
   /** Seconds of life when the document gives no duration. */
   readonly vida?: number;
+  /** Hits harder while the dog walks (the document's holy wind). */
+  readonly caminando?: number;
+  /** The cooldown runs faster while the dog walks (the celestial dust). */
+  readonly rapidoAlCaminar?: boolean;
 }
 
 export interface ZonaCfg {
   readonly kind: 'zona';
   readonly forma: 'columna' | 'rayo' | 'aura' | 'lineas' | 'arco';
+  /** The strike falls anywhere near the dog instead of on an enemy. */
+  readonly azar?: boolean;
   readonly color: string;
   readonly borde: string;
 }
@@ -104,7 +110,7 @@ export class BalaDoc implements Weapon {
         this.queueT = 0;
       }
       this.lastHp = p.hp;
-    } else if (!p.dead && this.queued <= 0 && this.cd.tick(dt, n.cooldown)) {
+    } else if (!p.dead && this.queued <= 0 && this.cd.tick(c.rapidoAlCaminar && Math.hypot(p.vx, p.vy) > 6 ? dt * 2 : dt, n.cooldown)) {
       this.queued = Math.max(1, n.count);
       this.queueT = 0;
     }
@@ -189,6 +195,9 @@ export class BalaDoc implements Weapon {
       case 'diagonal':
         for (let i = 0; i < 4; i++) angles.push(Math.PI / 4 + (i * Math.PI) / 2);
         break;
+      case 'ocho':
+        for (let i = 0; i < 8; i++) angles.push((i * Math.PI) / 4);
+        break;
       case 'circulo': {
         const k = Math.max(2, total);
         const o = ctx.rng.range(0, Math.PI * 2);
@@ -225,7 +234,7 @@ export class BalaDoc implements Weapon {
         left,
         bounces: c.rebota !== undefined ? Math.max(c.rebota, Math.round(n.pierce) || c.rebota) : 0,
         lastHit: -1,
-        damage: n.damage,
+        damage: n.damage * (c.caminando && Math.hypot(p.vx, p.vy) > 6 ? c.caminando : 1),
         hit: new Set(),
       });
     }
@@ -336,7 +345,10 @@ export class ZonaDoc implements Weapon {
     let x = p.x;
     let y = p.y - 8;
     let ang = 0;
-    if (f === 'columna' || f === 'rayo' || f === 'lineas') ({ x, y } = pick());
+    if (this.cfg.azar) {
+      x = p.x + ctx.rng.range(-130, 130);
+      y = p.y + ctx.rng.range(-90, 90);
+    } else if (f === 'columna' || f === 'rayo' || f === 'lineas') ({ x, y } = pick());
     if (f === 'arco') {
       const e = ctx.enemies.nearest(p.x, p.y - 8, px(200), 0);
       ang = (e ? Math.atan2(e.y - y, e.x - x) : p.facing >= 0 ? 0 : Math.PI) + (this.side < 0 ? Math.PI : 0);
@@ -463,10 +475,13 @@ export const CONFIG_DOC: Readonly<Record<string, DocCfg>> = {
   caracu: { kind: 'bala', patron: 'azar', aspecto: 'hueso', color: 'W', borde: 'w', vel: 200, tam: 3, rebota: 5 },
   cuete: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 'r', borde: 'k', vel: 170, tam: 3, rebota: 1, explota: true },
   carretilla: { kind: 'bala', patron: 'azar', aspecto: 'punto', color: 'a', borde: 'd', vel: 150, tam: 5, rebota: 4 },
-  polvoDeEstrellas: { kind: 'bala', patron: 'azar', aspecto: 'punto', color: 'y', borde: 'W', vel: 200, tam: 2, vida: 1.8 },
+  polvoDeEstrellas: { kind: 'bala', patron: 'azar', aspecto: 'punto', color: 'y', borde: 'W', vel: 200, tam: 2, vida: 1.8, rapidoAlCaminar: true },
   cachureos: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 'v', borde: 'k', vel: 210, tam: 3, rebota: 4, abanico: 0.8 },
   escapulario: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 'y', borde: 'a', vel: 0, tam: 1 },
-  puelche: { kind: 'bala', patron: 'adelante', aspecto: 'raya', color: 'W', borde: 'b', vel: 260, tam: 4, abanico: 0.5 },
+  puelche: { kind: 'bala', patron: 'adelante', aspecto: 'raya', color: 'W', borde: 'b', vel: 260, tam: 4, abanico: 0.5, caminando: 1.5 },
+  palomaVandala: { kind: 'bala', patron: 'circulo', aspecto: 'ala', color: 'W', borde: 'k', vel: 190, tam: 3 },
+  rayosDeLaFiera: { kind: 'bala', patron: 'ocho', aspecto: 'raya', color: 'W', borde: 'p', vel: 260, tam: 3 },
+  luminaria: { kind: 'zona', forma: 'rayo', color: 'y', borde: 'W', azar: true },
   sableDelRoto: { kind: 'zona', forma: 'arco', color: 'W', borde: 'y' },
   queltehues: { kind: 'bala', patron: 'circulo', aspecto: 'ala', color: 'W', borde: 'k', vel: 420, tam: 3, contra: true, vida: 1.4 },
   perdigones: { kind: 'bala', patron: 'cercano', aspecto: 'punto', color: 'y', borde: 'k', vel: 320, tam: 2, abanico: 0.5 },

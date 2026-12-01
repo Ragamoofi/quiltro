@@ -28,5 +28,8 @@ export const ICONOS_ARMAS: Record<string, Frame> = {
   piedraDeLaMachi: icon(P().ellipse(7, 8, 4.5, 4, 's').ellipse(6, 7, 2, 1.5, 'W').set(11, 3, 'y').set(2, 3, 'y')),
   lanzaDeToqui: icon(P().rect(1, 12, 9, 1, 'd').rect(2, 11, 9, 1, 'd').rect(9, 7, 2, 4, 'W').rect(10, 4, 2, 4, 'W').set(11, 3, 'W').set(5, 10, 'r')),
   conjuro: icon(P().disc(7, 7, 4, 'g').disc(7, 7, 2, 'p').set(7, 7, 'W').set(1, 3, 'p').set(12, 11, 'p').set(11, 2, 'g')),
+  palomaVandala: icon(P().ellipse(7, 8, 3, 2.5, 'W').rect(1, 3, 5, 2, 'W').rect(8, 3, 5, 2, 'W').rect(0, 2, 2, 1, 'k').rect(12, 2, 2, 1, 'k').set(7, 5, 'r')),
+  rayosDeLaFiera: icon(P().rect(6, 0, 2, 14, 'W').rect(0, 6, 14, 2, 'W').rect(2, 2, 2, 2, 'p').rect(10, 2, 2, 2, 'p').rect(2, 10, 2, 2, 'p').rect(10, 10, 2, 2, 'p').disc(7, 7, 2, 'r')),
+  luminaria: icon(P().disc(7, 6, 4, 'y').disc(7, 6, 2, 'W').rect(6, 10, 2, 3, 'd').rect(4, 13, 6, 1, 'd')),
   fogon: icon(P().rect(2, 11, 10, 2, 'd').ellipse(7, 7, 3.5, 4.5, 'r').ellipse(7, 8, 2, 3, 'o').set(7, 9, 'y')),
 };

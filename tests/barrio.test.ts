@@ -9,7 +9,7 @@ import { hasKey } from '../src/i18n/index.ts';
 
 describe('Fase 11.5: armas y pasivas del barrio', () => {
   it('there are fifteen weapons and twenty traits', () => {
-    expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(38);
+    expect(ARMAS.filter((a) => a.takesSlot)).toHaveLength(41);
     expect(RASGOS).toHaveLength(23);
   });
 

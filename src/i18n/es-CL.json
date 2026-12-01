@@ -201,7 +201,10 @@
     "piedraDeLaMachi": "piedra",
     "lanzaDeToqui": "lanza",
     "conjuro": "conjuro",
-    "fogon": "llama"
+    "fogon": "llama",
+    "palomaVandala": "paloma",
+    "rayosDeLaFiera": "rayo",
+    "luminaria": "luz"
   },
   "tutorial": {
     "cartas": "MEJORAS: la partida está pausada. Elige un arma o rasgo. Cambiar gasta un intento; desterrar evita que esa mejora vuelva a salir; saltar da lucas. Confirma esta ayuda para elegir tu carta.",
@@ -472,6 +475,9 @@
     "lanzaDeToqui": { "nombre": "Lanza de toqui", "efecto": "Una lanza veloz que pega fuerte y a veces con crítico" },
     "conjuro": { "nombre": "Conjuro", "efecto": "Un conjuro de machi que sale para cualquier lado" },
     "fogon": { "nombre": "Llamas del fogón", "efecto": "Un abanico de llamas hacia el enemigo cercano" },
+    "palomaVandala": { "nombre": "Bandada vándala", "efecto": "Veinte palomas rebeldes en círculo, cada vez más seguido" },
+    "rayosDeLaFiera": { "nombre": "Fiera desatada", "efecto": "Rayos hacia las ocho direcciones que atraviesan todo" },
+    "luminaria": { "nombre": "Luminaria", "efecto": "Cae una luz sobre cualquier lugar cerca tuyo" },
     "guau": { "nombre": "¡GUAU!", "efecto": "El ladrido: onda de choque que empuja a todos" }
   },
   "rasgos": {
@@ -516,6 +522,8 @@
     "cacerolazo": "Cacerolazo",
     "tresMarias": "Las Tres Marías",
     "sopaipillaPasada": "Sopaipilla pasada",
+    "palomaVandala": "Bandada vándala",
+    "rayosDeLaFiera": "Fiera desatada",
     "animitaMilagrosa": "Animita milagrosa",
     "animaDelCaracu": "Ánima del caracú",
     "granRuedaDeCuetes": "Gran rueda de cuetes",
@@ -565,7 +573,9 @@
     "piedrasDeLaMachi": "Cuatro piedras grandes y rápidas",
     "gritoDeGuerra": "Tres lanzas enormes que atraviesan todo",
     "conjuroMayor": "Un conjuro que atraviesa a tres enemigos",
-    "cenizasDelFogon": "Doce llamas enormes en abanico"
+    "cenizasDelFogon": "Doce llamas enormes en abanico",
+    "palomaVandala": "Las palomas blancas y las de jote se funden en una bandada enorme",
+    "rayosDeLaFiera": "La fiera y el chincol se funden y disparan hacia ocho lados"
   },
   "meta": {
     "logro": "¡Logro! {nombre}",
