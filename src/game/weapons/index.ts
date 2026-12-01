@@ -11,6 +11,7 @@ import { Ronda } from './ronda.ts';
 import { Trompo } from './trompo.ts';
 import { Volantin } from './volantin.ts';
 import { Boleadora, Cacerola, Choripan, Pandero, SopaipillaCaliente } from './barrio.ts';
+import { CONFIG_DOC, makeDocWeapon } from './doc.ts';
 import type { Weapon } from './weapon.ts';
 
 const FACTORIES: Record<string, () => Weapon> = {
@@ -45,8 +46,8 @@ export class WeaponSet {
       const id = w.def.id;
       if (this.active.has(id)) continue;
       const make = FACTORIES[id];
-      if (!make) continue;
-      const weapon = make();
+      const weapon = make ? make() : id in CONFIG_DOC || id === 'escapulario' ? makeDocWeapon(id) : undefined;
+      if (!weapon) continue;
       this.active.set(id, weapon);
       (id === 'chaya' ? this.floor : this.root).addChild(weapon.root);
     }

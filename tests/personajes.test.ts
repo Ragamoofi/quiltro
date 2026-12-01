@@ -16,10 +16,10 @@ const build = (id: string): Build => {
 };
 
 describe('personajes (los del documento)', () => {
-  it('hay dieciséis, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
-    expect(PERSONAJES).toHaveLength(16);
-    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(16);
-    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(16);
+  it('hay veintiséis, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
+    expect(PERSONAJES).toHaveLength(26);
+    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(26);
+    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(26);
     for (const p of PERSONAJES) {
       expect(ARMAS.find((a) => a.id === p.startingWeapon), p.id).toBeDefined();
       expect(hasKey(p.nameKey), p.id).toBe(true);
@@ -45,10 +45,10 @@ describe('personajes (los del documento)', () => {
     s.bestRunLucas = 5000;
     s.totals.curse20 = 1;
     s.totals.kills = 100000;
-    expect(checkUnlocks(s).sort()).toEqual(['capibara', 'gato', 'huemul', 'puma']);
+    expect(checkUnlocks(s).sort()).toEqual(['capibara', 'carpintero', 'chinchilla', 'gato', 'guanaco', 'huemul', 'puma', 'trauco', 'tucan']);
     s.levelsWon = [1, 2, 3, 5];
     s.bestiary.evolutions.push('tresMarias');
-    expect(checkUnlocks(s).sort()).toEqual(['condor', 'flamenco', 'llama', 'pinguino']);
+    expect(checkUnlocks(s).sort()).toEqual(['condor', 'flamenco', 'jaguar', 'llama', 'pinguino', 'pudu']);
   });
 
   it('las pasivas del documento llegan a la partida', () => {
