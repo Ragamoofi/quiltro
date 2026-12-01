@@ -25,9 +25,9 @@ export interface EnemyDef {
 }
 
 export const ENEMIGOS: readonly EnemyDef[] = [
-  { id: 'zancudo', nameKey: 'enemigos.zancudo', zone: 'norte', behavior: 'perseguir', hp: 6, speed: 120, damage: 5, drop: 'sopaipilla', size: 12 },
-  { id: 'jote', nameKey: 'enemigos.jote', zone: 'norte', behavior: 'picada', hp: 18, speed: 90, attackSpeed: 340, damage: 10, drop: 'sopaipilla', size: 16, params: { diveEvery: 4 } },
-  { id: 'guanaco', nameKey: 'enemigos.guanaco', zone: 'norte', behavior: 'escupir', hp: 26, speed: 70, damage: 8, drop: 'completo', size: 24 },
+  { id: 'zancudo', nameKey: 'enemigos.zancudo', zone: 'norte', behavior: 'perseguir', hp: 5, speed: 120, damage: 5, drop: 'sopaipilla', size: 12 },
+  { id: 'jote', nameKey: 'enemigos.jote', zone: 'norte', behavior: 'picada', hp: 10, speed: 90, attackSpeed: 340, damage: 10, drop: 'sopaipilla', size: 16, params: { diveEvery: 4 } },
+  { id: 'guanaco', nameKey: 'enemigos.guanaco', zone: 'norte', behavior: 'perseguir', hp: 15, speed: 70, damage: 10, drop: 'completo', size: 24 },
   { id: 'paloma', nameKey: 'enemigos.paloma', zone: 'centro', behavior: 'bandada', hp: 10, speed: 140, damage: 6, drop: 'sopaipilla', size: 12, params: { flockMin: 8, flockMax: 15 } },
   { id: 'micro', nameKey: 'enemigos.micro', zone: 'centro', behavior: 'embestir', hp: 60, speed: 40, attackSpeed: 420, damage: 14, drop: 'completo', size: 32, params: { hornTime: 0.8 } },
   // Fase 10.4: Santiago.
