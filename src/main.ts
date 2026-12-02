@@ -1,5 +1,5 @@
 import { readCheckpoint, storeCheckpoint, type Checkpoint } from './game/checkpoint.ts';
-import { Application, Rectangle, TextureStyle } from 'pixi.js';
+import { Assets, Application, Rectangle, TextureStyle } from 'pixi.js';
 import { loadSprites } from './art/assets.ts';
 import { COLORS } from './art/palette.ts';
 import { AudioEngine } from './audio/engine.ts';
@@ -11,6 +11,9 @@ import { Input } from './core/input.ts';
 import { GameLoop } from './core/loop.ts';
 import { SceneManager, type Scene } from './core/scene.ts';
 import { PERSONAJES } from './data/personajes.ts';
+import { ARCANAS } from './data/arcanas.ts';
+import { MODOS, modosAbiertos } from './data/modos.ts';
+import { nivelesAbiertos } from './data/niveles.ts';
 import { pasajeAt, pasajesOpen } from './data/pasajes.ts';
 import { defaultLoadout, type Loadout } from './game/loadout.ts';
 import { t } from './i18n/index.ts';
@@ -68,6 +71,8 @@ async function boot(): Promise<void> {
   host.append(app.canvas);
 
   await loadSprites();
+  // The painted lobby is loaded before the menu opens, so the old pixel one never shows under it.
+  await Assets.load('./assets/lobby.jpg').catch(() => undefined);
 
   const input = new Input(app.canvas);
   const scenes = new SceneManager(app.stage);
@@ -108,6 +113,17 @@ async function boot(): Promise<void> {
   // ---- Progress (La Cucha) ----
   const data = load();
   checkUnlocks(data);
+  // Debug only: ?debug&nivel=3 opens every level and picks one (to test the stages).
+  const urlParams = new URLSearchParams(location.search);
+  if (urlParams.has('debug') && urlParams.has('nivel')) {
+    data.levelBest = { 1: 99, 2: 99, 3: 99, 4: 99 };
+    data.nivel = Number(urlParams.get('nivel'));
+  }
+  if (urlParams.has('debug') && urlParams.has('modo')) {
+    data.hiperNiveles = [1, 2, 3, 4, 5];
+    data.modo = urlParams.get('modo') ?? 'normal';
+  }
+  if (urlParams.has('debug') && urlParams.has('arcanas')) data.arcanas = ARCANAS.map((a) => a.id);
   let wiping = false;
   const persist = (): void => {
     if (!wiping) save(data);
@@ -125,12 +141,16 @@ async function boot(): Promise<void> {
     character: forDaily
       ? defaultLoadout().character
       : (PERSONAJES.find((p) => p.id === data.character && data.characters.includes(p.id)) ?? defaultLoadout().character),
-    meta: forDaily ? defaultLoadout().meta : metaBonus(data),
+    meta: forDaily ? defaultLoadout().meta : metaBonus(data, data.character),
     bandana: data.bandana,
     known: [...data.achievements],
     settings: forDaily ? { ...data.settings, tips: false } : data.settings,
     tipsShown: [...data.tipsShown],
-    pasaje: forDaily ? 0 : Math.min(data.pasaje, pasajesOpen(data.pasajesGanados) - 1),
+    pasaje: forDaily ? 0 : Math.min(data.pasaje, pasajesOpen(data.hiperNiveles, Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest))) - 1),
+    nivel: forDaily ? 1 : Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest)),
+    arcanas: forDaily ? [] : [...(data.arcanas ?? [])],
+    limite: !forDaily && (data.hiperNiveles?.length ?? 0) >= 5,
+    modo: forDaily ? 'normal' : (MODOS[Math.min(MODOS.findIndex((m) => m.id === (data.modo ?? 'normal')), modosAbiertos(data.hiperNiveles) - 1)]?.id ?? 'normal'),
   });
 
   // ---- Sharing: text to the clipboard, image through the phone's share sheet or a download ----
@@ -207,7 +227,7 @@ async function boot(): Promise<void> {
   const onFinishOn = (
     save: typeof data,
     result: RunResult,
-  ): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null } => {
+  ): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null; newNivelName: string | null } => {
     const rewards = applyRun(save, result);
     const cheap = affordable(save);
     return {
@@ -215,9 +235,10 @@ async function boot(): Promise<void> {
       affordable: cheap ? t(cheap.nameKey) : null,
       newCharacterNames: rewards.newCharacters.map((id) => t(PERSONAJES.find((p) => p.id === id)?.nameKey ?? id)),
       newPasajeName: rewards.newPasaje !== undefined ? t(`${pasajeAt(rewards.newPasaje).i18n}.nombre`) : null,
+      newNivelName: rewards.newNivel !== undefined ? t(`niveles.${rewards.newNivel}.nombre`) : null,
     };
   };
-  const onFinish = (result: RunResult): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null } => {
+  const onFinish = (result: RunResult): RunRewards & { affordable: string | null; newCharacterNames: string[]; newPasajeName: string | null; newNivelName: string | null } => {
     const rewards = onFinishOn(data, result);
     data.lastSeen = Date.now();
     persist();
@@ -233,6 +254,7 @@ async function boot(): Promise<void> {
   };
 
   /** `botSeed`: a balance-bot trip (plain Quiltro, fixed seed, nothing is saved). */
+  const botNivel = (): number => Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest));
   const makeRun = (daily: DailyRun | null = null, botSeed?: number, botCharacter?: string, botPasaje = 0, checkpoint?: Checkpoint): RunScene =>
     new RunScene(input, sfx, music, {
       seed: checkpoint?.seed ?? (daily ? daily.seed : (botSeed ?? Date.now() >>> 0)),
@@ -241,9 +263,9 @@ async function boot(): Promise<void> {
       mobile: isMobile(),
       chestsBefore: botSeed !== undefined ? 6 : chestsOpened(data),
       loadout: checkpoint?.loadout ?? (botCharacter
-        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje }
+        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal' }
         : botSeed !== undefined
-          ? { ...loadout(true), pasaje: botPasaje }
+          ? { ...loadout(true), pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal' }
           : loadout(daily !== null)),
       setTimeScale: (v) => {
         loop.timeScale = v;

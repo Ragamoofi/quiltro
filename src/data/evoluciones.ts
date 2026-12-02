@@ -13,6 +13,11 @@ export interface EvolutionDef {
   readonly maxed?: boolean;
   /** Free-form numbers the evolution system reads. */
   readonly params: Readonly<Record<string, number>>;
+  /** A union: this weapon and `union` (both at their maximum) fuse into the weapon `result`. */
+  readonly union?: string;
+  readonly result?: string;
+  /** The other weapon of the union must already have evolved (instead of being at its maximum level). */
+  readonly unionEvolved?: boolean;
 }
 
 export const EVOLUCIONES: readonly EvolutionDef[] = [
@@ -60,4 +65,12 @@ export const EVOLUCIONES: readonly EvolutionDef[] = [
   { id: 'gritoDeGuerra', nameKey: 'evoluciones.gritoDeGuerra', weapon: 'lanzaDeToqui', trait: 'cachana', params: {} },
   { id: 'conjuroMayor', nameKey: 'evoluciones.conjuroMayor', weapon: 'conjuro', trait: 'sobremesa', params: {} },
   { id: 'cenizasDelFogon', nameKey: 'evoluciones.cenizasDelFogon', weapon: 'fogon', trait: 'poncho', params: {} },
+  { id: 'palomaVandala', nameKey: 'evoluciones.palomaVandala', weapon: 'palomaBlanca', trait: '', union: 'alasDeJote', result: 'palomaVandala', params: {} },
+  { id: 'rayosDeLaFiera', nameKey: 'evoluciones.rayosDeLaFiera', weapon: 'fiera', trait: 'siesta', union: 'gorrion', result: 'rayosDeLaFiera', params: {} },
+  { id: 'torbellino', nameKey: 'evoluciones.torbellino', weapon: 'puelche', trait: '', union: 'pandero', unionEvolved: true, result: 'torbellino', params: {} },
+  { id: 'jurelazo', nameKey: 'evoluciones.jurelazo', weapon: 'pescado', trait: '', result: 'jurelazo', params: {} },
+  { id: 'merluzamoto', nameKey: 'evoluciones.merluzamoto', weapon: 'jurelazo', trait: '', result: 'merluzamoto', params: {} },
+  { id: 'reinetaDivina', nameKey: 'evoluciones.reinetaDivina', weapon: 'merluzamoto', trait: '', result: 'reinetaDivina', params: {} },
+  { id: 'congrioGigante', nameKey: 'evoluciones.congrioGigante', weapon: 'reinetaDivina', trait: '', result: 'congrioGigante', params: {} },
+  { id: 'pescaderiaInsuperable', nameKey: 'evoluciones.pescaderiaInsuperable', weapon: 'congrioGigante', trait: '', result: 'pescaderiaInsuperable', params: {} },
 ];

@@ -110,6 +110,10 @@ export interface BaseMods {
   curse: number;
   greed: number;
   projectiles: number;
+  charm: number;
+  fever: number;
+  conservation: number;
+  disarm: number;
   /** Bonuses that grow with the character's level. */
   growth: readonly CharacterGrowth[];
 }
@@ -133,6 +137,10 @@ export const NO_BASE_MODS: BaseMods = {
   curse: 0,
   greed: 0,
   projectiles: 0,
+  charm: 0,
+  fever: 0,
+  conservation: 0,
+  disarm: 0,
   growth: [],
 };
 
@@ -198,6 +206,8 @@ export interface OwnedWeapon {
   level: number;
   /** Extra damage from rare cards (0.1 = +10 %). */
   rarityBonus: number;
+  /** Limit break (Superación del límite): times a maxed weapon was improved again. */
+  limit?: number;
   /** Cooldown change from epic and legendary cards (−0.1 = 10 % faster). */
   cooldownBonus: number;
   /** Extra projectile / chain from legendary cards. */
@@ -240,7 +250,8 @@ export type Offer =
   | { kind: 'weapon'; id: string; rarity: Rarity; toLevel: number }
   | { kind: 'trait'; id: string; rarity: Rarity; toLevel: number }
   | { kind: 'heal'; rarity: Rarity }
-  | { kind: 'lucas'; rarity: Rarity };
+  | { kind: 'lucas'; rarity: Rarity }
+  | { kind: 'arcana'; id: string; rarity: Rarity };
 
 /** Lowest a cooldown can go after every reduction. */
 const MIN_COOLDOWN_MULT = 0.1;
@@ -255,6 +266,13 @@ export class Build {
   readonly banished = new Set<string>();
   /** Weapon ids that have evolved. */
   readonly evolved = new Set<string>();
+  /** Superación del límite: weapons at their maximum keep improving. */
+  limitBreak = false;
+  /** Time and walking, for the arcanas that swing with them. */
+  clock = 0;
+  moving = false;
+  /** The arcanas taken in this trip. */
+  readonly arcanas: string[] = [];
   /** The character's level in this trip (for its growing bonuses). */
   level = 1;
   /** "Buena onda": each point moves rarity odds toward the rare side. */
@@ -316,14 +334,14 @@ export class Build {
       greed: b.greed,
       curse: b.curse,
       thorns: 0,
-      disarm: 0,
+      disarm: b.disarm,
       durationMult: 1 + b.durationMult,
-      conservation: 0,
+      conservation: b.conservation,
       projSpeedMult: 1 + b.projSpeedMult,
       maxHpMult: 1,
       revives: 0,
-      charm: 0,
-      fever: 1,
+      charm: b.charm,
+      fever: 1 + b.fever,
     };
     // Bonuses that grow with the character's level (the document: "+10 % every 10 levels, up to 50 %").
     for (const gr of b.growth) {
@@ -351,6 +369,26 @@ export class Build {
       s.invulnerability += g.invulnerability;
       s.charm += g.charm;
       s.fever += g.fever;
+    }
+    // Arcanas (Fase 12.9).
+    for (const id of this.arcanas) {
+      if (id === 'principio') s.projectiles += 1;
+      else if (id === 'tajo') {
+        s.critChance += 0.2;
+        s.critDamage += 1;
+      } else if (id === 'despertar') s.revives += 3;
+      else if (id === 'linaje') s.damageMult += s.armor * 0.05;
+      else if (id === 'cuadro') s.durationMult *= 1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10);
+      else if (id === 'bugalu') s.areaMult *= 1 + 0.25 * Math.sin((this.clock * Math.PI * 2) / 10);
+      else if (id === 'caos') s.projSpeedMult = s.projSpeedMult * (1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10)) + 0.01 * this.level;
+      else if (id === 'princesa') {
+        if (this.moving) s.cooldownMult -= 0.2;
+      }
+      else if (id === 'santuario') {
+        const empty = Math.max(0, MAX_WEAPONS - this.slotWeapons.length);
+        s.damageMult += 0.2 * empty;
+        s.cooldownMult -= 0.08 * empty;
+      }
     }
     s.cooldownMult = Math.max(MIN_COOLDOWN_MULT, s.cooldownMult);
     s.disarm = Math.min(MAX_DISARM, s.disarm);
@@ -400,6 +438,12 @@ export class Build {
     if (def.takesSlot) n.count += extra;
     else if (id === 'guau') n.damage *= 1 + 0.15 * extra;
     if (id === 'volantin') n.count += this.base.startingKites;
+    // Superación del límite: +1 % of power and area each time.
+    const lim = owned?.limit ?? 0;
+    if (lim > 0) {
+      n.damage *= 1 + 0.01 * lim;
+      n.area *= 1 + 0.01 * lim;
+    }
     return n;
   }
 
@@ -409,12 +453,15 @@ export class Build {
     for (const w of this.weapons) {
       if (w.level < w.def.maxLevel && !this.banished.has(w.def.id)) {
         pool.push({ offer: { kind: 'weapon', id: w.def.id, toLevel: w.level + 1 }, weight: 1.2 });
+      } else if (this.limitBreak && w.def.takesSlot && w.def.maxLevel > 1 && !this.banished.has(w.def.id)) {
+        pool.push({ offer: { kind: 'weapon', id: w.def.id, toLevel: w.def.maxLevel + 1 }, weight: 0.5 });
       }
     }
     if (this.slotWeapons.length < MAX_WEAPONS) {
       for (const def of ARMAS) {
-        if (this.weapon(def.id) || this.banished.has(def.id)) continue;
-        pool.push({ offer: { kind: 'weapon', id: def.id, toLevel: 1 }, weight: 1 });
+        if (def.oculta || this.weapon(def.id) || this.banished.has(def.id)) continue;
+        // The two gifts of the document are rare.
+        pool.push({ offer: { kind: 'weapon', id: def.id, toLevel: 1 }, weight: def.id === 'bolsaDeFeria' || def.id === 'ofrenda' ? 0.1 : 1 });
       }
     }
     for (const t of this.traits) {
@@ -460,6 +507,11 @@ export class Build {
 
   /** Does the bag have what a recipe asks besides the weapon? */
   passivesFor(ev: EvolutionDef, extraTrait?: string): boolean {
+    if (ev.union) {
+      const other = this.weapon(ev.union);
+      if (!other) return false;
+      if (ev.unionEvolved ? !this.evolved.has(ev.union) : other.level < other.def.maxLevel) return false;
+    }
     return [ev.trait, ev.also].every((id) => {
       if (!id) return true;
       const t = this.trait(id);
@@ -499,14 +551,35 @@ export class Build {
 
   /** Applies a weapon/trait/evolution card. Heal and lucas are handled by the run. */
   apply(offer: Offer): void {
+    if (offer.kind === 'arcana') {
+      if (this.arcanas.includes(offer.id)) return;
+      this.arcanas.push(offer.id);
+      // "El principio": three more levels for the weapon the trip started with.
+      const first = this.slotWeapons[0];
+      if (offer.id === 'principio' && first) first.level = Math.min(first.def.maxLevel, first.level + 3);
+      return;
+    }
     if (offer.kind === 'evolution') {
       this.evolved.add(offer.id);
+      // A union: the two weapons fuse into one, which frees a slot.
+      const ev = EVOLUCIONES.find((e) => e.id === offer.evolution);
+      if (ev?.result) {
+        for (const id of [ev.weapon, ...(ev.union ? [ev.union] : [])]) {
+          const at = this.weapons.findIndex((w) => w.def.id === id);
+          if (at >= 0) this.weapons.splice(at, 1);
+        }
+        if (!this.weapon(ev.result)) this.addWeapon(ev.result);
+      }
       return;
     }
     if (offer.kind === 'weapon') {
       const w = this.weapon(offer.id) ?? (offer.toLevel === 1 ? this.addWeapon(offer.id) : undefined);
       if (!w) return;
-      if (offer.toLevel > 1) w.level = Math.min(w.def.maxLevel, w.level + 1);
+      if (offer.toLevel > 1) {
+        if (w.level >= w.def.maxLevel) {
+          if (this.limitBreak) w.limit = (w.limit ?? 0) + 1;
+        } else w.level++;
+      }
     } else if (offer.kind === 'trait') {
       let t = this.trait(offer.id);
       if (!t) {

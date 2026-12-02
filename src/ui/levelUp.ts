@@ -95,6 +95,7 @@ export class LevelUpView {
     stamps: readonly boolean[] = [],
     glowFirst = false,
     pillars: readonly (PillarLine | null)[] = [],
+    skips = -1,
   ): void {
     this.viewW = viewW;
     this.viewH = viewH;
@@ -145,7 +146,8 @@ export class LevelUpView {
     reroll.setEnabled(rerolls > 0);
     const banish = new Button(`${t('ui.niAhi')} (${banishes})`, bw, 18, () => this.toggleBanish(), 'r');
     banish.setEnabled(banishes > 0);
-    const skip = new Button(t('ui.pasoLucas', { n: LEVEL_UP.skipLucas }), bw, 18, () => this.handlers.skip(), 'a', 'k');
+    const skip = new Button(skips >= 0 ? `${t('ui.pasoLucas', { n: LEVEL_UP.skipLucas })} (${skips})` : t('ui.pasoLucas', { n: LEVEL_UP.skipLucas }), bw, 18, () => this.handlers.skip(), 'a', 'k');
+    skip.setEnabled(skips !== 0);
     reroll.position.set(bx, by);
     banish.position.set(bx + bw + 6, by);
     skip.position.set(bx + 2 * (bw + 6), by);

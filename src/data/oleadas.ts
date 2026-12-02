@@ -18,7 +18,7 @@ export const TOPE_TOTAL = 500;
 export const PREMIO_META = 500;
 export const PREMIO_VIDA_SIN_USAR = 100;
 
-function enemy(id: string, look: string, hp: number, damage: number, speed: number, knock: number, xp: number, more: Partial<EnemyDef> = {}): EnemyDef {
+export function enemy(id: string, look: string, hp: number, damage: number, speed: number, knock: number, xp: number, more: Partial<EnemyDef> = {}): EnemyDef {
   const drop = xp <= 2 ? 'sopaipilla' : xp <= 9 ? 'completo' : 'chorrillana';
   return { id, nameKey: `enemigos.${id}`, zone: 'norte', behavior: 'perseguir', hp, damage, speed: speed * VEL, drop, xp, knock, look, size: 16, wave: true, ...more };
 }

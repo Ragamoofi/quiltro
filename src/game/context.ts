@@ -2,7 +2,7 @@ import type { Sfx } from '../audio/sfx.ts';
 import type { Rng } from '../core/rng.ts';
 import type { Build, Stats } from './build.ts';
 import type { Enemies, Enemy } from './entities/enemies.ts';
-import type { PasajeDef } from '../data/pasajes.ts';
+import type { PasajeEnCurso } from '../data/pasajes.ts';
 import type { Food } from './entities/food.ts';
 import type { Player } from './entities/player.ts';
 import type { DamageNumbers } from './fx/damageNumbers.ts';
@@ -37,7 +37,7 @@ export interface RunContext {
   readonly enemies: Enemies;
   readonly food: Food;
   /** The difficulty of this trip (Fase 11.6). */
-  readonly pasaje: PasajeDef;
+  readonly pasaje: PasajeEnCurso;
   readonly build: Build;
   readonly telegraphs: Telegraphs;
   readonly shots: EnemyShots;
@@ -64,6 +64,8 @@ export interface RunContext {
   /** Life healed in the trip, and whether 20 minutes were survived with Mal de ojo at 10 % or more. */
   healed: number;
   curse20: boolean;
+  /** The boss of minute 25 of the level has been beaten (opens Hora punta). */
+  stageBossDown: boolean;
   bossesBeaten: string[];
     /** The dog did not move during the Temblor event ("Ni se inmutó"). */
     temblorQuieto: boolean;

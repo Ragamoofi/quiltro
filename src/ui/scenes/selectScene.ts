@@ -4,6 +4,8 @@ import type { Sfx } from '../../audio/sfx.ts';
 import type { Input } from '../../core/input.ts';
 import type { Scene } from '../../core/scene.ts';
 import { ARMAS } from '../../data/armas.ts';
+import { MODOS, modosAbiertos } from '../../data/modos.ts';
+import { NIVELES, nivelDef, nivelesAbiertos } from '../../data/niveles.ts';
 import { pasajeAt, pasajesOpen } from '../../data/pasajes.ts';
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../../data/personajes.ts';
 import { t } from '../../i18n/index.ts';
@@ -71,8 +73,25 @@ export class SelectScene implements Scene {
     this.build();
   }
 
+  private cycleNivel(): void {
+    const open = nivelesAbiertos(this.data.levelBest);
+    this.data.nivel = (Math.min(this.data.nivel ?? 1, open) % open) + 1;
+    this.hooks.save();
+    this.sfx.play('carga', { pitch: 1.3 });
+    this.build();
+  }
+
+  private cycleModo(): void {
+    const open = modosAbiertos(this.data.hiperNiveles);
+    const at = Math.max(0, MODOS.findIndex((m) => m.id === (this.data.modo ?? 'normal')));
+    this.data.modo = MODOS[(Math.min(at, open - 1) + 1) % open]?.id ?? 'normal';
+    this.hooks.save();
+    this.sfx.play('carga', { pitch: 1.3 });
+    this.build();
+  }
+
   private cyclePasaje(): void {
-    const open = pasajesOpen(this.data.pasajesGanados);
+    const open = pasajesOpen(this.data.hiperNiveles, this.data.nivel ?? 1);
     this.data.pasaje = (Math.min(this.data.pasaje, open - 1) + 1) % open;
     this.hooks.save();
     this.sfx.play('carga', { pitch: 1.3 });
@@ -171,13 +190,39 @@ export class SelectScene implements Scene {
     box.position.set(px0, py0);
     this.root.addChild(box);
 
-    // Fase 11.6: the pasaje (difficulty), once the first trip is won.
+    // Fase 12.7: the level (the place), once the next one is open.
     let below = portrait ? h - 56 : py0 + y + 10;
-    if (this.data.pasajesGanados > 0) {
-      const open = pasajesOpen(this.data.pasajesGanados);
+    const abiertos = nivelesAbiertos(this.data.levelBest);
+    if (abiertos > 1) {
+      const chosen = Math.min(this.data.nivel ?? 1, abiertos);
+      const niv = new Button(t('niveles.cambiar', { nombre: t(`${nivelDef(chosen).i18n}.nombre`), n: chosen }), portrait ? w - 28 : pw, 18, () => this.cycleNivel(), 'b', 'w');
+      niv.position.set(px0, below);
+      this.root.addChild(niv);
+      below += 24;
+    }
+    // What opens the next level (so the player knows where to aim).
+    if (abiertos < NIVELES.length) {
+      const next = nivelDef(abiertos + 1);
+      const hint = new PixelText(t('niveles.pista', { n: next.req, actual: t(`${nivelDef(abiertos).i18n}.nombre`), siguiente: t(`${next.i18n}.nombre`) }), { color: 'G', outline: 'k', maxWidth: portrait ? w - 28 : pw });
+      hint.position.set(px0, below);
+      this.root.addChild(hint);
+      below += hint.height + 6;
+    }
+    // Fase 12.9: the trip mode, once Hora punta is open somewhere.
+    const modos = modosAbiertos(this.data.hiperNiveles);
+    if (modos > 1) {
+      const chosen = MODOS[Math.min(Math.max(0, MODOS.findIndex((m) => m.id === (this.data.modo ?? 'normal'))), modos - 1)] ?? MODOS[0];
+      const mod = new Button(t('modos.cambiar', { nombre: t(`${chosen?.i18n}.nombre`) }), portrait ? w - 28 : pw, 18, () => this.cycleModo(), 'b', 'w');
+      mod.position.set(px0, below);
+      this.root.addChild(mod);
+      below += 24;
+    }
+    // Fase 11.6: the pasaje (difficulty), once the first trip is won.
+    if (pasajesOpen(this.data.hiperNiveles, Math.min(this.data.nivel ?? 1, abiertos)) > 1) {
+      const open = pasajesOpen(this.data.hiperNiveles, Math.min(this.data.nivel ?? 1, abiertos));
       const chosen = Math.min(this.data.pasaje, open - 1);
       const def = pasajeAt(chosen);
-      const label = `${t('pasajes.cambiar', { nombre: t(`${def.i18n}.nombre`) })} (${t('pasajes.lucas', { n: `x${def.lucas}` })})`;
+      const label = t('pasajes.cambiar', { nombre: t(`${def.i18n}.nombre`) });
       const pas = new Button(label, portrait ? w - 28 : pw, 18, () => this.cyclePasaje(), 'b', 'w');
       pas.setEnabled(open > 1);
       pas.position.set(px0, below);

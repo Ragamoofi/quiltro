@@ -61,6 +61,9 @@ export function describe(offer: Offer): CardText {
       icon: offer.id,
     };
   }
+  if (offer.kind === 'arcana') {
+    return { title: t(`arcanas.${offer.id}.nombre`), level: '', effect: t(`arcanas.${offer.id}.efecto`), flavor: '', icon: 'cachana' };
+  }
   if (offer.kind === 'lucas') {
     return { title: t('ui.lucasCarta'), level: '', effect: t('ui.lucasEfecto', { n: LUCAS_CARD }), flavor: '', icon: 'choro' };
   }
@@ -71,6 +74,9 @@ export function describe(offer: Offer): CardText {
     if (!def) return { title: offer.id, level, effect: '', flavor: '', icon: 'guau' };
     const title = t(`${def.i18n}.nombre`);
     let effect: string;
+    if (offer.toLevel > def.maxLevel) {
+      return { title, level: t('ui.superacion'), effect: t('efectos.superacion'), flavor: '', icon: def.id };
+    }
     if (offer.toLevel === 1) {
       effect = t(`${def.i18n}.efecto`);
     } else {

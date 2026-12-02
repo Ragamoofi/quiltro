@@ -16,6 +16,7 @@ export interface Checkpoint {
   evolved: string[];
   banished: string[];
   relics: number[];
+  arcanas?: string[];
   rng: [number, number, number];
 }
 

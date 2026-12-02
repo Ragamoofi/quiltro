@@ -1,7 +1,9 @@
 import { rewardObjectives } from './objectives.ts';
-import { PASAJES, pasajeAt } from '../data/pasajes.ts';
+import { ARCANAS } from '../data/arcanas.ts';
+import { nivelesAbiertos } from '../data/niveles.ts';
+import { pasajeAt } from '../data/pasajes.ts';
 import { FIRST_ZONE_BONUS_LUCAS, lucasForRun, upgradeCost } from '../data/balance.ts';
-import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, IDLE, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
+import { CUCHA_PILARES, CUCHA_PILAR_NIVELES, HUEVO_PRECIO, HUEVOS, IDLE, MEJORAS, VECINOS, type UpgradeDef } from '../data/cucha.ts';
 import { EVOLUCIONES } from '../data/evoluciones.ts';
 import { LOGROS } from '../data/logros.ts';
 import { tripAchievements } from './logros.ts';
@@ -32,21 +34,40 @@ export interface MetaBonus {
   /** From the pillar perks. */
   critChance: number;
   xpMult: number;
+  /** Fase 12.5 (the document's upgrades). */
+  regen: number;
+  areaMult: number;
+  projSpeedMult: number;
+  durationMult: number;
+  projectiles: number;
+  greed: number;
+  curse: number;
+  charm: number;
+  fever: number;
+  conservation: number;
+  disarm: number;
+  banishes: number;
+  skips: number;
 }
 
 export function level(save: SaveData, id: string): number {
   return save.upgrades[id] ?? 0;
 }
 
+/** Ranks bought in total (T of the document's price formula). */
+export function totalRanks(save: SaveData): number {
+  return MEJORAS.reduce((a, m) => a + level(save, m.id), 0);
+}
+
 export function nextCost(save: SaveData, def: UpgradeDef): number | null {
   const l = level(save, def.id);
-  return l >= def.maxLevel ? null : upgradeCost(def.baseCost, l);
+  return l >= def.maxLevel ? null : upgradeCost(def.baseCost, l, totalRanks(save));
 }
 
 export function refundLastUpgrade(save: SaveData, def: UpgradeDef): number {
   const current = level(save, def.id);
   if (!Number.isInteger(current) || current < 1 || current > def.maxLevel) return 0;
-  const amount = upgradeCost(def.baseCost, current - 1);
+  const amount = upgradeCost(def.baseCost, current - 1, totalRanks(save) - 1);
   save.upgrades[def.id] = current - 1;
   save.lucas += amount;
   return amount;
@@ -83,7 +104,17 @@ export function affordable(save: SaveData): UpgradeDef | null {
   return best;
 }
 
-export function metaBonus(save: SaveData): MetaBonus {
+/** Buys a golden egg for a character; returns false when there are not enough lucas. */
+export function buyHuevo(save: SaveData, characterId: string, pick: number): boolean {
+  if (save.lucas < HUEVO_PRECIO || !save.characters.includes(characterId)) return false;
+  const eggs = save.huevos ?? (save.huevos = {});
+  const list = eggs[characterId] ?? (eggs[characterId] = []);
+  list.push(Math.max(0, Math.min(HUEVOS.length - 1, Math.floor(pick))));
+  save.lucas -= HUEVO_PRECIO;
+  return true;
+}
+
+export function metaBonus(save: SaveData, characterId?: string): MetaBonus {
   const b: MetaBonus = {
     maxHp: 0,
     armor: 0,
@@ -99,6 +130,19 @@ export function metaBonus(save: SaveData): MetaBonus {
     lucasMult: 0,
     critChance: 0,
     xpMult: 0,
+    regen: 0,
+    areaMult: 0,
+    projSpeedMult: 0,
+    durationMult: 0,
+    projectiles: 0,
+    greed: 0,
+    curse: 0,
+    charm: 0,
+    fever: 0,
+    conservation: 0,
+    disarm: 0,
+    banishes: 0,
+    skips: 0,
   };
   for (const def of MEJORAS) {
     const l = level(save, def.id);
@@ -114,6 +158,11 @@ export function metaBonus(save: SaveData): MetaBonus {
     b.xpMult += perk.xpMult ?? 0;
     b.lucasMult += perk.lucasMult ?? 0;
   }
+  // Golden eggs of this character; the whole-number stats only count whole units.
+  for (const i of (characterId ? save.huevos?.[characterId] : undefined) ?? []) {
+    for (const [k, v] of Object.entries(HUEVOS[i] ?? {}) as [keyof MetaBonus, number][]) b[k] += v;
+  }
+  for (const k of ['projectiles', 'revives', 'rerolls', 'banishes', 'skips'] as const) b[k] = Math.floor(b[k] + 1e-9);
   return b;
 }
 
@@ -164,6 +213,10 @@ export interface RunResult {
   curse20?: boolean;
   /** The stage (1 to 5) that was finished in this trip. */
   levelWon?: number | undefined;
+  /** The boss of minute 25 was beaten (opens Hora punta on this level). */
+  hiper?: boolean | undefined;
+  /** Which level was played, for the "level N to open the next" rule. */
+  nivel?: number;
   evolutions?: readonly string[];
   /** A counted Ruta del día. */
   daily?: boolean;
@@ -188,6 +241,8 @@ export interface RunRewards {
   newRecord: boolean;
   /** The pasaje that this victory opened, if it was a new one (index). */
   newPasaje?: number | undefined;
+  /** A level that opened with this trip. */
+  newNivel?: number | undefined;
 }
 
 export function cityAt(km: number): string {
@@ -202,6 +257,13 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const pasaje = pasajeAt(r.pasaje ?? 0);
   const chestsBefore = chestsOpened(save);
   const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult + (r.greed ?? 0))) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
+  // Arcanas open with level 50 on the character that carries them, or past minute 31 on a level.
+  const arcanas = save.arcanas ?? (save.arcanas = []);
+  for (const a of ARCANAS) {
+    if (arcanas.includes(a.id)) continue;
+    const u = a.unlock;
+    if ((u.kind === 'nivel50' && r.character === u.personaje && (r.level ?? 0) >= 50) || (u.kind === 'minuto31' && r.nivel === u.nivel && (r.seconds ?? 0) >= 1860)) arcanas.push(a.id);
+  }
   const newZones = r.zones.filter((z) => !save.zonesReached.includes(z));
   const zoneBonus = newZones.length * FIRST_ZONE_BONUS_LUCAS;
   save.zonesReached.push(...newZones);
@@ -212,12 +274,14 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   for (const b of r.bossesBeaten) if (!save.bossesBeaten.includes(b)) save.bossesBeaten.push(b);
   if (r.victory) save.antartica = true;
   let newPasaje: number | undefined;
-  if (r.victory && !r.daily) {
-    const index = Math.max(0, Math.min(PASAJES.length - 1, Math.floor(r.pasaje ?? 0)));
-    if (save.pasajesGanados < index + 1) {
-      save.pasajesGanados = index + 1;
-      if (index + 1 < PASAJES.length) newPasaje = index + 1;
+  // Hora punta opens on a level when its minute-25 boss falls there.
+  if (r.hiper && r.nivel !== undefined && !r.daily) {
+    const open = save.hiperNiveles ?? (save.hiperNiveles = []);
+    if (!open.includes(r.nivel)) {
+      open.push(r.nivel);
+      newPasaje = 1;
     }
+    save.pasajesGanados = Math.max(save.pasajesGanados, 1);
   }
 
   if (r.character && r.seconds !== undefined) {
@@ -240,6 +304,14 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   for (const [id, lv] of Object.entries(r.weaponLevels ?? {})) {
     const best = save.bestiary.weaponBest ?? (save.bestiary.weaponBest = {});
     if (lv > (best[id] ?? 0)) best[id] = lv;
+  }
+  let newNivel: number | undefined;
+  if (r.nivel !== undefined && r.level !== undefined) {
+    const opened = nivelesAbiertos(save.levelBest);
+    const best = save.levelBest ?? (save.levelBest = {});
+    if (r.level > (best[r.nivel] ?? 0)) best[r.nivel] = r.level;
+    const now = nivelesAbiertos(save.levelBest);
+    if (now > opened) newNivel = now;
   }
   if (r.levelWon !== undefined) {
     const won = save.levelsWon ?? (save.levelsWon = []);
@@ -272,7 +344,7 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const objectiveLucas = rewardObjectives(save);
   save.lucas += objectiveLucas;
   save.totals.lucasEarned += objectiveLucas;
-  return { lucas: lucas + objectiveLucas, runLucas, zoneBonus, newZones, newAchievements, achievementLucas, newCharacters, newRecord, newPasaje };
+  return { lucas: lucas + objectiveLucas, runLucas, zoneBonus, newZones, newAchievements, achievementLucas, newCharacters, newRecord, newPasaje, newNivel };
 }
 
 /** Unlocks characters whose condition is now met; returns the new ones. */
@@ -292,6 +364,7 @@ export function checkUnlocks(save: SaveData): string[] {
       (u.kind === 'lucasPartida' && save.bestRunLucas >= u.cantidad) ||
       (u.kind === 'maldicion20' && (save.totals.curse20 ?? 0) > 0) ||
       (u.kind === 'nivel' && (save.levelsWon ?? []).includes(u.nivel)) ||
+      (u.kind === 'coleccion' && PERSONAJES.every((p) => p.id === c.id || p.unlock.kind === 'coleccion' || save.characters.includes(p.id))) ||
       (u.kind === 'evolucion' && save.bestiary.evolutions.includes(EVOLUCIONES.find((e) => e.weapon === u.arma)?.id ?? '?'));
     if (ok) {
       save.characters.push(c.id);

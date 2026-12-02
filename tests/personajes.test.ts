@@ -16,10 +16,10 @@ const build = (id: string): Build => {
 };
 
 describe('personajes (los del documento)', () => {
-  it('hay veintiséis, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
-    expect(PERSONAJES).toHaveLength(26);
-    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(26);
-    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(26);
+  it('hay treinta y cuatro, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
+    expect(PERSONAJES).toHaveLength(34);
+    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(34);
+    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(34);
     for (const p of PERSONAJES) {
       expect(ARMAS.find((a) => a.id === p.startingWeapon), p.id).toBeDefined();
       expect(hasKey(p.nameKey), p.id).toBe(true);
@@ -48,7 +48,7 @@ describe('personajes (los del documento)', () => {
     expect(checkUnlocks(s).sort()).toEqual(['capibara', 'carpintero', 'chinchilla', 'gato', 'guanaco', 'huemul', 'puma', 'trauco', 'tucan']);
     s.levelsWon = [1, 2, 3, 5];
     s.bestiary.evolutions.push('tresMarias');
-    expect(checkUnlocks(s).sort()).toEqual(['condor', 'flamenco', 'jaguar', 'llama', 'pinguino', 'pudu']);
+    expect(checkUnlocks(s).sort()).toEqual(['chilla', 'condor', 'flamenco', 'jaguar', 'lechuza', 'llama', 'pinguino', 'pudu', 'quique']);
   });
 
   it('las pasivas del documento llegan a la partida', () => {
@@ -75,7 +75,8 @@ describe('personajes (los del documento)', () => {
     const d = build('huemul').stats();
     expect(d.projSpeedMult).toBeCloseTo(1.4);
     expect(d.durationMult).toBeCloseTo(1.4);
-    expect(d.speedMult).toBeCloseTo(0.6);
+    // 0,6 del personaje + 0,1 del nivel 1 (Norte Grande).
+    expect(d.speedMult).toBeCloseTo(0.7);
     const c = build('vizcacha').stats();
     expect(c.cooldownMult).toBeCloseTo(0.75);
     expect(c.damageMult).toBeCloseTo(0.65);

@@ -34,6 +34,8 @@ export function condicionTexto(u: UnlockCondition): string {
       return t('meta.condicion.maldicion20');
     case 'nivel':
       return t('meta.condicion.nivel', { n: u.nivel });
+    case 'coleccion':
+      return t('meta.condicion.coleccion');
     case 'evolucion': {
       const weapon = ARMAS.find((a) => a.id === u.arma);
       return t('meta.condicion.evolucion', { arma: weapon ? t(`${weapon.i18n}.nombre`) : u.arma });

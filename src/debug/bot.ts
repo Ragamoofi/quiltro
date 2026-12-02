@@ -317,6 +317,7 @@ export async function playRun(
       if (o.kind === 'evolution') s = 1000;
       else if (o.kind === 'heal') s = hpFrac < 0.5 ? 45 : 2;
       else if (o.kind === 'lucas') s = 1;
+      else if (o.kind === 'arcana') s = 900;
       else if (o.kind === 'weapon') {
         const owned = b.weapon(o.id);
         s = owned ? 30 + 4 * o.toLevel : b.slotWeapons.length < MAX_WEAPONS ? 28 : 0;

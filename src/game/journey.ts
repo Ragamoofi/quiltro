@@ -2,6 +2,7 @@ import type { Container } from 'pixi.js';
 import { kmAt, TEMBLOR_WINDOW_MIN } from '../data/balance.ts';
 import { ANTARTICA_BOSS_EVERY_MIN, JEFES } from '../data/jefes.ts';
 import { ZONAS, type ZoneDef } from '../data/zonas.ts';
+import { nivelDef, type NivelDef } from '../data/niveles.ts';
 import { NIVEL_MINUTOS } from '../data/oleadas.ts';
 import { t } from '../i18n/index.ts';
 import { Alicanto } from './bosses/alicanto.ts';
@@ -37,6 +38,8 @@ export class Journey {
   antartica = false;
   /** The document's stages: 30 minutes in one place, with the waves bringing the bosses. */
   level = false;
+  /** Which of the five levels (its place, road and bonuses). */
+  nivel: NivelDef = nivelDef(1);
   private readonly hooks: JourneyHooks;
   private bossSpawnedFor = -1;
   private deathT = -1;
@@ -64,7 +67,7 @@ export class Journey {
 
   /** Shows the first zone's banner. */
   begin(ctx: RunContext): void {
-    this.enterZone(0, ctx);
+    this.enterZone(this.level ? this.nivel.zoneIndex : 0, ctx);
   }
 
   /**
@@ -75,7 +78,7 @@ export class Journey {
   km(time: number): number {
     const z = this.zone;
     // A level covers its zone's road in its 30 minutes.
-    if (this.level) return Math.round((kmAt(z.endMin) - kmAt(z.startMin)) * Math.min(1, time / (NIVEL_MINUTOS * 60)) + kmAt(z.startMin));
+    if (this.level) return Math.round((this.nivel.hastaKm - this.nivel.desdeKm) * Math.min(1, time / (NIVEL_MINUTOS * 60)) + this.nivel.desdeKm);
     const zoneMinutes = Number.isFinite(z.endMin) ? z.endMin - z.startMin : Number.POSITIVE_INFINITY;
     const elapsed = Math.min(zoneMinutes, (time - this.zoneStart) / 60);
     return Math.round(kmAt(z.startMin + elapsed));
@@ -203,6 +206,7 @@ export class Journey {
     this.hooks.setTimeScale(1);
     ctx.progress.bosses++;
     ctx.stats.bossesBeaten.push(boss.def.id);
+    if (this.level && boss.def.id === this.nivel.jefe) ctx.stats.stageBossDown = true;
     // Rain of food and the golden box.
     // In a level a boss leaves only its box, as in the document.
     if (!this.level) ctx.food.dropValue(120 + 60 * ctx.progress.bosses, boss.x, boss.y, ctx, 50);

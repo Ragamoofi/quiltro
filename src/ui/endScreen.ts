@@ -15,7 +15,7 @@ export interface RunSummary {
   level: number;
   lucas: number;
   damageBy: Record<string, number>;
-  rewards?: RunRewards & { affordable?: string | null; newCharacterNames?: string[]; newPasajeName?: string | null };
+  rewards?: RunRewards & { affordable?: string | null; newCharacterNames?: string[]; newPasajeName?: string | null; newNivelName?: string | null };
 }
 
 const fmtTime = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -87,7 +87,7 @@ export class EndScreen {
       5,
     );
     if (dailyLabel) center(new PixelText(dailyLabel, { color: 'i', outline: 'k' }), 3);
-    center(new PixelText(`${formatNumber(s.km)} km · ${t('ui.llegasteA', { lugar: s.city })}`, { color: 'w', outline: 'k' }));
+    center(new PixelText(`${s.city} · ${formatNumber(s.km)} km`, { color: 'w', outline: 'k' }));
     if (s.rewards?.newRecord) center(new PixelText(t('ui.nuevoRecord'), { color: 'a', outline: 'k' }));
     center(
       new PixelText(`${t('ui.tiempo')} ${fmtTime(s.seconds)}   ${t('ui.enemigos')} ${formatNumber(s.kills)}   ${t('ui.nivel')} ${s.level}`, {
@@ -129,6 +129,7 @@ export class EndScreen {
       center(new PixelText(parts.join('  ·  '), { color: 'G', outline: 'k' }), 3);
       for (const name of rw.newCharacterNames ?? []) center(new PixelText(t('meta.nuevoPersonaje', { nombre: name }), { color: 's', outline: 'k' }), 3);
       if (rw.newPasajeName) center(new PixelText(t('pasajes.desbloqueado', { nombre: rw.newPasajeName }), { color: 'a', outline: 'k' }), 3);
+      if (rw.newNivelName) center(new PixelText(t('niveles.abierto', { nombre: rw.newNivelName }), { color: 'V', outline: 'k' }), 3);
       if (rw.affordable) center(new PixelText(t('ui.teAlcanza', { mejora: rw.affordable }), { color: 'V', outline: 'k' }), 3);
     }
     if (onContinue) center(new PixelText(t('zonasExtra.antarticaDesbloqueada'), { color: 'i', outline: 'k' }), 3);

@@ -32,6 +32,7 @@ export interface TripExtras {
   daily: boolean;
   noHitToSantiago: boolean;
   pasaje: number;
+  nivel: number;
 }
 
 export function runResult(ctx: RunContext, km: number, zones: string[], victory: boolean, earned: Iterable<string>, r: Reported, extras: TripExtras): RunResult {
@@ -60,7 +61,9 @@ export function runResult(ctx: RunContext, km: number, zones: string[], victory:
     weaponLevels: Object.fromEntries(ctx.build.slotWeapons.map((w) => [w.def.id, w.level])),
     healed: ctx.stats.healed || 0,
     curse20: ctx.stats.curse20,
-    levelWon: victory && ctx.time >= 1800 ? 1 : undefined,
+    nivel: extras.nivel,
+    hiper: ctx.stats.stageBossDown,
+    levelWon: victory && ctx.time >= 1800 ? extras.nivel : undefined,
     evolutions: EVOLUCIONES.filter((e) => ctx.build.evolved.has(e.weapon)).map((e) => e.id),
     daily: extras.daily,
     noHitToSantiago: extras.noHitToSantiago,

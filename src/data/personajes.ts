@@ -45,7 +45,9 @@ export type UnlockCondition =
   /** Finished this level (1 to 5). */
   | { readonly kind: 'nivel'; readonly nivel: number }
   /** Evolved this weapon. */
-  | { readonly kind: 'evolucion'; readonly arma: string };
+  | { readonly kind: 'evolucion'; readonly arma: string }
+  /** Has opened every other character. */
+  | { readonly kind: 'coleccion' };
 
 /** A bonus that grows with the character's level: `step` every `every` levels, up to `max` (absolute). */
 export interface CharacterGrowth {
@@ -117,6 +119,8 @@ export interface CharacterDef {
     readonly growth?: readonly CharacterGrowth[];
     /** One more life when the character reaches this level. */
     readonly extraReviveAt?: number;
+    /** More uses of Otra mano at the start. */
+    readonly extraRerolls?: number;
   };
 }
 
@@ -397,6 +401,25 @@ const NUEVOS: readonly CharacterDef[] = [
   viejo('chingue', { unlock: { kind: 'evolucion', arma: 'queltehues' }, startingWeapon: 'queltehues', mods: {} }),
 ];
 
+const NUEVOS2: readonly CharacterDef[] = [
+  // Reina Sigma
+  { id: 'cisne', nameKey: 'personajes.cisne', sprite: 'cisne', voice: { sound: 'graznido', pitch: 0.7 }, flies: true, unlock: { kind: 'coleccion' }, startingWeapon: 'sableDelRoto', mods: { damageMult: 0.05, speedMult: 1.05, areaMult: 1.05, pickupMult: 0.1 } },
+  // Zi'Appunta
+  { id: 'tricahue', nameKey: 'personajes.tricahue', sprite: 'tricahue', voice: { sound: 'chillido', pitch: 1.8 }, flies: true, unlock: { kind: 'evolucion', arma: 'perdigones' }, startingWeapon: 'perdigones', mods: { speedMult: 1.1, pickupMult: 0.25 } },
+  // Gran Alborotador
+  { id: 'huina', nameKey: 'personajes.huina', sprite: 'huina', voice: { sound: 'miau', pitch: 1.4 }, unlock: { kind: 'evolucion', arma: 'luzMala' }, startingWeapon: 'luzMala', mods: { speedMult: 1.2, greed: 0.3 } },
+  // Eeta Lunar
+  { id: 'lechuza', nameKey: 'personajes.lechuza', sprite: 'lechuza', voice: { sound: 'arrullo', pitch: 0.6 }, flies: true, unlock: { kind: 'nivel', nivel: 2 }, startingWeapon: 'cuecaHelada', mods: { armor: 2 } },
+  // Santa Ladonna
+  { id: 'quique', nameKey: 'personajes.quique', sprite: 'quique', voice: { sound: 'chillido', pitch: 0.7 }, unlock: { kind: 'nivel', nivel: 3 }, startingWeapon: 'lanzaDeToqui', mods: { cooldownMult: -0.7 } },
+  // Gazebo
+  { id: 'nandu', nameKey: 'personajes.nandu', sprite: 'nanduPj', voice: { sound: 'bramido', pitch: 1.5 }, unlock: { kind: 'nivel', nivel: 4 }, startingWeapon: 'pachamama', mods: { speedMult: 1.5 } },
+  // Chula-Reh
+  { id: 'coipo', nameKey: 'personajes.coipo', sprite: 'coipo', voice: { sound: 'chasquido', pitch: 1.4 }, unlock: { kind: 'evolucion', arma: 'piedraDeLaMachi' }, startingWeapon: 'piedraDeLaMachi', mods: { extraRerolls: 7 } },
+  // Tipo del espacio
+  { id: 'chilla', nameKey: 'personajes.chilla', sprite: 'chilla', voice: { sound: 'yip', pitch: 1.4 }, unlock: { kind: 'nivel', nivel: 5 }, startingWeapon: 'neon', mods: { speedMult: 1.4 } },
+];
+
 export const PERSONAJES: readonly CharacterDef[] = [
   // Antonio
   { id: 'quiltro', nameKey: 'personajes.quiltro', sprite: 'quiltro', unlock: { kind: 'inicio' }, startingWeapon: 'pandero', mods: { maxHp: 120, armor: 1, growth: [g('damageMult', 0.1, 10, 0.5)] } },
@@ -431,6 +454,7 @@ export const PERSONAJES: readonly CharacterDef[] = [
   // Gyorunton (secret)
   { id: 'llama', nameKey: 'personajes.llama', sprite: 'llamaPj', voice: { sound: 'zumbido' }, unlock: { kind: 'evolucion', arma: 'boleadora' }, startingWeapon: 'boleadora', mods: {} },
   ...NUEVOS,
+  ...NUEVOS2,
 ];
 
 /** The animals waiting for the document's other slots. */
