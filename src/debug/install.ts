@@ -78,6 +78,7 @@ export async function installDebug(env: DebugEnv): Promise<void> {
     c.enemies.spawn('zancudo', c.player.x + 120, c.player.y, c.time / 60, c, true);
   });
   debug.button('Partida', 'Caja', () => ctx().food.drop('caja', ctx().player.x + 30, ctx().player.y, ctx()));
+  debug.button('Partida', 'Reliquias', () => { const f = ctx().fair; if (f) f.choices = [0, 1, 2]; });
   debug.button('Partida', 'Temblor', () => ctx().food.drop('temblor', ctx().player.x + 30, ctx().player.y, ctx()));
   debug.button('Partida', 'Reiniciar', () => restart());
   debug.stat('Progreso', 'lucas / viajes', () => `${data.lucas} / ${data.totals.runs}`);
