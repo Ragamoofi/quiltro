@@ -3,7 +3,7 @@ import { ELITE, ENEMIGOS, GUARDIAN } from '../../data/enemigos.ts';
 import { ambienteAt, ZONAS } from '../../data/zonas.ts';
 import { MODO } from '../../data/modos.ts';
 import { nivelDef, type NivelDef } from '../../data/niveles.ts';
-import { NIVEL_MINUTOS, TOPE_TOTAL, type EventoOleada, type OleadaDef } from '../../data/oleadas.ts';
+import { NIVEL_MINUTOS, segundoDoc, TOPE_TOTAL, type EventoOleada, type OleadaDef } from '../../data/oleadas.ts';
 import { t } from '../../i18n/index.ts';
 import type { RunContext } from '../context.ts';
 import { IMPLEMENTED_ENEMIES } from '../entities/enemies.ts';
@@ -28,8 +28,8 @@ export class Spawner {
   waves = false;
   /** Infinito mode: no Pelada, the waves start over every 30 minutes, tougher each time. */
   infinito = false;
-  /** 30 / minutes of the trip: 1 normally, 1,5 in 20 minutes, 2 in 15. */
-  compresion = 1;
+  /** Minutes the trip lasts: the document's minutes are squeezed into them. */
+  duracion = 15;
   private cycle = 0;
   private base: { hp: number; damage: number; spawn: number } | null = null;
   /** The level being played (its waves and the look of its swarms and walls). */
@@ -132,7 +132,7 @@ export class Spawner {
    * events fall outside the waves (luck makes them rarer) and at 30:00 comes La Pelada.
    */
   private updateWaves(dt: number, ctx: RunContext, edge: number): void {
-    let minute = Math.floor((ctx.time * this.compresion) / 60);
+    let minute = Math.floor(segundoDoc(ctx.time, this.duracion) / 60);
     if (this.infinito) {
       const cycle = Math.floor(minute / NIVEL_MINUTOS);
       this.base ??= { hp: ctx.pasaje.hp, damage: ctx.pasaje.damage, spawn: ctx.pasaje.spawn };

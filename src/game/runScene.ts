@@ -48,7 +48,7 @@ import { ARMAS } from '../data/armas.ts';
 import { RASGOS } from '../data/rasgos.ts';
 import { MODO } from '../data/modos.ts';
 import { nivelDef } from '../data/niveles.ts';
-import { NIVEL_MINUTOS, PREMIO_META, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
+import { DURACION_NORMAL, NIVEL_MINUTOS, PREMIO_META, segundoDoc, segundoReal, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
 import { Clouds } from './systems/clouds.ts';
 import { EnemyShots } from './systems/enemyShots.ts';
@@ -170,7 +170,7 @@ export class RunScene implements Scene {
   /** An arcana is being chosen, and how many offers have already been made. */
   private arcanaPick = false;
   /** Minutes this trip lasts. */
-  private duracion = 30;
+  private duracion = DURACION_NORMAL;
   private arcanaIdx = 0;
   private ritmoLast = 0;
   private oscLast = 0;
@@ -265,6 +265,8 @@ export class RunScene implements Scene {
       fair: new FairChallenge(),
       stats: { kills: 0, food: 0, damageTaken: 0, damageBy: {}, damageFrom: {}, lastHit: '', killsBy: {}, bossesBeaten: [], temblorQuieto: false, chests: 0, healed: 0, curse20: false, stageBossDown: false },
       chestsBefore: opts.chestsBefore,
+      comp: NIVEL_MINUTOS / (lo.duracion ?? DURACION_NORMAL),
+      duracion: lo.duracion ?? DURACION_NORMAL,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
         // "Boca de oro": some of what falls turns into lucas.
@@ -469,8 +471,8 @@ export class RunScene implements Scene {
     this.spawner.nivel = this.journey.nivel;
     this.spawner.waves = true;
     this.spawner.infinito = this.opts.loadout.modo === 'infinito';
-    this.duracion = this.opts.loadout.duracion ?? NIVEL_MINUTOS;
-    this.spawner.compresion = NIVEL_MINUTOS / this.duracion;
+    this.duracion = this.opts.loadout.duracion ?? DURACION_NORMAL;
+    this.spawner.duracion = this.duracion;
     this.journey.duracion = this.duracion;
     if (this.opts.loadout.modo === 'acelerado') this.setTimeScale(1);
     this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
@@ -487,7 +489,7 @@ export class RunScene implements Scene {
       ctx.build.traits.splice(0, ctx.build.traits.length, ...saved.traits);
       saved.evolved.forEach(id => ctx.build.evolved.add(id));
       for (const a of saved.arcanas ?? []) ctx.build.arcanas.push(a);
-      this.arcanaIdx = ARCANA_AT.filter((s) => saved.time >= (s * this.duracion) / NIVEL_MINUTOS).length;
+      this.arcanaIdx = ARCANA_AT.filter((s) => saved.time >= segundoReal(s, this.duracion)).length;
       saved.banished.forEach(id => ctx.build.banished.add(id));
       for (const id of saved.relics) ctx.fair?.owned.add(id);
       ctx.build.level = ctx.progress.level;
@@ -647,7 +649,7 @@ export class RunScene implements Scene {
     this.journey.update(dt, real, ctx);
     if (this.mode === 'end') return;
     this.maybeOfferArcana();
-    if (ctx.time >= 1200 && !ctx.stats.curse20 && ctx.mods.curse >= 0.1 && !ctx.player.dead) ctx.stats.curse20 = true;
+    if (segundoDoc(ctx.time, ctx.duracion) >= 1200 && !ctx.stats.curse20 && ctx.mods.curse >= 0.1 && !ctx.player.dead) ctx.stats.curse20 = true;
     if (this.journey.level && !this.survived && ctx.time >= this.duracion * 60 && !ctx.player.dead) {
       this.survived = true;
       const prize = PREMIO_META + PREMIO_VIDA_SIN_USAR * this.revives;
@@ -779,7 +781,7 @@ export class RunScene implements Scene {
     }
     const lo = this.opts.loadout;
     if (this.mode !== 'playing' || this.pendingLevels > 0 || ctx.player.dead || this.arcanaIdx >= ARCANA_AT.length) return;
-    if (ctx.time < ((ARCANA_AT[this.arcanaIdx] as number) * this.duracion) / NIVEL_MINUTOS) return;
+    if (ctx.time < segundoReal(ARCANA_AT[this.arcanaIdx] as number, this.duracion)) return;
     this.arcanaIdx++;
     const pool = ARCANAS.filter((a) => (lo.arcanas ?? []).includes(a.id) && !ctx.build.arcanas.includes(a.id));
     if (pool.length === 0) return;

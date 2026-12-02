@@ -1,5 +1,6 @@
 import { rewardObjectives } from './objectives.ts';
 import { ARCANAS } from '../data/arcanas.ts';
+import { NIVEL_MINUTOS, segundoDoc } from '../data/oleadas.ts';
 import { nivelesAbiertos } from '../data/niveles.ts';
 import { pasajeAt } from '../data/pasajes.ts';
 import { FIRST_ZONE_BONUS_LUCAS, lucasForRun, upgradeCost } from '../data/balance.ts';
@@ -215,6 +216,8 @@ export interface RunResult {
   levelWon?: number | undefined;
   /** The boss of minute 25 was beaten (opens Hora punta on this level). */
   hiper?: boolean | undefined;
+  /** Minutes the trip lasted at most (15, 20 or 30). */
+  duracion?: number;
   /** Which level was played, for the "level N to open the next" rule. */
   nivel?: number;
   evolutions?: readonly string[];
@@ -256,13 +259,13 @@ export function applyRun(save: SaveData, r: RunResult): RunRewards {
   const bonus = metaBonus(save);
   const pasaje = pasajeAt(r.pasaje ?? 0);
   const chestsBefore = chestsOpened(save);
-  const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult + (r.greed ?? 0))) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
+  const runLucas = Math.floor(Math.floor(lucasForRun(r.km, r.kills, r.bosses, 1 + bonus.lucasMult + (r.greed ?? 0)) * (NIVEL_MINUTOS / (r.duracion ?? 30))) * pasaje.lucas) + Math.floor(r.lucasInRun * pasaje.lucas);
   // Arcanas open with level 50 on the character that carries them, or past minute 31 on a level.
   const arcanas = save.arcanas ?? (save.arcanas = []);
   for (const a of ARCANAS) {
     if (arcanas.includes(a.id)) continue;
     const u = a.unlock;
-    if ((u.kind === 'nivel50' && r.character === u.personaje && (r.level ?? 0) >= 50) || (u.kind === 'minuto31' && r.nivel === u.nivel && (r.seconds ?? 0) >= 1860)) arcanas.push(a.id);
+    if ((u.kind === 'nivel50' && r.character === u.personaje && (r.level ?? 0) >= 50) || (u.kind === 'minuto31' && r.nivel === u.nivel && segundoDoc(r.seconds ?? 0, r.duracion ?? 30) >= 1860)) arcanas.push(a.id);
   }
   const newZones = r.zones.filter((z) => !save.zonesReached.includes(z));
   const zoneBonus = newZones.length * FIRST_ZONE_BONUS_LUCAS;

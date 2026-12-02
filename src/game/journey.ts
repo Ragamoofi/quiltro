@@ -38,7 +38,7 @@ export class Journey {
   /** The document's stages: 30 minutes in one place, with the waves bringing the bosses. */
   level = false;
   /** Minutes the level lasts (the road is covered in that time). */
-  duracion = 30;
+  duracion = 15;
   /** Which of the five levels (its place, road and bonuses). */
   nivel: NivelDef = nivelDef(1);
   private readonly hooks: JourneyHooks;

@@ -325,10 +325,10 @@ export const ENEMIGOS_NIVELES: readonly EnemyDef[] = [...sant.enemigos, ...valpo
 
 export const NIVELES: readonly NivelDef[] = [
   { n: 1, i18n: 'niveles.1', zoneIndex: 0, desdeKm: 0, hastaKm: 1075, mov: 0.1, oro: 0, req: 0, oleadas: OLEADAS_NORTE, jefe: 'alicanto', enjambre: 'enjambreZancudos', fantasmas: 'enjambreChonchones', muro: 'florDesierto' },
-  { n: 2, i18n: 'niveles.2', zoneIndex: 1, desdeKm: 1075, hastaKm: 1600, mov: 0.25, oro: 0, req: 20, oleadas: sant.oleadas, jefe: 'taco', enjambre: 'sEnjambre', fantasmas: 'sEnjambre', muro: 'sMuro' },
-  { n: 3, i18n: 'niveles.3', zoneIndex: 1, desdeKm: 1600, hastaKm: 2150, mov: 0.25, oro: 0.2, req: 40, oleadas: valpo.oleadas, jefe: 'vColosal', enjambre: 'vEnjambre', fantasmas: 'vEnjambre', muro: 'vMuro' },
-  { n: 4, i18n: 'niveles.4', zoneIndex: 2, desdeKm: 2150, hastaKm: 3225, mov: 0.25, oro: 0.3, req: 60, oleadas: sur.oleadas, jefe: 'caleuche', enjambre: 'uEnjambre', fantasmas: 'uEnjambre', muro: 'uMuro' },
-  { n: 5, i18n: 'niveles.5', zoneIndex: 3, desdeKm: 3225, hastaKm: 4300, mov: 0.4, oro: 0.4, req: 80, oleadas: pata.oleadas, jefe: 'caiCai', enjambre: 'pEnjambre', fantasmas: 'pEnjambre', muro: 'pMuro' },
+  { n: 2, i18n: 'niveles.2', zoneIndex: 1, desdeKm: 1075, hastaKm: 1600, mov: 0.25, oro: 0, req: 15, oleadas: sant.oleadas, jefe: 'taco', enjambre: 'sEnjambre', fantasmas: 'sEnjambre', muro: 'sMuro' },
+  { n: 3, i18n: 'niveles.3', zoneIndex: 1, desdeKm: 1600, hastaKm: 2150, mov: 0.25, oro: 0.2, req: 30, oleadas: valpo.oleadas, jefe: 'vColosal', enjambre: 'vEnjambre', fantasmas: 'vEnjambre', muro: 'vMuro' },
+  { n: 4, i18n: 'niveles.4', zoneIndex: 2, desdeKm: 2150, hastaKm: 3225, mov: 0.25, oro: 0.3, req: 45, oleadas: sur.oleadas, jefe: 'caleuche', enjambre: 'uEnjambre', fantasmas: 'uEnjambre', muro: 'uMuro' },
+  { n: 5, i18n: 'niveles.5', zoneIndex: 3, desdeKm: 3225, hastaKm: 4300, mov: 0.4, oro: 0.4, req: 60, oleadas: pata.oleadas, jefe: 'caiCai', enjambre: 'pEnjambre', fantasmas: 'pEnjambre', muro: 'pMuro' },
 ];
 
 export function nivelDef(n: number): NivelDef {

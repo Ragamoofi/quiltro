@@ -7,7 +7,38 @@ import type { EnemyDef } from './enemigos.ts';
 
 export const NIVEL_MINUTOS = 30;
 /** The trip can be played at the document's 30 minutes or squeezed into 20 or 15 (the same waves, faster). */
-export const DURACIONES = [30, 20, 15] as const;
+export const DURACIONES = [15, 20, 30] as const;
+/** The standard trip: 15 minutes (the document's 30-minute tables squeezed into half the time). */
+export const DURACION_NORMAL = 15;
+/** How much of the compression goes into experience: xp × comp^this (0 = none, 1 = all of it). */
+export const XP_COMP_EXP = 0;
+
+/**
+ * The document's tables run in 30 minutes. In a shorter trip they are squeezed, but the first six
+ * document minutes (the build is still being born) are stretched so the opening is not rushed:
+ * `segundoDoc` turns real seconds of the trip into seconds of the document's clock, and
+ * `segundoReal` is its inverse.
+ */
+const RAMPA_DOC = 6 * 60;
+const estiramiento = (dur: number): number => 1 + 0.35 * (NIVEL_MINUTOS / dur - 1);
+
+export function segundoDoc(real: number, dur: number): number {
+  const k = NIVEL_MINUTOS / dur;
+  const rampaReal = (RAMPA_DOC / k) * estiramiento(dur);
+  if (real <= rampaReal) return (real * k) / estiramiento(dur);
+  const restoReal = dur * 60 - rampaReal;
+  const restoDoc = NIVEL_MINUTOS * 60 - RAMPA_DOC;
+  return RAMPA_DOC + ((real - rampaReal) * restoDoc) / restoReal;
+}
+
+export function segundoReal(doc: number, dur: number): number {
+  const k = NIVEL_MINUTOS / dur;
+  const rampaReal = (RAMPA_DOC / k) * estiramiento(dur);
+  if (doc <= RAMPA_DOC) return (doc * estiramiento(dur)) / k;
+  const restoReal = dur * 60 - rampaReal;
+  const restoDoc = NIVEL_MINUTOS * 60 - RAMPA_DOC;
+  return rampaReal + ((doc - RAMPA_DOC) * restoReal) / restoDoc;
+}
 /** Document speed (100 = reference) to our speed units. */
 const VEL = 0.8;
 /** Fixed-direction swarms: the document says 700, unreadable on our screen. */

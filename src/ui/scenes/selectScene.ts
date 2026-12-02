@@ -83,8 +83,8 @@ export class SelectScene implements Scene {
   }
 
   private cycleDuracion(): void {
-    const i = DURACIONES.indexOf((this.data.duracion ?? 30) as 30);
-    this.data.duracion = DURACIONES[(i + 1) % DURACIONES.length] ?? 30;
+    const i = Math.max(0, DURACIONES.indexOf((this.data.duracion ?? 15) as 15));
+    this.data.duracion = DURACIONES[(i + 1) % DURACIONES.length] ?? 15;
     this.hooks.save();
     this.sfx.play('carga', { pitch: 1.3 });
     this.build();
@@ -218,7 +218,7 @@ export class SelectScene implements Scene {
       below += hint.height + 6;
     }
     // How long the trip lasts: the document's 30 minutes, or a shorter one.
-    const dur = new Button(t('niveles.duracion', { n: this.data.duracion ?? 30 }), portrait ? w - 28 : pw, 18, () => this.cycleDuracion(), 'b', 'w');
+    const dur = new Button(t('niveles.duracion', { n: this.data.duracion ?? 15 }), portrait ? w - 28 : pw, 18, () => this.cycleDuracion(), 'b', 'w');
     dur.position.set(px0, below);
     this.root.addChild(dur);
     below += 24;

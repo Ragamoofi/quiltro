@@ -1,4 +1,5 @@
 import { Container, Sprite } from 'pixi.js';
+import { XP_COMP_EXP } from '../../data/oleadas.ts';
 import { anim, frameAt, type Anim } from '../../art/assets.ts';
 import { FOOD, PICKUPS, px , wallGrowth } from '../../data/balance.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
@@ -186,7 +187,7 @@ export class Food {
         ctx.player.heal(whole, ctx);
       }
     }
-    ctx.progress.xp += p.xp * (ctx.mods.xpMult + wallGrowth(ctx.progress.level));
+    ctx.progress.xp += p.xp * (ctx.mods.xpMult + wallGrowth(ctx.progress.level)) * ctx.comp ** XP_COMP_EXP;
     ctx.sfx.pickup();
     ctx.particles.burst(ctx.rng, p.x, p.y, 3, ['y', 'W', 'a'], 30, 0.2);
   }
