@@ -54,16 +54,17 @@ export class Decor {
 
   /** Fase 10.6: Santiago is a busy market street, the rest of the Centro keeps the old props. */
   setEnv(id: string): void {
+    // Only the chunks born from now on (outside the screen) use the new environment: rebuilding the
+    // visible ones made a whole new set of props pop in at once.
     if (id === this.env) return;
     this.env = id;
-    this.clearChunks();
   }
 
   /** The ground prop of the city that is near (null: none); redraws the props around the view. */
   setCityProp(sprite: string | null): void {
+    // Same as setEnv: the city's prop starts to appear outside the view and walks in with the camera.
     if (sprite === this.cityProp) return;
     this.cityProp = sprite;
-    this.clearChunks();
   }
 
   private clearChunks(): void {
@@ -162,10 +163,11 @@ export class Decor {
   /** Keeps chunks around the view alive and draws the cables. */
   update(dt: number, originX: number, originY: number, viewW: number, viewH: number): void {
     this.time += dt;
-    const cx0 = Math.floor((originX - CHUNK) / CHUNK);
-    const cx1 = Math.floor((originX + viewW + CHUNK) / CHUNK);
-    const cy0 = Math.floor((originY - CHUNK / 2) / CHUNK);
-    const cy1 = Math.floor((originY + viewH + CHUNK) / CHUNK);
+    // Props are born well outside the screen: tall ones (towers, cacti) reach far above their chunk.
+    const cx0 = Math.floor((originX - CHUNK * 2) / CHUNK);
+    const cx1 = Math.floor((originX + viewW + CHUNK * 2) / CHUNK);
+    const cy0 = Math.floor((originY - CHUNK * 2) / CHUNK);
+    const cy1 = Math.floor((originY + viewH + CHUNK * 2) / CHUNK);
     const keep = new Set<string>();
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {

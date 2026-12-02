@@ -106,6 +106,7 @@ export class Hud {
     boss: { name: string; ratio: number; intro: number } | null = null,
     pointer: { x: number; y: number; angle: number } | null = null,
     extra: { km: number; antartica: boolean; touch: boolean; holding: boolean } | null = null,
+    flechas: readonly { x: number; y: number; angle: number; color: string; near: number }[] = [],
   ): void {
     const g = this.g;
     g.clear();
@@ -133,6 +134,19 @@ export class Hud {
       g.poly([Math.round(tip.x), Math.round(tip.y), Math.round(l.x), Math.round(l.y), Math.round(r.x), Math.round(r.y)])
         .fill(C('a'))
         .stroke({ width: 1, color: C('k') });
+    }
+
+    // Arrows toward chests (and a healing mote when hurt) that are out of view: bigger when closer, pulsing.
+    for (const f of flechas) {
+      const pulse = 0.8 + 0.2 * Math.sin(s.seconds * 6);
+      const size = Math.round((8 + f.near * 5) * pulse);
+      const tip = { x: f.x + Math.cos(f.angle) * size, y: f.y + Math.sin(f.angle) * size };
+      const l = { x: f.x + Math.cos(f.angle + 2.4) * size, y: f.y + Math.sin(f.angle + 2.4) * size };
+      const r = { x: f.x + Math.cos(f.angle - 2.4) * size, y: f.y + Math.sin(f.angle - 2.4) * size };
+      const pts = [Math.round(tip.x), Math.round(tip.y), Math.round(l.x), Math.round(l.y), Math.round(r.x), Math.round(r.y)];
+      g.poly(pts).fill(C('k')).stroke({ width: 3, color: C('k') });
+      g.poly(pts).fill(C(f.color)).stroke({ width: 1, color: C('k') });
+      g.circle(Math.round(f.x - Math.cos(f.angle) * 2), Math.round(f.y - Math.sin(f.angle) * 2), 2).fill(C('W'));
     }
 
     // Boss bar along the bottom; it fills up during the 2 s intro.

@@ -82,17 +82,17 @@ const ESQUELETO = outlined(
 const ROCAS = outlined(
   new Pix(26, 15)
     .rows(0, 0, [
-      '......nnn.................',
-      '....nnnooo.........nn.....',
-      '..nnnooooOO.......nooO....',
-      '.nnoooooooOd.....nooooOd..',
-      '.noooooooOOdd...nooooOOOd.',
-      'noooooOOOOOOd..noooOOOOOd.',
-      'nooooOOOOOOOdd.oooOOOOOOdd',
-      'ooooOOOOOOOddd.ooOOOOOOddd',
-      'oOOOOOOOOddddOOOOOOOOdddd.',
-      '.OOOOOOdddddOOOOOOOOddd...',
-      '..dddddddddddddddddddd....',
+      '......GGG.................',
+      '....GGGggg.........GG.....',
+      '..GGGggggKK.......GggK....',
+      '.GGgggggggKk.....GggggKk..',
+      '.GgggggggKKkk...GggggKKKk.',
+      'GgggggKKKKKKk..GgggKKKKKk.',
+      'GggggKKKKKKKkk.gggKKKKKKkk',
+      'ggggKKKKKKKkkk.ggKKKKKKkkk',
+      'gKKKKKKKKkkkkKKKKKKKKkkkk.',
+      '.KKKKKKkkkkkKKKKKKKKkkk...',
+      '..kkkkkkkkkkkkkkkkkkkk....',
     ])
     .frame(),
 );

@@ -1188,7 +1188,36 @@ export class RunScene implements Scene {
         touch: this.opts.mobile && this.mode === 'playing',
         holding: this.input.touchHolding || (this.opts.loadout.settings.holdMode === 'alternar' && p.holding),
       },
+      this.mode === 'playing' ? this.flechas(origin.x, origin.y) : [],
     );
+  }
+
+  /**
+   * Arrows on the edge of the screen toward the chests lying around (and a healing mote when hurt) that are
+   * out of view, so nobody loses one. The nearest few, the closer bigger.
+   */
+  private flechas(ox: number, oy: number): { x: number; y: number; angle: number; color: string; near: number }[] {
+    const ctx = this.ctx;
+    const p = ctx.player;
+    const hurt = p.hp / p.maxHp < 0.6;
+    const cx = this.viewW / 2;
+    const cy = this.viewH / 2;
+    const out: { x: number; y: number; angle: number; color: string; near: number; d: number }[] = [];
+    for (const b of ctx.food.beacons()) {
+      if (b.kind === 'mote' && !hurt) continue;
+      const sx = b.x - ox;
+      const sy = b.y - oy;
+      if (sx > 6 && sx < this.viewW - 6 && sy > 6 && sy < this.viewH - 6) continue;
+      const d = Math.hypot(b.x - p.x, b.y - p.y);
+      const angle = Math.atan2(sy - cy, sx - cx);
+      // Stay clear of the corners where the HUD lives.
+      const mx = 56;
+      const my = 36;
+      const k = Math.min((cx - mx) / Math.abs(Math.cos(angle) || 1e-6), (cy - my) / Math.abs(Math.sin(angle) || 1e-6));
+      out.push({ x: cx + Math.cos(angle) * k, y: cy + Math.sin(angle) * k, angle, color: b.kind === 'mote' ? 'v' : b.kind === 'cajaDorada' ? 'y' : 'a', near: Math.max(0, Math.min(1, 1 - d / 900)), d });
+    }
+    out.sort((a, b) => a.d - b.d);
+    return out.slice(0, 5);
   }
 
   /** Screen-edge arrow toward the secret island while it is off screen. */
