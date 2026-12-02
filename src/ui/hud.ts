@@ -1,5 +1,7 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { anim } from '../art/assets.ts';
+import { MAX_WEAPONS } from '../data/armas.ts';
+import { MAX_TRAITS } from '../data/rasgos.ts';
 import type { Build } from '../game/build.ts';
 import { PILARES, PILLAR_POINTS, pillarTier } from '../data/pilares.ts';
 import { formatNumber, t } from '../i18n/index.ts';
@@ -79,8 +81,8 @@ export class Hud {
       this.lucasText,
       this.foodText,
       this.foodIcon,
-      this.icons,
       this.iconDots,
+      this.icons,
       this.pause,
       this.bossName,
     );
@@ -224,25 +226,45 @@ export class Hud {
     });
   }
 
-  /** Bottom-left: weapons then traits, each with level dots. Rebuilt only on change. */
+  /**
+   * Left side, under the health bar: two tidy columns of slots, weapons on the left and passives on
+   * the right. Each slot is a small framed square with the icon and the level in the corner; a gold
+   * frame and a star mean the weapon evolved, and empty slots show what room is left.
+   * Rebuilt only when something changes.
+   */
   private renderBuild(build: Build): void {
-    const items = [
-      ...build.weapons.map((wp) => ({ id: wp.def.id, level: wp.level, max: wp.def.maxLevel })),
-      ...build.traits.map((tr) => ({ id: tr.def.id, level: tr.level, max: tr.def.maxLevel })),
-    ];
-    const key = items.map((i) => `${i.id}${i.level}`).join();
+    const weapons = build.weapons.map((wp) => ({ id: wp.def.id, level: wp.level, max: wp.def.maxLevel, evolved: build.evolved.has(wp.def.id) }));
+    const traits = build.traits.map((tr) => ({ id: tr.def.id, level: tr.level, max: tr.def.maxLevel, evolved: false }));
+    const key = [...weapons, ...traits].map((i) => `${i.id}${i.level}${i.evolved ? 'e' : ''}`).join();
     if (key === this.buildKey) return;
     this.buildKey = key;
     this.icons.removeChildren().forEach((c) => c.destroy());
     const d = this.iconDots;
     d.clear();
-    const y = this.height - 22;
-    items.forEach((it, i) => {
-      const x = 3 + i * 18;
-      const s = new Sprite(anim('icono', it.id).textures[0]);
-      s.position.set(x, y);
-      this.icons.addChild(s);
-      for (let k = 0; k < it.max; k++) d.rect(x + 1 + k * 3, y + 17, 2, 2).fill(C(k < it.level ? 'a' : 'K'));
-    });
+    const SLOT = 21;
+    const top = 40;
+    const slot = (col: number, row: number, it: { id: string; level: number; max: number; evolved: boolean } | null): void => {
+      const x = 3 + col * (SLOT + 2);
+      const y = top + row * (SLOT + 2);
+      // Frame: ink outline, dark fill; gold for an evolved weapon, lavender otherwise, dashed when empty.
+      d.rect(x, y, SLOT, SLOT).fill(C('k'));
+      d.rect(x + 1, y + 1, SLOT - 2, SLOT - 2).fill(C(it ? (it.evolved ? 'A' : 'g') : 'K'));
+      d.rect(x + 2, y + 2, SLOT - 4, SLOT - 4).fill(C(it ? 'K' : 'k'));
+      if (!it) return;
+      const sp = new Sprite(anim('icono', it.id).textures[0]);
+      sp.position.set(x + 2, y + 2);
+      this.icons.addChild(sp);
+      const maxed = it.level >= it.max;
+      const tag = new PixelText(maxed ? '*' : String(it.level), { color: maxed || it.evolved ? 'a' : 'w', outline: 'k' });
+      tag.position.set(x + SLOT - tag.width - 1, y + SLOT - tag.height - 1);
+      this.icons.addChild(tag);
+      if (it.evolved) {
+        // A little gold star on the top right corner.
+        d.rect(x + SLOT - 5, y + 1, 4, 4).fill(C('k'));
+        d.rect(x + SLOT - 4, y + 2, 2, 2).fill(C('a'));
+      }
+    };
+    for (let i = 0; i < MAX_WEAPONS + 1; i++) slot(0, i, weapons[i] ?? null);
+    for (let i = 0; i < MAX_TRAITS; i++) slot(1, i, traits[i] ?? null);
   }
 }
