@@ -14,6 +14,10 @@
     "lema": "Un quiltro. 4.300 km de Chile. Puro aguante."
   },
   "ui": {
+    "ritmoComida": "¡Lluvia de sopaipillas!",
+    "ritmoComidaSub": "Junta todo lo que puedas",
+    "ritmoViento": "¡Viento a favor!",
+    "ritmoVientoSub": "Corres más rápido por 20 segundos",
     "superacion": "Más allá del tope",
     "cofreLucas": "+{n} lucas",
     "pelada": "¡Llegó La Pelada!",
