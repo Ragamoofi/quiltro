@@ -160,6 +160,7 @@ export class Spawner {
         if (this.atEdge(ctx, id, edge, true)) ctx.sfx.play('elite');
       }
       if (wave.stageBoss) this.onStageBoss(wave.stageBoss.id, wave.stageBoss.hpPerLevel);
+      this.pacing(ctx, wave, minute);
     }
 
     const curse = 1 + ctx.mods.curse;
@@ -181,6 +182,34 @@ export class Spawner {
       for (const ev of wave.events) {
         if (ctx.rngDirector.chance(Math.min(1, 1 / Math.max(0.1, ctx.mods.luck)))) this.event(ctx, ev, edge);
       }
+    }
+  }
+
+  /**
+   * Breathers and surprises so thirty minutes never feel the same: every third minute, in turn, a rain
+   * of sopaipillas, a tailwind or a ring of enemies closing in.
+   */
+  private pacing(ctx: RunContext, wave: OleadaDef, minute: number): void {
+    if (minute < 2 || minute % 3 !== 2) return;
+    const p = ctx.player;
+    const kind = (Math.floor((minute - 2) / 3) + this.nivel.n) % 3;
+    if (kind === 0) {
+      ctx.food.dropValue(40 + ctx.progress.level * 3, p.x, p.y, ctx, 130);
+      ctx.banner(t('ui.ritmoComida'), 'a', t('ui.ritmoComidaSub'));
+      ctx.sfx.play('cargaLista', { pitch: 1.2 });
+    } else if (kind === 1) {
+      p.hasteT = Math.max(p.hasteT, 20);
+      p.hasteAmount = Math.max(p.hasteAmount, 0.35);
+      ctx.banner(t('ui.ritmoViento'), 'a', t('ui.ritmoVientoSub'));
+      ctx.sfx.play('aleteo');
+    } else {
+      const n = 22;
+      for (let i = 0; i < n && ctx.enemies.activeCount < TOPE_TOTAL; i++) {
+        const a = (i / n) * Math.PI * 2;
+        ctx.enemies.spawn(wave.enemies[i % wave.enemies.length] as string, p.x + Math.cos(a) * 150, p.y + Math.sin(a) * 115, 0, ctx);
+      }
+      ctx.banner(t('ui.rodeado'), 'r');
+      ctx.sfx.play('alarma');
     }
   }
 

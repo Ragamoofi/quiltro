@@ -21,6 +21,8 @@ export interface HudState {
   lucas: number;
   /** Food picked up this trip. */
   food: number;
+  /** Seconds the level lasts (0 = no limit): the centre then shows the time left, not the kilometres. */
+  limit?: number;
 }
 
 /**
@@ -171,7 +173,8 @@ export class Hud {
     }
 
     // Km and city, centre top.
-    this.kmText.text = `${formatNumber(s.km)} KM`;
+    const left = s.limit ? Math.max(0, s.limit - s.seconds) : -1;
+    this.kmText.text = left >= 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : `${formatNumber(s.km)} KM`;
     this.kmText.position.set(Math.round((w - this.kmText.width) / 2), 7);
     this.cityText.text = s.city;
     this.cityText.position.set(Math.round((w - this.cityText.width) / 2), 7 + this.kmText.height + 1);
