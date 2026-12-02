@@ -6,6 +6,8 @@
 import type { EnemyDef } from './enemigos.ts';
 
 export const NIVEL_MINUTOS = 30;
+/** The trip can be played at the document's 30 minutes or squeezed into 20 or 15 (the same waves, faster). */
+export const DURACIONES = [30, 20, 15] as const;
 /** Document speed (100 = reference) to our speed units. */
 const VEL = 0.8;
 /** Fixed-direction swarms: the document says 700, unreadable on our screen. */
