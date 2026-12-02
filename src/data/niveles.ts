@@ -32,7 +32,7 @@ const perLevel = { hpPerLevel: true } as const;
 /** Tinting the reused drawings made vehicles look like blue saucers: off. */
 const COLOREAR_REUSOS = false;
 /** Drawings made for these enemies: they keep their own colours. */
-const NUEVOS_DIBUJOS = new Set(['brujo', 'anima', 'toro', 'pillo', 'tabano', 'huillin', 'marinero']);
+const NUEVOS_DIBUJOS = new Set(['brujo', 'anima', 'toro', 'pillo', 'tabano', 'huillin', 'marinero', 'perro', 'gallo', 'jaiba', 'zorroEnemigo', 'huemulEnemigo', 'pinguinoEnemigo']);
 const swarm = { behavior: 'recto', speed: 300 } as const;
 
 /** The four kinds of boss every level has: shining (×10 life per level), plated, big and huge. */
@@ -84,7 +84,7 @@ const sant = nivel(
     Fantasma: ['anima', 10, 5, 200, 0, 1.5],
     Bus: ['micro', 150, 10, 100, 0.3, 2.5],
     Chonchon: ['chonchon', 500, 20, 200, 1.5, 3],
-    Perro: ['rata', 180, 8, 150, 1, 2.5],
+    Perro: ['perro', 180, 8, 150, 1, 2.5],
   },
   [
     'Paloma|50|3|Lum',
@@ -133,13 +133,13 @@ const valpo = nivel(
     Toro: ['toro', 250, 10, 130, 0.5, 2.75],
     ToroVeloz: ['toro', 250, 10, 280, 0.5, 2.75],
     Ninja: ['pillo', 150, 8, 200, 1, 2.5],
-    Meloncillo: ['loboMarino', 300, 11, 100, 0, 3],
+    Meloncillo: ['jaiba', 300, 11, 100, 0, 3],
     GaviotaG: ['gaviota', 150, 8, 100, 1, 2.5],
     Hacha: ['micro', 300, 15, 140, 0, 2.5],
     Lanza: ['colectivo', 300, 15, 160, 1, 3],
     Golem: ['micro', 700, 20, 140, 0, 3],
-    Gallo: ['chonchon', 700, 15, 140, 0, 3],
-    Diablo: ['loboMarino', 150, 10, 100, 0, 1.75],
+    Gallo: ['gallo', 700, 15, 140, 0, 3],
+    Diablo: ['jaiba', 150, 10, 100, 0, 1.75],
     Pillo: ['pillo', 15, 10, 100, 1, 2],
     Cabo: ['micro', 700, 20, 140, 0, 3],
   },
@@ -242,15 +242,15 @@ const pata = nivel(
   {
     Angel: ['tempanito', 5, 4, 140, 1, 1],
     Aprendiz: ['chingue', 5, 5, 140, 1, 1],
-    Tetra: ['chingue', 70, 8, 100, 1, 2.5],
-    Tetra2: ['chingue', 150, 8, 200, 1, 3],
-    Succubo: ['puma', 250, 10, 130, 0.5, 2.75],
+    Tetra: ['pinguinoEnemigo', 70, 8, 100, 1, 2.5],
+    Tetra2: ['pinguinoEnemigo', 150, 8, 200, 1, 3],
+    Succubo: ['zorroEnemigo', 250, 10, 130, 0.5, 2.75],
     Llama: ['guanaco', 150, 8, 120, 1, 3],
     Caballero: ['guanaco', 150, 10, 120, 0, 1.75],
     Cobre: ['tempano', 300, 11, 100, 0, 3],
     Oro: ['guanaco', 300, 15, 140, 0, 2.5],
-    Sacerdote: ['puma', 250, 10, 140, 0.5, 2.75],
-    Bestia: ['puma', 300, 15, 160, 1, 3],
+    Sacerdote: ['zorroEnemigo', 250, 10, 140, 0.5, 2.75],
+    Bestia: ['huemulEnemigo', 300, 15, 160, 1, 3],
     Archi: ['tempano', 700, 20, 140, 0, 3],
     Querubin: ['tempano', 300, 11, 100, 0, 3],
     Bello: ['puma', 250, 10, 280, 0.5, 2.75],
