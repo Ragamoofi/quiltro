@@ -40,6 +40,7 @@ export interface Piece {
   vy: number;
   t: number;
   pulled: boolean;
+  age: number;
   sprite: Sprite;
 }
 
@@ -69,7 +70,7 @@ export class Food {
       sprite.anchor.set(0.5);
       sprite.visible = false;
       this.root.addChild(sprite);
-      this.pool.push({ active: false, kind: 'sopaipilla', xp: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, t: 0, pulled: false, sprite });
+      this.pool.push({ active: false, kind: 'sopaipilla', xp: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, t: 0, pulled: false, age: 0, sprite });
     }
   }
 
@@ -123,6 +124,7 @@ export class Food {
     p.vy = Math.sin(a) * pop;
     p.t = ctx.rng.range(0, 1);
     p.pulled = false;
+    p.age = 0;
     p.sprite.visible = true;
     p.sprite.zIndex = xp > 0 ? 0 : 1;
     if (xp > 0) this.foodCount++;
@@ -137,6 +139,7 @@ export class Food {
       p.prevX = p.x;
       p.prevY = p.y;
       p.t += dt;
+      p.age += dt;
       const dx = pl.x - p.x;
       const dy = pl.y - 8 - p.y;
       const d = Math.hypot(dx, dy);
@@ -286,6 +289,10 @@ export class Food {
       if (tex) p.sprite.texture = tex;
       // Items bob 1 px so they read as "pick me up".
       const bob = p.xp === 0 ? (Math.floor(p.t * 3) % 2 === 0 ? -1 : 0) : 0;
+      // Chests and motes grow in with a little overshoot instead of appearing at once.
+      const grow = p.xp === 0 && p.age < 0.3 ? Math.min(1, p.age / 0.22) * (1 + Math.sin(Math.min(1, p.age / 0.3) * Math.PI) * 0.25) : 1;
+      p.sprite.scale.set(grow);
+      p.sprite.alpha = Math.min(1, 0.2 + p.age / 0.2);
       p.sprite.position.set(
         Math.round(p.prevX + (p.x - p.prevX) * alpha),
         Math.round(p.prevY + (p.y - p.prevY) * alpha) + bob,

@@ -293,7 +293,7 @@ export class Spawner {
     const kind = [...pool].sort((a, b) => this.weight(b) - this.weight(a))[0] ?? 'zancudo';
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
-      const e = ctx.enemies.spawn(kind, p.x + Math.cos(a) * 140, p.y - 8 + Math.sin(a) * 105, minutes, ctx);
+      const e = ctx.enemies.spawn(kind, p.x + Math.cos(a) * 280, p.y - 8 + Math.sin(a) * 170, minutes, ctx);
       if (e) e.harmless = harmless;
     }
   }

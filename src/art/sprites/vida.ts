@@ -45,13 +45,24 @@ const puestoToldo = (): Frame => {
 
 // ---- Carro de comida con sombrilla azul y vapor ----
 const puestoComida = (): Frame => {
-  const p = new Pix(24, 28);
-  p.rect(11, 6, 2, 16, 'd');
-  p.ellipse(12, 6, 11, 4.5, 'b').rect(1, 6, 22, 1, 'w').rect(5, 3, 2, 3, 'w').rect(11, 2, 2, 4, 'w').rect(17, 3, 2, 3, 'w');
-  p.rect(2, 16, 20, 7, 'T').rect(2, 16, 20, 1, 't').rect(4, 18, 6, 3, 'W').rect(14, 18, 6, 3, 'y');
-  p.rect(1, 23, 22, 1, 'K').disc(6, 25.5, 2.5, 'k').disc(18, 25.5, 2.5, 'k').set(6, 25, 'g').set(18, 25, 'g');
-  // Steam rising from the pot.
-  p.rows(14, 10, ['.W.', 'W..', '.W.', '..W']);
+  const p = new Pix(28, 30);
+  // Striped awning (red and white) held by two posts.
+  p.rect(3, 7, 1, 17, 'd').rect(24, 7, 1, 17, 'd');
+  p.rect(1, 3, 26, 5, 'r');
+  for (let x = 1; x < 27; x += 4) p.rect(x, 3, 2, 5, 'W');
+  p.rect(1, 7, 26, 1, 'R').rect(2, 2, 24, 1, 'r');
+  // Scalloped fringe under the awning.
+  for (let x = 1; x < 27; x += 2) p.set(x, 8, x % 4 === 1 ? 'W' : 'r');
+  // Steam from the pot and a hanging lamp.
+  p.rows(12, 9, ['.W.', 'W..', '.W.', '..W']).set(21, 9, 'y').set(21, 10, 'y');
+  // Counter: wood front, bright top, pot, plates and a fruit pile.
+  p.rect(2, 17, 24, 8, 'T').rect(2, 17, 24, 1, 't').rect(2, 24, 24, 1, 'd');
+  p.rect(10, 13, 7, 4, 'G').rect(10, 13, 7, 1, 'g').rect(9, 14, 1, 2, 'k').rect(17, 14, 1, 2, 'k');
+  p.rect(4, 15, 4, 2, 'W').rect(19, 15, 2, 2, 'r').rect(21, 14, 2, 3, 'y').rect(23, 15, 2, 2, 'v');
+  // Price board and the cook's apron.
+  p.rect(5, 19, 8, 4, 'W').rect(6, 20, 6, 1, 'k').rect(6, 22, 4, 1, 'k').rect(16, 19, 8, 4, 'y').rect(17, 20, 6, 1, 'a');
+  // Two small wheels so it reads as a street cart.
+  p.disc(7, 27.5, 2.5, 'k').disc(21, 27.5, 2.5, 'k').set(7, 27, 'g').set(21, 27, 'g');
   return outlined(p.frame());
 };
 

@@ -872,6 +872,10 @@ export class Enemies {
       e.sprite.tint = e.flash > 0 ? 0xffffff : (e.def.tint ?? 0xffffff);
       // Warning blink before a charge or dive.
       e.sprite.visible = e.state !== 'aviso' || Math.floor(e.t * 20) % 2 === 0;
+      // Anything that appears inside the view (rings, splits, ghosts) fades in instead of popping.
+      const fade = Math.min(1, 0.25 + e.t / 0.4);
+      e.sprite.alpha = fade;
+      e.shadow.alpha = fade;
       e.sprite.position.set(x, y);
       e.sprite.zIndex = y + e.look.hover;
       e.shadow.position.set(x, y + e.look.hover);
