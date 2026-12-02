@@ -29,6 +29,8 @@ export interface NivelDef {
 }
 
 const perLevel = { hpPerLevel: true } as const;
+/** Drawings made for these enemies: they keep their own colours. */
+const NUEVOS_DIBUJOS = new Set(['brujo', 'anima', 'toro', 'pillo', 'tabano', 'huillin', 'marinero']);
 const swarm = { behavior: 'recto', speed: 300 } as const;
 
 /** The four kinds of boss every level has: shining (×10 life per level), plated, big and huge. */
@@ -49,7 +51,7 @@ function nivel(
   tint: number,
 ): { enemigos: EnemyDef[]; oleadas: OleadaDef[] } {
   const enemigos: EnemyDef[] = [];
-  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp, { tint }));
+  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp, NUEVOS_DIBUJOS.has(look) ? {} : { tint }));
   const lista = (s: string): string[] => (s === '-' ? [] : s.split(',').map((x) => ids[x] ?? abbr + x));
   const ev: Record<string, EventoOleada> = { e: 'enjambre', f: 'fantasmas', m: 'flores' };
   const oleadas = filas.map((fila): OleadaDef => {
@@ -75,8 +77,8 @@ const sant = nivel(
     Micro: ['colectivo', 70, 8, 100, 0.3, 2],
     Pichon: ['paloma', 3, 3, 200, 1, 2],
     Gaviota: ['gaviota', 25, 1, 240, 1, 2],
-    Brujo: ['chonchon', 220, 14, 130, 0.8, 3],
-    Fantasma: ['chonchon', 10, 5, 200, 0, 1.5],
+    Brujo: ['brujo', 220, 14, 130, 0.8, 3],
+    Fantasma: ['anima', 10, 5, 200, 0, 1.5],
     Bus: ['micro', 150, 10, 100, 0.3, 2.5],
     Chonchon: ['chonchon', 500, 20, 200, 1.5, 3],
     Perro: ['rata', 180, 8, 150, 1, 2.5],
@@ -125,9 +127,9 @@ const valpo = nivel(
     Rata: ['rata', 15, 6, 100, 1, 2],
     Paloma: ['paloma', 10, 5, 140, 1, 2],
     Lobo: ['loboMarino', 120, 7, 100, 0, 2.5],
-    Toro: ['camahueto', 250, 10, 130, 0.5, 2.75],
-    ToroVeloz: ['camahueto', 250, 10, 280, 0.5, 2.75],
-    Ninja: ['colectivo', 150, 8, 200, 1, 2.5],
+    Toro: ['toro', 250, 10, 130, 0.5, 2.75],
+    ToroVeloz: ['toro', 250, 10, 280, 0.5, 2.75],
+    Ninja: ['pillo', 150, 8, 200, 1, 2.5],
     Meloncillo: ['loboMarino', 300, 11, 100, 0, 3],
     GaviotaG: ['gaviota', 150, 8, 100, 1, 2.5],
     Hacha: ['micro', 300, 15, 140, 0, 2.5],
@@ -135,7 +137,7 @@ const valpo = nivel(
     Golem: ['micro', 700, 20, 140, 0, 3],
     Gallo: ['chonchon', 700, 15, 140, 0, 3],
     Diablo: ['loboMarino', 150, 10, 100, 0, 1.75],
-    Pillo: ['rata', 15, 10, 100, 1, 2],
+    Pillo: ['pillo', 15, 10, 100, 1, 2],
     Cabo: ['micro', 700, 20, 140, 0, 3],
   },
   [
@@ -178,22 +180,22 @@ const valpo = nivel(
 // ---------------------------------------------------------------- 4. Sur y Chiloé (Torre de Gallo)
 const sur = nivel(
   {
-    Tabano: ['chonchon', 6, 5, 140, 1, 1],
-    Mosca: ['chonchon', 10, 5, 140, 1, 1],
+    Tabano: ['tabano', 6, 5, 140, 1, 1],
+    Mosca: ['tabano', 10, 5, 140, 1, 1],
     Escarlata: ['camahueto', 15, 5, 100, 1, 1],
     Esqueleto: ['camahueto', 15, 10, 100, 1, 2],
     Calaveron: ['basilisco', 30, 10, 100, 0.3, 2],
-    Cabezon: ['loboMarino', 70, 8, 100, 0.3, 2],
+    Cabezon: ['huillin', 70, 8, 100, 0.3, 2],
     Diablillo: ['camahueto', 70, 8, 100, 0.3, 2],
     Harzia: ['chonchon', 25, 1, 240, 1, 2],
-    Camaron: ['chonchon', 20, 8, 200, 0.6, 2],
+    Camaron: ['tabano', 20, 8, 200, 0.6, 2],
     Mago: ['basilisco', 220, 14, 130, 0, 3],
     Alado: ['chonchon', 350, 10, 160, 0, 2.5],
     Arconte: ['camahueto', 500, 20, 200, 1.5, 3],
     Golem: ['loboMarino', 900, 20, 200, 0, 3],
     Manticora: ['basilisco', 700, 15, 140, 0, 3],
     Murcielago: ['chonchon', 5, 5, 140, 1, 1],
-    Fantasma: ['chonchon', 10, 5, 200, 0, 1.5],
+    Fantasma: ['marinero', 10, 5, 200, 0, 1.5],
   },
   [
     'Tabano|50|3|-|e',
