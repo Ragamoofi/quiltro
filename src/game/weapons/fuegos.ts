@@ -119,7 +119,7 @@ export class Fuegos implements Weapon {
     const colors = BURST_COLORS[palette] ?? BURST_COLORS[0];
     ctx.particles.burst(ctx.rng, x, y, 18, colors, radius * 3.2, 0.5);
     this.blasts.push({ x, y, r: radius, life: 0.18, palette });
-    ctx.shake.add(0.08);
+    ctx.shake.addSoft(0.08, 0.2);
     ctx.sfx.play('puf', { pitch: 0.5 + ctx.rng.range(0, 0.15), gain: 1.4 });
   }
 

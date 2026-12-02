@@ -14,6 +14,10 @@ import { IMPLEMENTED_ENEMIES } from '../entities/enemies.ts';
  * elite every 60 s (the puma in Patagonia), and a ring of enemies at minutes
  * 2, 5, 8 and 11 ("¡Te rodearon!"). While a boss is on screen the crowd thins.
  */
+/** Seconds before the first big boss, and between big bosses (the document's tables squeezed into 15 minutes are too dense otherwise). */
+const PRIMER_JEFE = 150;
+const HUECO_JEFES = 55;
+
 export class Spawner {
   private acc = 0;
   private nextFlock = 18;
@@ -31,6 +35,9 @@ export class Spawner {
   /** Minutes the trip lasts: the document's minutes are squeezed into them. */
   duracion = 15;
   private cycle = 0;
+  /** Big bosses wait in line: none before the first breather, then at most one per gap (the shining and plated mosquitoes are no queue). */
+  private colaJefes: string[] = [];
+  private ultimoJefe = -999;
   private base: { hp: number; damage: number; spawn: number } | null = null;
   /** The level being played (its waves and the look of its swarms and walls). */
   nivel: NivelDef = nivelDef(1);
@@ -159,12 +166,23 @@ export class Spawner {
       this.waveT = 0;
       this.eventT = 20;
       for (const id of wave.bosses ?? []) {
-        if (this.atEdge(ctx, id, edge, true)) ctx.sfx.play('elite');
+        if (/(Lum|Pla|Luminoso|Plateado)$/.test(id)) {
+          if (this.atEdge(ctx, id, edge, true)) ctx.sfx.play('elite');
+        } else this.colaJefes.push(id);
       }
       if (wave.stageBoss) this.onStageBoss(wave.stageBoss.id, wave.stageBoss.hpPerLevel);
       this.pacing(ctx, wave, minute);
     }
 
+    // Big bosses come out of the queue one at a time, never in the opening seconds.
+    if (this.colaJefes.length > 0 && ctx.time >= PRIMER_JEFE && ctx.time - this.ultimoJefe >= HUECO_JEFES) {
+      const id = this.colaJefes[0] as string;
+      if (this.atEdge(ctx, id, edge, true)) {
+        this.colaJefes.shift();
+        this.ultimoJefe = ctx.time;
+        ctx.sfx.play('elite');
+      }
+    }
     const curse = 1 + ctx.mods.curse;
     this.waveT -= dt;
     if (this.waveT <= 0) {
