@@ -381,7 +381,14 @@ export class Build {
       else if (id === 'cuadro') s.durationMult *= 1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10);
       else if (id === 'bugalu') s.areaMult *= 1 + 0.25 * Math.sin((this.clock * Math.PI * 2) / 10);
       else if (id === 'caos') s.projSpeedMult = s.projSpeedMult * (1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10)) + 0.01 * this.level;
-      else if (id === 'princesa') {
+      else if (id === 'estacion') {
+        // Every minute, for 20 s, growth, greed and curse are doubled.
+        if (this.clock % 60 < 20) {
+          s.xpMult += s.xpMult - 1;
+          s.greed *= 2;
+          s.curse *= 2;
+        }
+      } else if (id === 'princesa') {
         if (this.moving) s.cooldownMult -= 0.2;
       }
       else if (id === 'santuario') {
