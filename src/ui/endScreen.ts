@@ -87,7 +87,7 @@ export class EndScreen {
       5,
     );
     if (dailyLabel) center(new PixelText(dailyLabel, { color: 'i', outline: 'k' }), 3);
-    center(new PixelText(`${formatNumber(s.km)} km · ${t('ui.llegasteA', { lugar: s.city })}`, { color: 'w', outline: 'k' }));
+    center(new PixelText(`${s.city} · ${formatNumber(s.km)} km`, { color: 'w', outline: 'k' }));
     if (s.rewards?.newRecord) center(new PixelText(t('ui.nuevoRecord'), { color: 'a', outline: 'k' }));
     center(
       new PixelText(`${t('ui.tiempo')} ${fmtTime(s.seconds)}   ${t('ui.enemigos')} ${formatNumber(s.kills)}   ${t('ui.nivel')} ${s.level}`, {

@@ -1054,7 +1054,7 @@ export class RunScene implements Scene {
       {
         victory,
         km,
-        city: cityName(km),
+        city: t('niveles.cambiar', { n: this.opts.loadout.nivel ?? 1, nombre: t(`${nivelDef(this.opts.loadout.nivel ?? 1).i18n}.nombre`) }),
         seconds: ctx.time,
         kills: ctx.stats.kills,
         level: ctx.progress.level,
