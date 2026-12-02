@@ -661,7 +661,10 @@
       "maldicion20": "Aguanta 20 minutos con 10% de Mal de ojo",
       "nivel": "Termina el nivel {n}",
       "evolucion": "Evoluciona {arma}",
-      "coleccion": "Abre a todos los demás personajes"
+      "coleccion": "Abre a todos los demás personajes",
+      "hora": "Secreto: vence al jefe del minuto 25 del nivel {n}",
+      "horaTodos": "Secreto: vence al jefe del minuto 25 en los cinco niveles",
+      "arcanas": "Secreto: abre {n} Arcanas"
     },
     "efectos": {
         "platoLleno": "+11 de vida máxima por nivel",
@@ -887,7 +890,14 @@
     "quique": "El Quique",
     "nandu": "El Ñandú",
     "coipo": "El Coipo",
-    "chilla": "El Zorro Chilla"
+    "chilla": "El Zorro Chilla",
+    "chucao": "El Chucao",
+    "picaflor": "El Picaflor",
+    "sapito": "El Sapito de Darwin",
+    "lagartija": "La Lagartija",
+    "loica": "La Loica",
+    "colocolo": "El Colo-colo",
+    "cernicalo": "El Cernícalo"
   },
   "personajesPasiva": {
     "quiltro": "120 de vida, +1 de armadura y +10% de daño cada 10 niveles (hasta +50%)",
@@ -923,7 +933,14 @@
     "quique": "70% menos de espera en todas las armas",
     "nandu": "+50% de velocidad",
     "coipo": "Parte con 7 usos de Otra mano más",
-    "chilla": "+40% de velocidad"
+    "chilla": "+40% de velocidad",
+    "chucao": "Un poco más veloz; parte con las Alas de jote",
+    "picaflor": "+15% de velocidad; parte con la Paloma de la paz",
+    "sapito": "85 de vida extra y +5% de velocidad; parte con la Bandada vándala",
+    "lagartija": "+20% de área; parte con las Llamas del fogón",
+    "loica": "+10% de poder; parte con el Chincol",
+    "colocolo": "+15% de poder y 110 de vida; parte con el Torbellino de pandero",
+    "cernicalo": "+10% de velocidad; parte con la Rayuela"
   },
   "logros": {
     "niSeInmuto": { "nombre": "Ni se inmutó", "desc": "Sobrevivir un Temblor sin moverte" },

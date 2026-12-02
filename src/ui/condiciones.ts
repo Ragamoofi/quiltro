@@ -34,6 +34,12 @@ export function condicionTexto(u: UnlockCondition): string {
       return t('meta.condicion.maldicion20');
     case 'nivel':
       return t('meta.condicion.nivel', { n: u.nivel });
+    case 'hora':
+      return t('meta.condicion.hora', { n: u.nivel });
+    case 'horaTodos':
+      return t('meta.condicion.horaTodos');
+    case 'arcanas':
+      return t('meta.condicion.arcanas', { n: u.cantidad });
     case 'coleccion':
       return t('meta.condicion.coleccion');
     case 'evolucion': {

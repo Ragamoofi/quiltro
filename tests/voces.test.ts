@@ -23,6 +23,6 @@ describe('Fase 11.9: cada personaje suena y se mueve distinto', () => {
       expect(trot, c.id).toBeDefined();
       expect(trot).not.toEqual(stand);
     }
-    expect(PERSONAJES.filter((x) => x.flies).map((x) => x.id).sort()).toEqual(['caleuchito', 'carpintero', 'cisne', 'condor', 'flamenco', 'lechuza', 'paloma', 'tricahue', 'tucan']);
+    expect(PERSONAJES.filter((x) => x.flies).map((x) => x.id).sort()).toEqual(['caleuchito', 'carpintero', 'cernicalo', 'cisne', 'condor', 'flamenco', 'lechuza', 'loica', 'paloma', 'picaflor', 'tricahue', 'tucan']);
   });
 });

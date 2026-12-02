@@ -16,10 +16,11 @@ const build = (id: string): Build => {
 };
 
 describe('personajes (los del documento)', () => {
-  it('hay treinta y cuatro, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
-    expect(PERSONAJES).toHaveLength(34);
-    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(34);
-    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(34);
+  it('hay cuarenta y uno, cada uno con un arma que existe, un nombre y un texto de pasiva', () => {
+    expect(PERSONAJES).toHaveLength(41);
+    expect(new Set(PERSONAJES.map((p) => p.id)).size).toBe(41);
+    // Only the secret Cernícalo shares a weapon (the Rayuela, with the Puma).
+    expect(new Set(PERSONAJES.map((p) => p.startingWeapon)).size).toBe(40);
     for (const p of PERSONAJES) {
       expect(ARMAS.find((a) => a.id === p.startingWeapon), p.id).toBeDefined();
       expect(hasKey(p.nameKey), p.id).toBe(true);
@@ -85,3 +86,4 @@ describe('personajes (los del documento)', () => {
     expect(build('flamenco').stats().greed).toBeCloseTo(-0.5);
   });
 });
+
