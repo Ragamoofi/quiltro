@@ -5,7 +5,7 @@ import type { Input } from '../../core/input.ts';
 import type { Scene } from '../../core/scene.ts';
 import { ARMAS } from '../../data/armas.ts';
 import { MODOS, modosAbiertos } from '../../data/modos.ts';
-import { nivelDef, nivelesAbiertos } from '../../data/niveles.ts';
+import { NIVELES, nivelDef, nivelesAbiertos } from '../../data/niveles.ts';
 import { pasajeAt, pasajesOpen } from '../../data/pasajes.ts';
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../../data/personajes.ts';
 import { t } from '../../i18n/index.ts';
@@ -200,6 +200,14 @@ export class SelectScene implements Scene {
       this.root.addChild(niv);
       below += 24;
     }
+    // What opens the next level (so the player knows where to aim).
+    if (abiertos < NIVELES.length) {
+      const next = nivelDef(abiertos + 1);
+      const hint = new PixelText(t('niveles.pista', { n: next.req, actual: t(`${nivelDef(abiertos).i18n}.nombre`), siguiente: t(`${next.i18n}.nombre`) }), { color: 'G', outline: 'k', maxWidth: portrait ? w - 28 : pw });
+      hint.position.set(px0, below);
+      this.root.addChild(hint);
+      below += hint.height + 6;
+    }
     // Fase 12.9: the trip mode, once Hora punta is open somewhere.
     const modos = modosAbiertos(this.data.hiperNiveles);
     if (modos > 1) {
@@ -214,7 +222,7 @@ export class SelectScene implements Scene {
       const open = pasajesOpen(this.data.hiperNiveles, Math.min(this.data.nivel ?? 1, abiertos));
       const chosen = Math.min(this.data.pasaje, open - 1);
       const def = pasajeAt(chosen);
-      const label = `${t('pasajes.cambiar', { nombre: t(`${def.i18n}.nombre`) })} (${t('pasajes.lucas', { n: `x${def.lucas}` })})`;
+      const label = t('pasajes.cambiar', { nombre: t(`${def.i18n}.nombre`) });
       const pas = new Button(label, portrait ? w - 28 : pw, 18, () => this.cyclePasaje(), 'b', 'w');
       pas.setEnabled(open > 1);
       pas.position.set(px0, below);

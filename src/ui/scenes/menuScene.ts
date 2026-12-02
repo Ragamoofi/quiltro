@@ -68,7 +68,9 @@ export class MenuScene implements Scene {
     this.hooks = hooks;
     this.sfx = sfx;
     this.root.addChild(this.backdrop, this.layer, this.overlay);
-    void Assets.load<Texture>('./assets/lobby.png').then(texture => {
+    // Already loaded at boot: use it from the first frame.
+    if (Assets.cache.has('./assets/lobby.jpg')) this.lobbyArt = Assets.get<Texture>('./assets/lobby.jpg') ?? null;
+    void Assets.load<Texture>('./assets/lobby.jpg').then(texture => {
       if (this.root.destroyed) return;
       this.lobbyArt = texture;
       this.resize(this.w, this.h);

@@ -1,5 +1,5 @@
 import { readCheckpoint, storeCheckpoint, type Checkpoint } from './game/checkpoint.ts';
-import { Application, Rectangle, TextureStyle } from 'pixi.js';
+import { Assets, Application, Rectangle, TextureStyle } from 'pixi.js';
 import { loadSprites } from './art/assets.ts';
 import { COLORS } from './art/palette.ts';
 import { AudioEngine } from './audio/engine.ts';
@@ -71,6 +71,8 @@ async function boot(): Promise<void> {
   host.append(app.canvas);
 
   await loadSprites();
+  // The painted lobby is loaded before the menu opens, so the old pixel one never shows under it.
+  await Assets.load('./assets/lobby.jpg').catch(() => undefined);
 
   const input = new Input(app.canvas);
   const scenes = new SceneManager(app.stage);
