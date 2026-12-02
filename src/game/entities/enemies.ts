@@ -42,6 +42,13 @@ const LOOKS: Readonly<Record<string, EnemyLook>> = {
   momia: { sprite: 'momia', anim: 'caminar', particles: ['o', 'd', 'K'], radius: 7, hover: 9 },
   copao: { sprite: 'copao', anim: 'morder', particles: ['v', 'r', 'W'], radius: 9, hover: 9 },
   pelada: { sprite: 'pelada', anim: 'flotar', particles: ['k', 'K', 'W'], radius: 11, hover: 13 },
+  brujo: { sprite: 'brujo', anim: 'flotar', particles: ['B', 'b', 'K', 'a'], radius: 7, hover: 12 },
+  anima: { sprite: 'anima', anim: 'flotar', particles: ['w', 'W', 'G'], radius: 7, hover: 12 },
+  toro: { sprite: 'toro', anim: 'caminar', particles: ['d', 'C', 'W'], radius: 11, hover: 8 },
+  pillo: { sprite: 'pillo', anim: 'correr', particles: ['r', 'k', 'w', 'a'], radius: 5, hover: 6 },
+  tabano: { sprite: 'tabano', anim: 'volar', particles: ['k', 'y', 'r', 's'], radius: 5, hover: 12 },
+  huillin: { sprite: 'huillin', anim: 'correr', particles: ['d', 'C', 'w'], radius: 7, hover: 4 },
+  marinero: { sprite: 'marinero', anim: 'flotar', particles: ['i', 'I', 't', 'w'], radius: 6, hover: 12 },
   parte: { sprite: 'zancudo', anim: 'volar', particles: ['W'], radius: 12, hover: 0 },
 };
 
