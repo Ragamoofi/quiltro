@@ -852,6 +852,8 @@
     "bugalu": { "nombre": "Baile del barrio", "efecto": "El área de tus armas sube y baja hasta 25% cada 10 segundos" },
     "caos": { "nombre": "Noche de verbena", "efecto": "La velocidad de lo que lanzas sube y baja 50% cada 10 segundos y suma 1% por nivel" },
     "princesa": { "nombre": "Paso de reina", "efecto": "Mientras caminas tus armas esperan 20% menos" },
+    "zarabanda": { "nombre": "Sanación de la abuela", "efecto": "Todo lo que te cura cura el doble" },
+    "estacion": { "nombre": "Temporada de cosecha", "efecto": "Cada minuto, por 20 segundos, ganas el doble de experiencia y lucas (y vienen más enemigos)" },
     "ritmo": { "nombre": "Compás de feria", "efecto": "Cada 2 minutos todo lo del suelo viene hacia ti" },
     "fauces": { "nombre": "Boca de oro", "efecto": "10% de los enemigos caídos sueltan 10 lucas" },
     "santuario": { "nombre": "Rincón tranquilo", "efecto": "+3 de Otra mano y Desterrar; cada hueco de arma vacío da 20% de daño y 8% menos de espera" }

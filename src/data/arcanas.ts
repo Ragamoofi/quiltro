@@ -23,6 +23,8 @@ export const ARCANAS: readonly ArcanaDef[] = [
   { id: 'bugalu', i18n: 'arcanas.bugalu', unlock: { kind: 'nivel50', personaje: 'pinguino' } },
   { id: 'caos', i18n: 'arcanas.caos', unlock: { kind: 'nivel50', personaje: 'condor' } },
   { id: 'princesa', i18n: 'arcanas.princesa', unlock: { kind: 'nivel50', personaje: 'caleuchito' } },
+  { id: 'zarabanda', i18n: 'arcanas.zarabanda', unlock: { kind: 'minuto31', nivel: 2 } },
+  { id: 'estacion', i18n: 'arcanas.estacion', unlock: { kind: 'nivel50', personaje: 'vizcacha' } },
   { id: 'ritmo', i18n: 'arcanas.ritmo', unlock: { kind: 'minuto31', nivel: 1 } },
   { id: 'fauces', i18n: 'arcanas.fauces', unlock: { kind: 'nivel50', personaje: 'monito' } },
 ];

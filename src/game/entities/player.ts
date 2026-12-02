@@ -176,7 +176,8 @@ export class Player {
     if (this.dead) return;
     ctx.fair?.overheal(Math.max(0, this.hp + amount - this.maxHp), ctx);
     const before = this.hp;
-    this.hp = Math.min(this.maxHp, this.hp + amount);
+    // "Zarabanda": every healing counts double.
+    this.hp = Math.min(this.maxHp, this.hp + amount * (ctx.build.arcanas.includes('zarabanda') ? 2 : 1));
     ctx.stats.healed += this.hp - before;
     if (this.hp - before >= 1) {
       ctx.numbers.spawn(this.x, this.y - 22, this.hp - before, 'heal');

@@ -755,7 +755,7 @@ export class RunScene implements Scene {
     const ctx = this.ctx;
     // The arcanas that swing with time or with walking.
     const b = ctx.build;
-    if (b.arcanas.some((a) => a === 'cuadro' || a === 'bugalu' || a === 'caos') && ctx.time - this.oscLast >= 0.5) {
+    if (b.arcanas.some((a) => a === 'cuadro' || a === 'bugalu' || a === 'caos' || a === 'estacion') && ctx.time - this.oscLast >= 0.5) {
       this.oscLast = ctx.time;
       b.clock = ctx.time;
       ctx.refreshMods();
