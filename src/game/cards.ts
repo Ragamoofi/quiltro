@@ -1,4 +1,5 @@
 import { CAJA, PICKUPS } from '../data/balance.ts';
+import { segundoDoc } from '../data/oleadas.ts';
 import { pillarOf, pillarTier } from '../data/pilares.ts';
 import { t } from '../i18n/index.ts';
 import { LUCAS_CARD, pillarLine } from '../ui/cardText.ts';
@@ -52,7 +53,9 @@ export function rollCaja(ctx: RunContext): { rewards: Offer[]; evolution: Return
   // Old checkpoints have no count yet.
   ctx.stats.chests = (ctx.stats.chests || 0) + 1;
   const rewards: Offer[] = [];
-  const canEvolve = ctx.time >= CAJA.evolucionDesde || ctx.time < CAJA.primerCofreHasta;
+  // The document's times (10 minutes, 2 minutes) are in a 30-minute trip: here they scale with it.
+  const docTime = segundoDoc(ctx.time, ctx.duracion);
+  const canEvolve = docTime >= CAJA.evolucionDesde || docTime < CAJA.primerCofreHasta;
   const evo = canEvolve ? ctx.build.evolutionReady() : undefined;
   if (evo) {
     const offer: Offer = { kind: 'evolution', id: evo.weapon, evolution: evo.id, rarity: 'legendaria' };

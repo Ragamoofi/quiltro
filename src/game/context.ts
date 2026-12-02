@@ -84,6 +84,10 @@ export interface RunContext {
   openCaja(golden: boolean): void;
   /** Boxes opened in earlier trips (a brand-new save gets fixed first boxes). */
   readonly chestsBefore: number;
+  /** 30 / minutes of the trip (2 in 15 minutes): the document's times are real time × this, and experience is worth this much more. */
+  readonly comp: number;
+  /** Minutes the trip lasts (see data/oleadas.ts `segundoDoc`). */
+  readonly duracion: number;
   /** Debug toggles. */
   readonly debug: { invincible: boolean; hitboxes: boolean };
 }

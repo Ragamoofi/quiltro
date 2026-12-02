@@ -151,7 +151,7 @@ async function boot(): Promise<void> {
     pasaje: forDaily ? 0 : Math.min(data.pasaje, pasajesOpen(data.hiperNiveles, Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest))) - 1),
     nivel: forDaily ? 1 : Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest)),
     arcanas: forDaily ? [] : [...(data.arcanas ?? [])],
-    duracion: forDaily ? 30 : DURACIONES.includes(data.duracion as 30) ? (data.duracion as number) : 30,
+    duracion: forDaily ? 15 : DURACIONES.includes(data.duracion as 15) ? (data.duracion as number) : 15,
     limite: !forDaily && (data.hiperNiveles?.length ?? 0) >= 5,
     modo: forDaily ? 'normal' : (MODOS[Math.min(MODOS.findIndex((m) => m.id === (data.modo ?? 'normal')), modosAbiertos(data.hiperNiveles) - 1)]?.id ?? 'normal'),
   });
@@ -266,7 +266,7 @@ async function boot(): Promise<void> {
       mobile: isMobile(),
       chestsBefore: botSeed !== undefined ? 6 : chestsOpened(data),
       loadout: checkpoint?.loadout ?? (botCharacter
-        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal', duracion: data.duracion ?? 30 }
+        ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal', duracion: data.duracion ?? 15 }
         : botSeed !== undefined
           ? { ...loadout(true), pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal', duracion: data.duracion ?? 30 }
           : loadout(daily !== null)),

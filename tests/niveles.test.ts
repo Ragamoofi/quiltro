@@ -33,9 +33,9 @@ describe('Fase 12.7: los cinco niveles', () => {
 
   it('cada nivel se abre llegando al nivel pedido en el anterior', () => {
     expect(nivelesAbiertos(undefined)).toBe(1);
-    expect(nivelesAbiertos({ 1: 19 })).toBe(1);
-    expect(nivelesAbiertos({ 1: 20 })).toBe(2);
-    expect(nivelesAbiertos({ 1: 20, 2: 40, 3: 60 })).toBe(4);
+    expect(nivelesAbiertos({ 1: 14 })).toBe(1);
+    expect(nivelesAbiertos({ 1: 15 })).toBe(2);
+    expect(nivelesAbiertos({ 1: 15, 2: 30, 3: 45 })).toBe(4);
     expect(nivelesAbiertos({ 1: 99, 2: 99, 3: 99, 4: 99 })).toBe(5);
     expect(nivelDef(9).n).toBe(5);
   });

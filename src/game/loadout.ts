@@ -61,7 +61,7 @@ export const NO_META: MetaBonus = {
 };
 
 export function defaultLoadout(): Loadout {
-  return { character: PERSONAJES[0] as CharacterDef, meta: NO_META, bandana: 'b', known: [], settings: defaultSettings(), tipsShown: [], pasaje: 0, nivel: 1, arcanas: [] };
+  return { character: PERSONAJES[0] as CharacterDef, meta: NO_META, bandana: 'b', known: [], settings: defaultSettings(), tipsShown: [], pasaje: 0, nivel: 1, arcanas: [], duracion: 15 };
 }
 
 /** Character traits + permanent upgrades as the build's starting bonuses. */

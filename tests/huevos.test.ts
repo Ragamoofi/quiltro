@@ -27,9 +27,9 @@ describe('Fase 12: huevos de oro y niveles que se abren', () => {
 
   it('reaching the level that opens the next one is announced once', () => {
     const s = defaultSave();
-    expect(applyRun(s, trip({ nivel: 1, level: 19 })).newNivel).toBeUndefined();
-    expect(applyRun(s, trip({ nivel: 1, level: 20 })).newNivel).toBe(2);
+    expect(applyRun(s, trip({ nivel: 1, level: 14 })).newNivel).toBeUndefined();
+    expect(applyRun(s, trip({ nivel: 1, level: 15 })).newNivel).toBe(2);
     expect(applyRun(s, trip({ nivel: 1, level: 30 })).newNivel).toBeUndefined();
-    expect(applyRun(s, trip({ nivel: 2, level: 40 })).newNivel).toBe(3);
+    expect(applyRun(s, trip({ nivel: 2, level: 30 })).newNivel).toBe(3);
   });
 });
