@@ -28,6 +28,8 @@ export class Spawner {
   waves = false;
   /** Infinito mode: no Pelada, the waves start over every 30 minutes, tougher each time. */
   infinito = false;
+  /** 30 / minutes of the trip: 1 normally, 1,5 in 20 minutes, 2 in 15. */
+  compresion = 1;
   private cycle = 0;
   private base: { hp: number; damage: number; spawn: number } | null = null;
   /** The level being played (its waves and the look of its swarms and walls). */
@@ -130,7 +132,7 @@ export class Spawner {
    * events fall outside the waves (luck makes them rarer) and at 30:00 comes La Pelada.
    */
   private updateWaves(dt: number, ctx: RunContext, edge: number): void {
-    let minute = Math.floor(ctx.time / 60);
+    let minute = Math.floor((ctx.time * this.compresion) / 60);
     if (this.infinito) {
       const cycle = Math.floor(minute / NIVEL_MINUTOS);
       this.base ??= { hp: ctx.pasaje.hp, damage: ctx.pasaje.damage, spawn: ctx.pasaje.spawn };

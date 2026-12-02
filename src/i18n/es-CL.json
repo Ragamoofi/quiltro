@@ -834,6 +834,7 @@
   "niveles": {
     "cambiar": "Nivel {n}: {nombre}",
     "abierto": "¡Nivel abierto: {nombre}!",
+    "duracion": "Duración del viaje: {n} min",
     "mejor": "Tu mejor nivel aquí: {n}",
     "nuevo": "¡Primera vez aquí!",
     "pista": "Llega al nivel {n} en {actual} para abrir {siguiente}",

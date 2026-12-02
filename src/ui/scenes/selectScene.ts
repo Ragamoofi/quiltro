@@ -5,6 +5,7 @@ import type { Input } from '../../core/input.ts';
 import type { Scene } from '../../core/scene.ts';
 import { ARMAS } from '../../data/armas.ts';
 import { MODOS, modosAbiertos } from '../../data/modos.ts';
+import { DURACIONES } from '../../data/oleadas.ts';
 import { NIVELES, nivelDef, nivelesAbiertos } from '../../data/niveles.ts';
 import { pasajeAt, pasajesOpen } from '../../data/pasajes.ts';
 import { PERSONAJES, PLAYER_BASE, type CharacterDef } from '../../data/personajes.ts';
@@ -76,6 +77,14 @@ export class SelectScene implements Scene {
   private cycleNivel(): void {
     const open = nivelesAbiertos(this.data.levelBest);
     this.data.nivel = (Math.min(this.data.nivel ?? 1, open) % open) + 1;
+    this.hooks.save();
+    this.sfx.play('carga', { pitch: 1.3 });
+    this.build();
+  }
+
+  private cycleDuracion(): void {
+    const i = DURACIONES.indexOf((this.data.duracion ?? 30) as 30);
+    this.data.duracion = DURACIONES[(i + 1) % DURACIONES.length] ?? 30;
     this.hooks.save();
     this.sfx.play('carga', { pitch: 1.3 });
     this.build();
@@ -208,6 +217,11 @@ export class SelectScene implements Scene {
       this.root.addChild(hint);
       below += hint.height + 6;
     }
+    // How long the trip lasts: the document's 30 minutes, or a shorter one.
+    const dur = new Button(t('niveles.duracion', { n: this.data.duracion ?? 30 }), portrait ? w - 28 : pw, 18, () => this.cycleDuracion(), 'b', 'w');
+    dur.position.set(px0, below);
+    this.root.addChild(dur);
+    below += 24;
     // Fase 12.9: the trip mode, once Hora punta is open somewhere.
     const modos = modosAbiertos(this.data.hiperNiveles);
     if (modos > 1) {

@@ -169,6 +169,8 @@ export class RunScene implements Scene {
   private extraReviveAt = 0;
   /** An arcana is being chosen, and how many offers have already been made. */
   private arcanaPick = false;
+  /** Minutes this trip lasts. */
+  private duracion = 30;
   private arcanaIdx = 0;
   private ritmoLast = 0;
   private oscLast = 0;
@@ -467,6 +469,9 @@ export class RunScene implements Scene {
     this.spawner.nivel = this.journey.nivel;
     this.spawner.waves = true;
     this.spawner.infinito = this.opts.loadout.modo === 'infinito';
+    this.duracion = this.opts.loadout.duracion ?? NIVEL_MINUTOS;
+    this.spawner.compresion = NIVEL_MINUTOS / this.duracion;
+    this.journey.duracion = this.duracion;
     if (this.opts.loadout.modo === 'acelerado') this.setTimeScale(1);
     this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
     this.journey.begin(this.ctx);
@@ -482,7 +487,7 @@ export class RunScene implements Scene {
       ctx.build.traits.splice(0, ctx.build.traits.length, ...saved.traits);
       saved.evolved.forEach(id => ctx.build.evolved.add(id));
       for (const a of saved.arcanas ?? []) ctx.build.arcanas.push(a);
-      this.arcanaIdx = ARCANA_AT.filter((s) => saved.time >= s).length;
+      this.arcanaIdx = ARCANA_AT.filter((s) => saved.time >= (s * this.duracion) / NIVEL_MINUTOS).length;
       saved.banished.forEach(id => ctx.build.banished.add(id));
       for (const id of saved.relics) ctx.fair?.owned.add(id);
       ctx.build.level = ctx.progress.level;
@@ -643,7 +648,7 @@ export class RunScene implements Scene {
     if (this.mode === 'end') return;
     this.maybeOfferArcana();
     if (ctx.time >= 1200 && !ctx.stats.curse20 && ctx.mods.curse >= 0.1 && !ctx.player.dead) ctx.stats.curse20 = true;
-    if (this.journey.level && !this.survived && ctx.time >= NIVEL_MINUTOS * 60 && !ctx.player.dead) {
+    if (this.journey.level && !this.survived && ctx.time >= this.duracion * 60 && !ctx.player.dead) {
       this.survived = true;
       const prize = PREMIO_META + PREMIO_VIDA_SIN_USAR * this.revives;
       ctx.progress.lucas += prize;
@@ -774,7 +779,7 @@ export class RunScene implements Scene {
     }
     const lo = this.opts.loadout;
     if (this.mode !== 'playing' || this.pendingLevels > 0 || ctx.player.dead || this.arcanaIdx >= ARCANA_AT.length) return;
-    if (ctx.time < (ARCANA_AT[this.arcanaIdx] as number)) return;
+    if (ctx.time < ((ARCANA_AT[this.arcanaIdx] as number) * this.duracion) / NIVEL_MINUTOS) return;
     this.arcanaIdx++;
     const pool = ARCANAS.filter((a) => (lo.arcanas ?? []).includes(a.id) && !ctx.build.arcanas.includes(a.id));
     if (pool.length === 0) return;
@@ -1165,7 +1170,7 @@ export class RunScene implements Scene {
         xpNext: xpToNext(ctx.progress.level),
         km,
         city: this.journey.level ? t(`${this.journey.nivel.i18n}.nombre`) : cityName(km),
-        limit: this.journey.level && !this.spawner.infinito ? NIVEL_MINUTOS * 60 : 0,
+        limit: this.journey.level && !this.spawner.infinito ? this.duracion * 60 : 0,
         seconds: ctx.time,
         kills: ctx.stats.kills,
         lucas: Math.floor(lucasForRun(km, ctx.stats.kills, ctx.progress.bosses, (1 + this.opts.loadout.meta.lucasMult) * ctx.pasaje.lucas)) + Math.floor(ctx.progress.lucas * ctx.pasaje.lucas),

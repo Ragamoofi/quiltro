@@ -103,6 +103,8 @@ export interface SaveData {
   huevos?: Record<string, number[]>;
   /** The trip mode chosen for the next trip. */
   modo?: string;
+  /** Minutes the next trip lasts (30, 20 or 15). */
+  duracion?: number;
   arcanas?: string[];
   nivel?: number;
   /** Fase 11.6: pasajes cleared (0 to 3) and the one chosen for the next trip (index). */

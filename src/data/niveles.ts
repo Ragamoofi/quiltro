@@ -36,13 +36,23 @@ const NUEVOS_DIBUJOS = new Set(['brujo', 'anima', 'toro', 'pillo', 'tabano', 'hu
 const swarm = { behavior: 'recto', speed: 300 } as const;
 
 /** The four kinds of boss every level has: shining (×10 life per level), plated, big and huge. */
+/** How each big boss fights, so no two feel alike: the bus and the bulls charge, the sea lion slams, the puma leaps, the condor dives. */
+const PELEA: Record<string, Partial<EnemyDef>> = {
+  jefeBus: { behavior: 'embestir', attackSpeed: 520, params: { hornTime: 0.7 } },
+  toro: { behavior: 'embestir', attackSpeed: 480, params: { hornTime: 0.6 } },
+  jefeLobo: { behavior: 'aplastar' },
+  jefeCamahueto: { behavior: 'cargar', attackSpeed: 560, params: { hornTime: 0.5 } },
+  jefePuma: { behavior: 'mirada', attackSpeed: 540, params: { slow: 0.2, gazeTime: 1 } },
+  jefeCondor: { behavior: 'picada', attackSpeed: 430, params: { diveEvery: 3 } },
+};
+
 function jefes(p: string, look: string, tint: number, jefeLook: string, grandeLook: string): EnemyDef[] {
   const big = (l: string): { tint?: number; scale: number } => (l === look ? { tint, scale: 1.7 } : { scale: l === 'toro' ? 1.8 : 1 });
   return [
     enemy(p + 'Lum', look, 10, 5, 140, 0.5, 30, { ...perLevel, tint: 0xfff2a0, scale: 1.3 }),
     enemy(p + 'Pla', look, 20, 10, 140, 0.5, 30, { ...perLevel, tint: 0xe0e8f0, scale: 1.3 }),
-    enemy(p + 'Jefe', jefeLook, 60, 11, 170, 0.1, 30, { ...perLevel, ...big(jefeLook) }),
-    enemy(p + 'Grande', grandeLook, 200, 20, 180, 0, 50, { ...perLevel, ...big(grandeLook) }),
+    enemy(p + 'Jefe', jefeLook, 60, 11, 170, 0.1, 30, { ...perLevel, ...big(jefeLook), ...(PELEA[jefeLook] ?? {}) }),
+    enemy(p + 'Grande', grandeLook, 200, 20, 180, 0, 50, { ...perLevel, ...big(grandeLook), ...(PELEA[grandeLook] ?? {}) }),
   ];
 }
 
@@ -296,7 +306,7 @@ const pata = nivel(
 const jefesN = [
   ...jefes('s', 'paloma', 0xc4d8ff, 'jefeBus', 'jefeBus'),
   ...jefes('v', 'gaviota', 0xffd9a8, 'toro', 'jefeLobo'),
-  enemy('vColosal', 'jefeLobo', 250, 30, 180, 0, 50, { ...perLevel, scale: 1.3 }),
+  enemy('vColosal', 'jefeLobo', 250, 30, 180, 0, 50, { ...perLevel, scale: 1.3, ...(PELEA.jefeLobo ?? {}) }),
   ...jefes('u', 'chonchon', 0xc4ecb8, 'jefeCamahueto', 'jefeCamahueto'),
   ...jefes('p', 'puma', 0xd0f0ff, 'jefePuma', 'jefeCondor'),
 ];

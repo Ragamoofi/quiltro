@@ -3,7 +3,6 @@ import { kmAt, TEMBLOR_WINDOW_MIN } from '../data/balance.ts';
 import { ANTARTICA_BOSS_EVERY_MIN, JEFES } from '../data/jefes.ts';
 import { ZONAS, type ZoneDef } from '../data/zonas.ts';
 import { nivelDef, type NivelDef } from '../data/niveles.ts';
-import { NIVEL_MINUTOS } from '../data/oleadas.ts';
 import { t } from '../i18n/index.ts';
 import { Alicanto } from './bosses/alicanto.ts';
 import type { Boss } from './bosses/boss.ts';
@@ -38,6 +37,8 @@ export class Journey {
   antartica = false;
   /** The document's stages: 30 minutes in one place, with the waves bringing the bosses. */
   level = false;
+  /** Minutes the level lasts (the road is covered in that time). */
+  duracion = 30;
   /** Which of the five levels (its place, road and bonuses). */
   nivel: NivelDef = nivelDef(1);
   private readonly hooks: JourneyHooks;
@@ -78,7 +79,7 @@ export class Journey {
   km(time: number): number {
     const z = this.zone;
     // A level covers its zone's road in its 30 minutes.
-    if (this.level) return Math.round((this.nivel.hastaKm - this.nivel.desdeKm) * Math.min(1, time / (NIVEL_MINUTOS * 60)) + this.nivel.desdeKm);
+    if (this.level) return Math.round((this.nivel.hastaKm - this.nivel.desdeKm) * Math.min(1, time / (this.duracion * 60)) + this.nivel.desdeKm);
     const zoneMinutes = Number.isFinite(z.endMin) ? z.endMin - z.startMin : Number.POSITIVE_INFINITY;
     const elapsed = Math.min(zoneMinutes, (time - this.zoneStart) / 60);
     return Math.round(kmAt(z.startMin + elapsed));
