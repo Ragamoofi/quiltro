@@ -235,6 +235,11 @@ export class Food {
   }
 
   /** Nearest food piece on the floor (not already flying to the dog), for the gaviota. */
+  /** Chests and healing motes lying around: the HUD points at them from the edge of the screen. */
+  beacons(): Piece[] {
+    return this.pool.filter((p) => p.active && !p.pulled && (p.kind === 'caja' || p.kind === 'cajaDorada' || p.kind === 'mote'));
+  }
+
   nearestFood(x: number, y: number, maxDist: number): Piece | undefined {
     let best: Piece | undefined;
     let bd = maxDist * maxDist;
