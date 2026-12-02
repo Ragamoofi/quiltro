@@ -29,17 +29,20 @@ export interface NivelDef {
 }
 
 const perLevel = { hpPerLevel: true } as const;
+/** Tinting the reused drawings made vehicles look like blue saucers: off. */
+const COLOREAR_REUSOS = false;
 /** Drawings made for these enemies: they keep their own colours. */
 const NUEVOS_DIBUJOS = new Set(['brujo', 'anima', 'toro', 'pillo', 'tabano', 'huillin', 'marinero']);
 const swarm = { behavior: 'recto', speed: 300 } as const;
 
 /** The four kinds of boss every level has: shining (×10 life per level), plated, big and huge. */
-function jefes(p: string, look: string, tint: number): EnemyDef[] {
+function jefes(p: string, look: string, tint: number, jefeLook: string, grandeLook: string): EnemyDef[] {
+  const big = (l: string): { tint?: number; scale: number } => (l === look ? { tint, scale: 1.7 } : { scale: l === 'toro' ? 1.8 : 1 });
   return [
     enemy(p + 'Lum', look, 10, 5, 140, 0.5, 30, { ...perLevel, tint: 0xfff2a0, scale: 1.3 }),
     enemy(p + 'Pla', look, 20, 10, 140, 0.5, 30, { ...perLevel, tint: 0xe0e8f0, scale: 1.3 }),
-    enemy(p + 'Jefe', look, 60, 11, 170, 0.1, 30, { ...perLevel, tint, scale: 1.6 }),
-    enemy(p + 'Grande', look, 200, 20, 180, 0, 50, { ...perLevel, tint, scale: 2 }),
+    enemy(p + 'Jefe', jefeLook, 60, 11, 170, 0.1, 30, { ...perLevel, ...big(jefeLook) }),
+    enemy(p + 'Grande', grandeLook, 200, 20, 180, 0, 50, { ...perLevel, ...big(grandeLook) }),
   ];
 }
 
@@ -51,7 +54,7 @@ function nivel(
   tint: number,
 ): { enemigos: EnemyDef[]; oleadas: OleadaDef[] } {
   const enemigos: EnemyDef[] = [];
-  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp, NUEVOS_DIBUJOS.has(look) ? {} : { tint }));
+  for (const [k, [look, hp, dmg, spd, knock, xp]] of Object.entries(defs)) enemigos.push(enemy(abbr + k, look, hp, dmg, spd, knock, xp, NUEVOS_DIBUJOS.has(look) || !COLOREAR_REUSOS ? {} : { tint }));
   const lista = (s: string): string[] => (s === '-' ? [] : s.split(',').map((x) => ids[x] ?? abbr + x));
   const ev: Record<string, EventoOleada> = { e: 'enjambre', f: 'fantasmas', m: 'flores' };
   const oleadas = filas.map((fila): OleadaDef => {
@@ -290,7 +293,13 @@ const pata = nivel(
   0xd0f0ff,
 );
 
-const jefesN = [...jefes('s', 'paloma', 0xc4d8ff), ...jefes('v', 'gaviota', 0xffd9a8), enemy('vColosal', 'loboMarino', 250, 30, 180, 0, 50, { ...perLevel, tint: 0xffd9a8, scale: 2.2 }), ...jefes('u', 'chonchon', 0xc4ecb8), ...jefes('p', 'puma', 0xd0f0ff)];
+const jefesN = [
+  ...jefes('s', 'paloma', 0xc4d8ff, 'jefeBus', 'jefeBus'),
+  ...jefes('v', 'gaviota', 0xffd9a8, 'toro', 'jefeLobo'),
+  enemy('vColosal', 'jefeLobo', 250, 30, 180, 0, 50, { ...perLevel, scale: 1.3 }),
+  ...jefes('u', 'chonchon', 0xc4ecb8, 'jefeCamahueto', 'jefeCamahueto'),
+  ...jefes('p', 'puma', 0xd0f0ff, 'jefePuma', 'jefeCondor'),
+];
 const extra = [
   enemy('sEnjambre', 'paloma', 1, 1, 0, 1, 1, swarm),
   enemy('sMuro', 'ananuca', 30, 1, 20, 1, 2, perLevel),
