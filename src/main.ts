@@ -147,6 +147,7 @@ async function boot(): Promise<void> {
     pasaje: forDaily ? 0 : Math.min(data.pasaje, pasajesOpen(data.hiperNiveles, Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest))) - 1),
     nivel: forDaily ? 1 : Math.min(data.nivel ?? 1, nivelesAbiertos(data.levelBest)),
     arcanas: forDaily ? [] : [...(data.arcanas ?? [])],
+    limite: !forDaily && (data.hiperNiveles?.length ?? 0) >= 5,
     modo: forDaily ? 'normal' : (MODOS[Math.min(MODOS.findIndex((m) => m.id === (data.modo ?? 'normal')), modosAbiertos(data.hiperNiveles) - 1)]?.id ?? 'normal'),
   });
 

@@ -171,6 +171,7 @@ export class RunScene implements Scene {
   private arcanaPick = false;
   private arcanaIdx = 0;
   private ritmoLast = 0;
+  private oscLast = 0;
   private passiveLives = 0;
   /** Achievements earned this run. */
   private readonly earned = new Set<string>();
@@ -209,6 +210,7 @@ export class RunScene implements Scene {
     const numbers = new DamageNumbers();
     const screen = new ScreenFx();
     const build = new Build(lo.character.startingWeapon, baseMods(lo));
+    build.limitBreak = lo.limite === true;
     build.luck = lo.meta.luck + (lo.modo === 'inverso' ? MODO.inverso.luckPoints : 0);
     for (const st of lo.character.mods.startingTraits ?? []) {
       for (let l = 1; l <= st.level; l++) build.apply({ kind: 'trait', id: st.id, rarity: 'comun', toLevel: l });
@@ -759,6 +761,20 @@ export class RunScene implements Scene {
   /** One arcana at the start and one at minutes 11 and 21, chosen among up to four the player has unlocked. */
   private maybeOfferArcana(): void {
     const ctx = this.ctx;
+    // The arcanas that swing with time or with walking.
+    const b = ctx.build;
+    if (b.arcanas.some((a) => a === 'cuadro' || a === 'bugalu' || a === 'caos') && ctx.time - this.oscLast >= 0.5) {
+      this.oscLast = ctx.time;
+      b.clock = ctx.time;
+      ctx.refreshMods();
+    }
+    if (b.arcanas.includes('princesa')) {
+      const walking = Math.hypot(ctx.player.vx, ctx.player.vy) > 6;
+      if (walking !== b.moving) {
+        b.moving = walking;
+        ctx.refreshMods();
+      }
+    }
     // "Compás de feria": every two minutes everything on the floor comes to the dog.
     if (ctx.build.arcanas.includes('ritmo') && ctx.time - this.ritmoLast >= 120) {
       this.ritmoLast = ctx.time;

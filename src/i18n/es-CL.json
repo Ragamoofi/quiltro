@@ -14,6 +14,7 @@
     "lema": "Un quiltro. 4.300 km de Chile. Puro aguante."
   },
   "ui": {
+    "superacion": "Más allá del tope",
     "cofreLucas": "+{n} lucas",
     "pelada": "¡Llegó La Pelada!",
     "meta": "¡Sobreviviste los 30 minutos!",
@@ -104,6 +105,7 @@
   },
   "tipoCarta": { "weapon": "ARMA", "trait": "PASIVA", "evolution": "EVOLUCIÓN", "heal": "REGALO", "lucas": "REGALO", "arcana": "ARCANA" },
   "efectos": {
+    "superacion": "+1% de poder y de área",
     "armaDano": "+{n} daño",
     "armaVelocidad": "+{n}% velocidad",
     "armaDuracion": "+{n} s de duración",
@@ -840,6 +842,10 @@
     "tajo": { "nombre": "Filo de barrio", "efecto": "+20% de crítico y el crítico pega el doble" },
     "despertar": { "nombre": "Resucitado", "efecto": "3 vidas extra" },
     "linaje": { "nombre": "Armadura de abuela", "efecto": "Cada punto de armadura suma 5% de daño" },
+    "cuadro": { "nombre": "Cuadro torcido", "efecto": "La duración de tus armas sube y baja hasta 50% cada 10 segundos" },
+    "bugalu": { "nombre": "Baile del barrio", "efecto": "El área de tus armas sube y baja hasta 25% cada 10 segundos" },
+    "caos": { "nombre": "Noche de verbena", "efecto": "La velocidad de lo que lanzas sube y baja 50% cada 10 segundos y suma 1% por nivel" },
+    "princesa": { "nombre": "Paso de reina", "efecto": "Mientras caminas tus armas esperan 20% menos" },
     "ritmo": { "nombre": "Compás de feria", "efecto": "Cada 2 minutos todo lo del suelo viene hacia ti" },
     "fauces": { "nombre": "Boca de oro", "efecto": "10% de los enemigos caídos sueltan 10 lucas" },
     "santuario": { "nombre": "Rincón tranquilo", "efecto": "+3 de Otra mano y Desterrar; cada hueco de arma vacío da 20% de daño y 8% menos de espera" }

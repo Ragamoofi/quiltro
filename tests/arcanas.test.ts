@@ -38,8 +38,32 @@ describe('Fase 12.9: arcanas', () => {
     expect(b.arcanas.filter((a) => a === 'santuario')).toHaveLength(1);
   });
 
-  it('they open with level 50 on their character or past minute 31 on a level', () => {
-    const save = defaultSave();
+  it('the swinging ones follow the clock and walking', () => {
+    const b = new Build('pandero');
+    take(b, 'cuadro');
+    b.clock = 2.5; // a quarter of the 10 s cycle: the top of the swing
+    expect(b.stats().durationMult).toBeCloseTo(1.5);
+    b.clock = 7.5;
+    expect(b.stats().durationMult).toBeCloseTo(0.5);
+    take(b, 'princesa');
+    const still = b.stats().cooldownMult;
+    b.moving = true;
+    expect(b.stats().cooldownMult).toBeCloseTo(still - 0.2);
+  });
+
+  it('with the limit break a maxed weapon keeps improving by 1 % each time', () => {
+    const b = new Build('pandero');
+    b.limitBreak = true;
+    const w = b.weapon('pandero');
+    if (!w) throw new Error();
+    w.level = w.def.maxLevel;
+    const before = b.numbers('pandero').damage;
+    b.apply({ kind: 'weapon', id: 'pandero', rarity: 'comun', toLevel: w.def.maxLevel + 1 });
+    expect(b.numbers('pandero').damage).toBeCloseTo(before * 1.01);
+    expect(b.offers({ chance: () => false, weighted: () => 0, pick: <T,>(l: T[]) => l[0] as T, int: () => 0, range: () => 0 } as never, 3).length).toBeGreaterThan(0);
+  });
+
+  it('they open with level 50 on their character or past minute 31 on a level', () => {    const save = defaultSave();
     applyRun(save, trip({ character: 'quiltro', level: 49 }));
     expect(save.arcanas ?? []).toEqual([]);
     applyRun(save, trip({ character: 'quiltro', level: 50 }));

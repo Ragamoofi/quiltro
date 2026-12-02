@@ -20,6 +20,8 @@ export interface Loadout {
   pasaje: number;
   /** Which of the five levels (1 = Norte Grande). */
   nivel: number;
+  /** Superación del límite is open (every level has Hora punta). */
+  limite?: boolean;
   /** Fase 12.9: the trip mode (normal, acelerado, inverso, infinito). */
   modo?: string;
   /** Fase 12.9: the arcanas the player has unlocked (one is chosen at the start, others at minutes 11 and 21). */

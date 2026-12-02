@@ -19,6 +19,10 @@ export const ARCANAS: readonly ArcanaDef[] = [
   { id: 'despertar', i18n: 'arcanas.despertar', unlock: { kind: 'nivel50', personaje: 'gato' } },
   { id: 'linaje', i18n: 'arcanas.linaje', unlock: { kind: 'nivel50', personaje: 'capibara' } },
   { id: 'santuario', i18n: 'arcanas.santuario', unlock: { kind: 'minuto31', nivel: 3 } },
+  { id: 'cuadro', i18n: 'arcanas.cuadro', unlock: { kind: 'nivel50', personaje: 'pudu' } },
+  { id: 'bugalu', i18n: 'arcanas.bugalu', unlock: { kind: 'nivel50', personaje: 'pinguino' } },
+  { id: 'caos', i18n: 'arcanas.caos', unlock: { kind: 'nivel50', personaje: 'condor' } },
+  { id: 'princesa', i18n: 'arcanas.princesa', unlock: { kind: 'nivel50', personaje: 'caleuchito' } },
   { id: 'ritmo', i18n: 'arcanas.ritmo', unlock: { kind: 'minuto31', nivel: 1 } },
   { id: 'fauces', i18n: 'arcanas.fauces', unlock: { kind: 'nivel50', personaje: 'monito' } },
 ];

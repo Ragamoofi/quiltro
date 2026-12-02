@@ -206,6 +206,8 @@ export interface OwnedWeapon {
   level: number;
   /** Extra damage from rare cards (0.1 = +10 %). */
   rarityBonus: number;
+  /** Limit break (Superación del límite): times a maxed weapon was improved again. */
+  limit?: number;
   /** Cooldown change from epic and legendary cards (−0.1 = 10 % faster). */
   cooldownBonus: number;
   /** Extra projectile / chain from legendary cards. */
@@ -264,6 +266,11 @@ export class Build {
   readonly banished = new Set<string>();
   /** Weapon ids that have evolved. */
   readonly evolved = new Set<string>();
+  /** Superación del límite: weapons at their maximum keep improving. */
+  limitBreak = false;
+  /** Time and walking, for the arcanas that swing with them. */
+  clock = 0;
+  moving = false;
   /** The arcanas taken in this trip. */
   readonly arcanas: string[] = [];
   /** The character's level in this trip (for its growing bonuses). */
@@ -371,6 +378,12 @@ export class Build {
         s.critDamage += 1;
       } else if (id === 'despertar') s.revives += 3;
       else if (id === 'linaje') s.damageMult += s.armor * 0.05;
+      else if (id === 'cuadro') s.durationMult *= 1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10);
+      else if (id === 'bugalu') s.areaMult *= 1 + 0.25 * Math.sin((this.clock * Math.PI * 2) / 10);
+      else if (id === 'caos') s.projSpeedMult = s.projSpeedMult * (1 + 0.5 * Math.sin((this.clock * Math.PI * 2) / 10)) + 0.01 * this.level;
+      else if (id === 'princesa') {
+        if (this.moving) s.cooldownMult -= 0.2;
+      }
       else if (id === 'santuario') {
         const empty = Math.max(0, MAX_WEAPONS - this.slotWeapons.length);
         s.damageMult += 0.2 * empty;
@@ -425,6 +438,12 @@ export class Build {
     if (def.takesSlot) n.count += extra;
     else if (id === 'guau') n.damage *= 1 + 0.15 * extra;
     if (id === 'volantin') n.count += this.base.startingKites;
+    // Superación del límite: +1 % of power and area each time.
+    const lim = owned?.limit ?? 0;
+    if (lim > 0) {
+      n.damage *= 1 + 0.01 * lim;
+      n.area *= 1 + 0.01 * lim;
+    }
     return n;
   }
 
@@ -434,6 +453,8 @@ export class Build {
     for (const w of this.weapons) {
       if (w.level < w.def.maxLevel && !this.banished.has(w.def.id)) {
         pool.push({ offer: { kind: 'weapon', id: w.def.id, toLevel: w.level + 1 }, weight: 1.2 });
+      } else if (this.limitBreak && w.def.takesSlot && w.def.maxLevel > 1 && !this.banished.has(w.def.id)) {
+        pool.push({ offer: { kind: 'weapon', id: w.def.id, toLevel: w.def.maxLevel + 1 }, weight: 0.5 });
       }
     }
     if (this.slotWeapons.length < MAX_WEAPONS) {
@@ -554,7 +575,11 @@ export class Build {
     if (offer.kind === 'weapon') {
       const w = this.weapon(offer.id) ?? (offer.toLevel === 1 ? this.addWeapon(offer.id) : undefined);
       if (!w) return;
-      if (offer.toLevel > 1) w.level = Math.min(w.def.maxLevel, w.level + 1);
+      if (offer.toLevel > 1) {
+        if (w.level >= w.def.maxLevel) {
+          if (this.limitBreak) w.limit = (w.limit ?? 0) + 1;
+        } else w.level++;
+      }
     } else if (offer.kind === 'trait') {
       let t = this.trait(offer.id);
       if (!t) {
