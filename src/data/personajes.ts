@@ -47,7 +47,11 @@ export type UnlockCondition =
   /** Evolved this weapon. */
   | { readonly kind: 'evolucion'; readonly arma: string }
   /** Has opened every other character. */
-  | { readonly kind: 'coleccion' };
+  | { readonly kind: 'coleccion' }
+  /** Secrets: beat the boss of minute 25 of this level (Hora punta open there), of all five, or have this many arcanas. */
+  | { readonly kind: 'hora'; readonly nivel: number }
+  | { readonly kind: 'horaTodos' }
+  | { readonly kind: 'arcanas'; readonly cantidad: number };
 
 /** A bonus that grows with the character's level: `step` every `every` levels, up to `max` (absolute). */
 export interface CharacterGrowth {
@@ -420,6 +424,17 @@ const NUEVOS2: readonly CharacterDef[] = [
   { id: 'chilla', nameKey: 'personajes.chilla', sprite: 'chilla', voice: { sound: 'yip', pitch: 1.4 }, unlock: { kind: 'nivel', nivel: 5 }, startingWeapon: 'neon', mods: { speedMult: 1.4 } },
 ];
 
+/** The secrets: they open with feats, not with lucas. */
+const SECRETOS: readonly CharacterDef[] = [
+  { id: 'chucao', nameKey: 'personajes.chucao', sprite: 'chucao', voice: { sound: 'chillido', pitch: 1.6 }, unlock: { kind: 'hora', nivel: 1 }, startingWeapon: 'alasDeJote', mods: { speedMult: 1.05 } },
+  { id: 'picaflor', nameKey: 'personajes.picaflor', sprite: 'picaflor', voice: { sound: 'zumbido', pitch: 1.8 }, flies: true, unlock: { kind: 'hora', nivel: 2 }, startingWeapon: 'palomaBlanca', mods: { speedMult: 1.15 } },
+  { id: 'sapito', nameKey: 'personajes.sapito', sprite: 'sapito', voice: { sound: 'balido', pitch: 1.8 }, unlock: { kind: 'hora', nivel: 3 }, startingWeapon: 'palomaVandala', mods: { maxHp: 85, speedMult: 1.05 } },
+  { id: 'lagartija', nameKey: 'personajes.lagartija', sprite: 'lagartija', voice: { sound: 'siseo', pitch: 1.3 }, unlock: { kind: 'hora', nivel: 4 }, startingWeapon: 'fogon', mods: { areaMult: 1.2 } },
+  { id: 'loica', nameKey: 'personajes.loica', sprite: 'loica', voice: { sound: 'silbido', pitch: 1.5 }, flies: true, unlock: { kind: 'hora', nivel: 5 }, startingWeapon: 'gorrion', mods: { damageMult: 0.1 } },
+  { id: 'colocolo', nameKey: 'personajes.colocolo', sprite: 'colocolo', voice: { sound: 'graznido', pitch: 1.2 }, unlock: { kind: 'horaTodos' }, startingWeapon: 'torbellino', mods: { damageMult: 0.15, maxHp: 110 } },
+  { id: 'cernicalo', nameKey: 'personajes.cernicalo', sprite: 'cernicalo', voice: { sound: 'rugido', pitch: 1.6 }, flies: true, unlock: { kind: 'arcanas', cantidad: 6 }, startingWeapon: 'rayuela', mods: { speedMult: 1.1 } },
+];
+
 export const PERSONAJES: readonly CharacterDef[] = [
   // Antonio
   { id: 'quiltro', nameKey: 'personajes.quiltro', sprite: 'quiltro', unlock: { kind: 'inicio' }, startingWeapon: 'pandero', mods: { maxHp: 120, armor: 1, growth: [g('damageMult', 0.1, 10, 0.5)] } },
@@ -455,6 +470,7 @@ export const PERSONAJES: readonly CharacterDef[] = [
   { id: 'llama', nameKey: 'personajes.llama', sprite: 'llamaPj', voice: { sound: 'zumbido' }, unlock: { kind: 'evolucion', arma: 'boleadora' }, startingWeapon: 'boleadora', mods: {} },
   ...NUEVOS,
   ...NUEVOS2,
+  ...SECRETOS,
 ];
 
 /** The animals waiting for the document's other slots. */

@@ -9,6 +9,7 @@ import { cuchaDef, moaiDef, objetosCucha, vecinosDef } from './cucha.ts';
 import { personajesSprites } from './personajes.ts';
 import { personajesSprites2 } from './personajes2.ts';
 import { personajesSprites3 } from './personajes3.ts';
+import { personajesSprites4 } from './personajes4.ts';
 import { elencoSprites } from './elenco.ts';
 import { importedFauna } from './faunaImported.ts';
 import { manoDef, martinaDef, teclaDef, volantinAzul } from './historia.ts';
@@ -78,6 +79,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...jefesSprites,
   ...personajesSprites.map((sprite) => importedFauna.find((updated) => updated.name === sprite.name) ?? elencoSprites.find(updated => updated.name === sprite.name) ?? sprite),
   ...personajesSprites3,
+  ...personajesSprites4,
   ...personajesSprites2.map((sprite) => importedFauna.find((updated) => updated.name === sprite.name) ?? elencoSprites.find(updated => updated.name === sprite.name) ?? sprite),
   objetosCucha,
   cuchaDef,

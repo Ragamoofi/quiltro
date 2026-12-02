@@ -9,7 +9,7 @@ import { character, quad, stepLegs, wing, type Draw } from './personajes.ts';
  */
 
 /** A bird in flight, seen from the side (same recipe as the other flyers). */
-function fly(lift: number, look: { body: string; belly: string; wingC: string; patch: string | null; tip: string; tail: string; head: (p: Pix, cy: number) => void }): Frame {
+export function fly(lift: number, look: { body: string; belly: string; wingC: string; patch: string | null; tip: string; tail: string; head: (p: Pix, cy: number) => void }): Frame {
   const p = new Pix(22, 22);
   const cy = 8;
   wing(p, 10, cy - 1, 9, lift, look.wingC, look.patch, look.tip);
@@ -108,7 +108,7 @@ const nandu: Draw = (pose) => {
 };
 
 // ---- Birds: standing poses, and the wings for the flights ----
-const bird = (body: string, belly: string, wingC: string, head: (p: Pix, y: number, eye: string) => void): Draw => (pose) => {
+export const bird = (body: string, belly: string, wingC: string, head: (p: Pix, y: number, eye: string) => void): Draw => (pose) => {
   const p = new Pix(22, 22);
   const y = pose.dy;
   const lie = pose.legs === 'lie';
@@ -122,7 +122,7 @@ const bird = (body: string, belly: string, wingC: string, head: (p: Pix, y: numb
   return p;
 };
 const swing3 = (pose: { legs: string }): number => (pose.legs === 'a' ? -1 : pose.legs === 'b' ? 1 : 0);
-const eye = (p: Pix, state: string, x: number, y: number): void => {
+export const eye = (p: Pix, state: string, x: number, y: number): void => {
   if (state === 'open') p.set(x, y, 'k');
   else if (state === 'closed') p.set(x, y, 'd');
   else p.set(x, y, 'r');
@@ -149,7 +149,7 @@ const lechuza = bird('l', 'W', 'a', (p, y, e) => {
 const flyCisne = (lift: number): Frame => fly(lift, { body: 'W', belly: 'w', wingC: 'W', patch: null, tip: 'w', tail: 'W', head: (p, cy) => { p.rect(13, cy - 1, 5, 1, 'k').disc(18.5, cy - 1, 1.3, 'k').rect(19, cy - 1, 2, 1, 'r'); } });
 const flyTricahue = (lift: number): Frame => fly(lift, { body: 'v', belly: 'r', wingC: 'v', patch: 'b', tip: 'G', tail: 'v', head: (p, cy) => { p.disc(15, cy, 2.2, 'v').rect(16, cy + 1, 2, 2, 'W').set(15, cy - 1, 'k'); } });
 const flyLechuza = (lift: number): Frame => fly(lift, { body: 'l', belly: 'W', wingC: 'a', patch: 'W', tip: 'd', tail: 'a', head: (p, cy) => { p.disc(15, cy, 2.6, 'W').set(14, cy - 1, 'k').set(16, cy - 1, 'k').set(15, cy + 1, 'o'); } });
-const flights = (f: (lift: number) => Frame) => () => ({ trotar: { fps: 11, frames: [f(2), f(0.4), f(-1.2), f(0.4)] } });
+export const flights = (f: (lift: number) => Frame) => () => ({ trotar: { fps: 11, frames: [f(2), f(0.4), f(-1.2), f(0.4)] } });
 
 export const personajesSprites3: SpriteDef[] = [
   character('coipo', coipo),
