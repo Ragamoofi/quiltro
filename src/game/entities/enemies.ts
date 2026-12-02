@@ -651,6 +651,8 @@ export class Enemies {
     this.damage(e, base * (ctx.fair?.weaponMultiplier(source) ?? 1) * (crit ? mult + ctx.mods.critDamage : 1), crit, fromX, fromY, knock * (def?.base.knockback ?? 1) * (1 + ctx.mods.knockMult), ctx, source);
   }
 
+  private lastStop = -99;
+
   damage(e: Enemy, amount: number, crit: boolean, fromX: number, fromY: number, knock: number, ctx: RunContext, source: string): void {
     if (!e.active) return;
     if (e.boss) {
@@ -671,9 +673,14 @@ export class Enemies {
       e.ky += ((e.y - fromY) / d) * k;
     }
     ctx.numbers.spawn(e.x, e.y - 4, amount, crit ? 'crit' : 'normal');
+    // A critical used to freeze the game for a moment every time: with many hits per second that felt like lag.
+    // Now only an occasional, tiny pause, and a small shake.
     if (crit) {
-      ctx.hitstop(0.04);
-      ctx.shake.add(0.18);
+      if (ctx.time - this.lastStop > 0.6) {
+        this.lastStop = ctx.time;
+        ctx.hitstop(0.02);
+      }
+      ctx.shake.addSoft(0.05, 0.1);
     }
     if (e.hp <= 0) this.kill(e, ctx, false, source);
   }

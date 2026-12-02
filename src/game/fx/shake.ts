@@ -16,6 +16,14 @@ export class Shake {
     this.trauma = Math.min(1, this.trauma + trauma);
   }
 
+  /**
+   * A small shake that never builds up: it adds, but not past `cap`. Weapon hits use it, because dozens
+   * of hits a second used to pile up into a camera that never stopped shaking (it felt like lag).
+   */
+  addSoft(trauma: number, cap = 0.12): void {
+    this.trauma = Math.max(this.trauma, Math.min(cap, this.trauma + trauma));
+  }
+
   update(dt: number): void {
     this.t += dt;
     this.trauma = Math.max(0, this.trauma - this.decayPerSecond * dt);

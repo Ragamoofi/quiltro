@@ -158,7 +158,7 @@ export class Volantin implements Weapon {
       e.kiteCooldown = this.hitDelay;
       kite.flash = 1;
       kite.tug = 1;
-      ctx.shake.add(0.03);
+      ctx.shake.addSoft(0.03, 0.06);
       ctx.particles.burst(ctx.rng, x, y, 2, ['W', 'w'], 40, 0.15);
       ctx.sfx.play('golpe', { pitch: 0.9 + ctx.rng.range(0, 0.25) });
       ctx.enemies.hit(e, damage, ctx.player.x, ctx.player.y, 70, ctx, this.id);

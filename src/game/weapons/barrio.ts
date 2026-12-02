@@ -197,7 +197,7 @@ export class Pandero implements Weapon {
       if (!pu.fired) {
         pu.fired = true;
         ctx.sfx.play('golpe', { pitch: 0.55, gain: 1 });
-        ctx.shake.add(0.12);
+        ctx.shake.addSoft(0.12, 0.2);
         ctx.grid.query(cx, cy, pu.radius + 16, this.near);
         for (const id of this.near) {
           const e = ctx.enemies.get(id);
