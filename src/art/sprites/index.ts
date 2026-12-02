@@ -25,6 +25,7 @@ import { bolitas, emboqueBola } from './armas3.ts';
 import { enemigosCiudad } from './enemigos3.ts';
 import { enemigosDesierto } from './enemigos4.ts';
 import { enemigosCiudades } from './enemigos5.ts';
+import { enemigosFauna } from './enemigos6.ts';
 import { jefesNiveles } from './jefes2.ts';
 import { vidaSprites } from './vida.ts';
 import { mapasSprites } from './mapas.ts';
@@ -96,6 +97,7 @@ export const SPRITES: readonly SpriteDef[] = [
   ...enemigosCiudad,
   ...enemigosDesierto,
   ...enemigosCiudades,
+  ...enemigosFauna,
   ...jefesNiveles,
   ...vidaSprites,
   ...mapasSprites,
