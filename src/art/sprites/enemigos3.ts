@@ -21,17 +21,21 @@ const enemy = (name: string, anims: Record<string, { fps: number; frames: Frame[
 };
 
 const colectivo = (spin: boolean): Frame => {
-  const p = new Pix(24, 12);
-  // Yellow roof sign, then the black body with blue windows.
-  p.rect(7, 0, 10, 2, 'y').rect(6, 2, 12, 1, 'y');
-  p.rect(4, 3, 16, 3, 'K');
-  for (const x of [5, 10, 15]) p.rect(x, 3, 4, 3, 's').set(x + 3, 3, 'W');
-  p.rect(0, 6, 24, 3, 'k').rect(0, 6, 24, 1, 'K');
-  // Headlight and bumper.
-  p.rect(22, 7, 2, 1, 'y').rect(0, 7, 1, 1, 'r').rect(0, 8, 24, 1, 'G');
-  // Wheels turn (two frames).
-  for (const x of [3, 16]) {
-    p.rect(x, 8, 5, 4, 'k').rect(x + 1, 9, 3, 2, spin ? 'g' : 'G').set(x + 2, 10, spin ? 'G' : 'g');
+  const p = new Pix(28, 15);
+  const b = spin ? 1 : 0;
+  // Yellow taxi roof (the colectivo's trademark) with a lit sign on top.
+  p.rect(10, 0, 8, 2, 'y').rect(11, 0, 6, 1, 'W').rect(7, 2, 15, 2, 'y').rect(7, 3, 15, 1, 'a');
+  // Cabin: dark pillars and blue windows with a glint.
+  p.rect(6, 4, 17, 4 , 'K');
+  p.rect(7, 4, 6, 4, 's').rect(14, 4, 7, 4, 's').set(8, 4, 'W').set(9, 5, 'W').set(15, 4, 'W').set(16, 5, 'W');
+  // Long black body, shiny top edge, door line and handle.
+  p.rect(0, 8, 28, 5, 'k').rect(1, 8, 26, 1, 'g').rect(0, 12, 28, 1, 'K');
+  p.rect(13, 9, 1, 3, 'K').rect(10, 9, 2, 1, 'G').rect(17, 9, 2, 1, 'G');
+  // Taillight, headlight and chrome bumpers.
+  p.rect(0, 9, 2, 2, 'r').rect(26, 9, 2, 2, 'y').set(27, 9, 'W').rect(0, 12, 2, 1, 'G').rect(26, 12, 2, 1, 'G');
+  // Wheels with hubs; the whole car bounces a pixel (two frames).
+  for (const x of [5, 20]) {
+    p.disc(x + 2, 12.5 + b * 0, 3, 'k').disc(x + 2, 12.5, 1.5, 'G').set(x + 2, 12, spin ? 'W' : 'g');
   }
   return outlined(p.frame());
 };
