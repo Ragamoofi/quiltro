@@ -201,6 +201,7 @@ export class SelectScene implements Scene {
 
     // Fase 12.7: the level (the place), once the next one is open.
     let below = portrait ? h - 56 : py0 + y + 10;
+    const bottomFrom = this.root.children.length;
     const abiertos = nivelesAbiertos(this.data.levelBest);
     if (abiertos > 1) {
       const chosen = Math.min(this.data.nivel ?? 1, abiertos);
@@ -249,6 +250,9 @@ export class SelectScene implements Scene {
     const back = new Button(t('menu.volver'), portrait ? w - 28 : pw, 18, () => this.hooks.back(), 'K', 'w');
     back.position.set(px0, go.y + 30);
     this.root.addChild(go, back);
+    // Que "¡Partir!" y "Volver" siempre queden dentro de la pantalla, con cualquier cantidad de botones.
+    const lift = portrait ? h - 8 - (back.y + 18) : Math.min(0, h - 4 - (back.y + 18));
+    for (const child of this.root.children.slice(bottomFrom)) child.y += lift;
     this.focus.set([go, back]);
   }
 

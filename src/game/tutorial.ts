@@ -76,7 +76,7 @@ export class Tutorial {
     this.current = id;
     this.left = seconds;
     this.text?.destroy();
-    const msg = { mover: 'tutorial.muevete', volantines: 'tutorial.volantines', comida: 'tutorial.comida', cartas: '', guau: 'tutorial.guau', lucas: 'tutorial.lucas', objetos: 'tutorial.objetos' }[id];
+    const msg = { mover: 'tutorial.muevete', volantines: 'tutorial.volantines', comida: 'tutorial.comida', cartas: '', guau: this.hooks.touch ? 'tutorial.guauToque' : 'tutorial.guau', lucas: 'tutorial.lucas', objetos: 'tutorial.objetos' }[id];
     this.text = new PixelText(t(msg), { color: 'w', outline: 'k', maxWidth: Math.floor((this.w - 20) / 2), align: 'center' }, 2);
     this.root.addChild(this.text);
     this.buildKeys(id);
@@ -189,7 +189,7 @@ export class Tutorial {
     if (tex) this.hand.texture = tex;
     this.hand.visible = this.current === 'mover' || this.current === 'guau';
     if (this.hooks.touch) {
-      // Touch: circle on the left half (joystick) or the right half (hold button).
+      // Touch: circle on the left (joystick), or on the right for the second finger.
       const cx = this.current === 'guau' ? Math.round(this.w * 0.8) : Math.round(this.w * 0.2);
       const cy = Math.round(this.h * 0.8);
       const pulse = 12 + Math.round(Math.sin(this.time * 5) * 2);

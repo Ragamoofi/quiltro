@@ -11,6 +11,7 @@ import { dailyNumber, dailyToday } from '../../meta/daily.ts';
 import { achievementsView } from '../achievementsView.ts';
 import { chilePanorama, drawFlag, panoramaLayout } from '../chilePanorama.ts';
 import { logoSprite } from '../logo.ts';
+import { RANKING_HEIGHT, rankingPanel } from '../rankingPanel.ts';
 import { PixelText } from '../text.ts';
 import { Button, C, FocusList } from '../widgets.ts';
 
@@ -98,7 +99,9 @@ export class MenuScene implements Scene {
     this.backdrop.texture = this.lobbyArt ?? chilePanorama(width, height);
     const scale = Math.max(width / this.backdrop.texture.width, height / this.backdrop.texture.height);
     this.backdrop.scale.set(scale);
-    this.backdrop.position.set(width - this.backdrop.width, (height - this.backdrop.height) / 2);
+    // En vertical la pintura se corre para que se vean el quiltro y su casa.
+    const bx = height > width ? Math.round(width / 2 - this.backdrop.width * 0.82) : width - this.backdrop.width;
+    this.backdrop.position.set(Math.min(0, Math.max(width - this.backdrop.width, bx)), (height - this.backdrop.height) / 2);
     this.build();
   }
 
@@ -220,6 +223,18 @@ export class MenuScene implements Scene {
     this.layer.addChild(options, album);
     buttons.push(options, album);
     this.focus.set(buttons);
+
+    // Ranking: en vertical sobre los botones; acostado o en PC, a la derecha.
+    const rw = portrait ? Math.min(230, w - 40) : Math.min(184, w - bx - bw - 24);
+    const top = tagline.y + tagline.height + 8;
+    if (rw >= 140) {
+      const ranking = rankingPanel(rw);
+      const first = buttons[0]?.y ?? h;
+      if (portrait) ranking.position.set(Math.round((w - rw) / 2), Math.max(top, Math.min(first - RANKING_HEIGHT - 10, top + 20)));
+      else ranking.position.set(w - rw - 8, 18);
+      if (!portrait || ranking.y + RANKING_HEIGHT < first) this.layer.addChild(ranking);
+      else ranking.destroy({ children: true });
+    }
   }
 
   private wake(): void {

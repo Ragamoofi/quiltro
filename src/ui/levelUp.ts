@@ -68,6 +68,7 @@ export class LevelUpView {
   private viewW = 480;
   private viewH = 270;
   private hint: PixelText | null = null;
+  private lift = 0;
   private selected = -1;
   private glowFirst = false;
   private readonly glow = new Graphics();
@@ -109,12 +110,15 @@ export class LevelUpView {
 
     const portrait = viewH > viewW;
     const title = new PixelText(`${t('ui.nivel')} ${level}`, { color: 'a', outline: 'k' }, 2);
-    title.position.set(Math.round((viewW - title.width) / 2), portrait ? 24 : 6);
+    // En vertical el bloque va al centro, al alcance del pulgar.
+    const lift = portrait ? Math.max(0, Math.round((viewH - (56 + offers.length * 84 + 40)) / 2)) : 0;
+    this.lift = lift;
+    title.position.set(Math.round((viewW - title.width) / 2), portrait ? 24 + lift : 6);
     this.root.addChild(title);
 
     const n = offers.length;
     const cw = portrait ? viewW - 30 : Math.min(118, Math.floor((viewW - 20 - (n - 1) * 8) / n));
-    const ch = portrait ? 64 : 140;
+    const ch = portrait ? 78 : 140;
     const gap = 8;
     this.cards = offers.map((offer, i) => {
       const root = this.buildCard(offer, i, cw, ch, portrait, pillars[i] ?? null);
@@ -130,7 +134,7 @@ export class LevelUpView {
         root.addChild(box);
       }
       const x = portrait ? 15 : Math.round((viewW - (n * cw + (n - 1) * gap)) / 2) + i * (cw + gap);
-      const y = portrait ? 56 + i * (ch + 6) : Math.round((viewH - 30 - ch) / 2) + 8;
+      const y = portrait ? 56 + lift + i * (ch + 6) : Math.round((viewH - 30 - ch) / 2) + 8;
       root.position.set(x, y + viewH);
       this.root.addChild(root);
       const view: CardView = { root, baseY: y, hover: false, rarity: offer.rarity, w: cw, h: ch };
@@ -139,14 +143,14 @@ export class LevelUpView {
       return view;
     });
 
-    const by = portrait ? 56 + n * (ch + 6) + 10 : viewH - 26;
+    const by = portrait ? 56 + lift + n * (ch + 6) + 8 : viewH - 26;
     const bw = portrait ? 76 : 96;
     const bx = Math.round((viewW - (3 * bw + 2 * 6)) / 2);
-    const reroll = new Button(t('ui.otrasManos', { n: rerolls }), bw, 18, () => this.handlers.reroll(), 'b');
+    const reroll = new Button(t('ui.otrasManos', { n: rerolls }), bw, portrait ? 26 : 18, () => this.handlers.reroll(), 'b');
     reroll.setEnabled(rerolls > 0);
-    const banish = new Button(`${t('ui.niAhi')} (${banishes})`, bw, 18, () => this.toggleBanish(), 'r');
+    const banish = new Button(`${t('ui.niAhi')} (${banishes})`, bw, portrait ? 26 : 18, () => this.toggleBanish(), 'r');
     banish.setEnabled(banishes > 0);
-    const skip = new Button(skips >= 0 ? `${t('ui.pasoLucas', { n: LEVEL_UP.skipLucas })} (${skips})` : t('ui.pasoLucas', { n: LEVEL_UP.skipLucas }), bw, 18, () => this.handlers.skip(), 'a', 'k');
+    const skip = new Button(skips >= 0 ? `${t('ui.pasoLucas', { n: LEVEL_UP.skipLucas })} (${skips})` : t('ui.pasoLucas', { n: LEVEL_UP.skipLucas }), bw, portrait ? 26 : 18, () => this.handlers.skip(), 'a', 'k');
     skip.setEnabled(skips !== 0);
     reroll.position.set(bx, by);
     banish.position.set(bx + bw + 6, by);
@@ -190,7 +194,7 @@ export class LevelUpView {
     this.hint = null;
     if (this.banishMode) {
       this.hint = new PixelText(t('ui.elegirNiAhi'), { color: 'r', outline: 'k' });
-      this.hint.position.set(Math.round((this.viewW - this.hint.width) / 2), this.viewH > this.viewW ? 44 : 22);
+      this.hint.position.set(Math.round((this.viewW - this.hint.width) / 2), this.viewH > this.viewW ? 44 + this.lift : 22);
       this.root.addChild(this.hint);
     }
   }

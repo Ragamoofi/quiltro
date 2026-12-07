@@ -17,6 +17,9 @@ export interface RunSummary {
   damageBy: Record<string, number>;
   /** Sobres para el álbum recogidos en el viaje. */
   sobres?: { normal: number; dorado: number };
+  /** Daño total de la partida y si es el mejor del jugador en este mapa. */
+  dano?: number;
+  marca?: boolean;
   rewards?: RunRewards & { affordable?: string | null; newCharacterNames?: string[]; newPasajeName?: string | null; newNivelName?: string | null };
 }
 
@@ -98,6 +101,8 @@ export class EndScreen {
       }),
       6,
     );
+
+    if (s.dano) center(new PixelText(s.marca ? t('ranking.nuevaMarca', { n: formatNumber(s.dano) }) : t('ranking.dano', { n: formatNumber(s.dano) }), { color: s.marca ? 'V' : 'w', outline: 'k' }), 5);
 
     // Damage per weapon.
     const entries = Object.entries(s.damageBy).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, portrait ? 6 : 4);

@@ -100,7 +100,8 @@ export class ComicScene implements Scene {
     const fw = Math.min(w - 20, Math.round(h * 1.5));
     const fh = Math.min(h - 50, Math.round(fw * 0.62));
     const fx = Math.round((w - fw) / 2);
-    const fy = 12;
+    // En vertical la viñeta va hacia el centro, no pegada arriba.
+    const fy = h > w ? Math.max(12, Math.round((h - fh) / 2) - 30) : 12;
     this.frame = { x: fx, y: fy, w: fw, h: fh };
     const g = new Graphics();
     panel(g, fx - 3, fy - 3, fw + 6, fh + 6, 'w', 'k', 'W', 'n');

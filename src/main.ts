@@ -102,7 +102,7 @@ async function boot(): Promise<void> {
   });
 
   const applyFit = (): void => {
-    fit = fitDisplay(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    fit = fitDisplay(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight, window.devicePixelRatio);
     if (app.renderer.width !== fit.width || app.renderer.height !== fit.height) {
       app.renderer.resize(fit.width, fit.height);
       scenes.resize(fit.width, fit.height);
@@ -207,6 +207,7 @@ async function boot(): Promise<void> {
     music.setVolume(data.settings.music);
     input.holdMode = data.settings.holdMode;
     input.joystickMode = data.settings.joystick;
+    input.joystickAt = { x: data.settings.joystickX, y: data.settings.joystickY };
   };
   applySettings();
   const optionHooks = {
@@ -266,6 +267,7 @@ async function boot(): Promise<void> {
       ...(!daily && botSeed === undefined ? { saveCheckpoint: storeCheckpoint } : {}),
       mobile: isMobile(),
       sobres: botSeed === undefined && !urlParams.has('debug'),
+      ranking: botSeed === undefined && !urlParams.has('debug'),
       chestsBefore: botSeed !== undefined ? 6 : chestsOpened(data),
       loadout: checkpoint?.loadout ?? (botCharacter
         ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal', duracion: data.duracion ?? 15 }
@@ -385,7 +387,11 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       pausedByVisibility = true;
-      if (scenes.active === run) run.pauseIfPlaying();
+      if (scenes.active === run) {
+        run.pauseIfPlaying();
+        // En el celular la pestaña puede no volver más: el daño queda anotado desde ya.
+        run.anotarDano();
+      }
       loop.stop();
       engine.suspend();
       events.emit('pause', { paused: true });

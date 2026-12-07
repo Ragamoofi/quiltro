@@ -34,6 +34,7 @@ export class OptionsView {
   private viewW = 480;
   private viewH = 270;
   private wipeStep = 0;
+  private placing = false;
   private note = '';
 
   constructor(settings: Settings, hooks: OptionsHooks) {
@@ -56,6 +57,7 @@ export class OptionsView {
     this.root.visible = false;
     this.root.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.wipeStep = 0;
+    this.placing = false;
     this.note = '';
   }
 
@@ -98,9 +100,13 @@ export class OptionsView {
         options: [
           { value: 'flotante', label: t('opciones.flotante') },
           { value: 'fijo', label: t('opciones.fijo') },
+          { value: 'propio', label: t('opciones.propio') },
         ],
         get: () => s.joystick,
-        set: (v) => (s.joystick = v as Settings['joystick']),
+        set: (v) => {
+          s.joystick = v as Settings['joystick'];
+          this.placing = v === 'propio';
+        },
       },
       {
         kind: 'choice',
@@ -120,10 +126,55 @@ export class OptionsView {
     ];
   }
 
+  /** "A mi gusto": the player taps or drags the joystick to where the thumb is comfortable. */
+  private buildPlacing(): void {
+    const w = this.viewW;
+    const h = this.viewH;
+    const veil = ditherOverlay(w, h);
+    const ring = new Graphics();
+    const draw = (): void => {
+      const x = Math.round(this.s.joystickX * w);
+      const y = Math.round(this.s.joystickY * h);
+      ring.clear();
+      ring.circle(x, y, 22).fill({ color: C('K'), alpha: 0.7 }).stroke({ width: 2, color: C('a') });
+      ring.circle(x, y, 8).fill(C('w')).stroke({ width: 1, color: C('k') });
+    };
+    let dragging = false;
+    const move = (e: { global: { x: number; y: number } }): void => {
+      this.s.joystickX = clamp(e.global.x / w, 0.08, 0.92);
+      this.s.joystickY = clamp(e.global.y / h, 0.3, 0.9);
+      draw();
+    };
+    const drop = (): void => {
+      if (!dragging) return;
+      dragging = false;
+      this.hooks.changed();
+    };
+    veil.on('pointerdown', (e) => {
+      dragging = true;
+      move(e);
+    });
+    veil.on('globalpointermove', (e) => {
+      if (dragging) move(e);
+    });
+    veil.on('pointerup', drop);
+    veil.on('pointerupoutside', drop);
+    const hint = new PixelText(t('opciones.ubicar'), { color: 'w', outline: 'k', maxWidth: w - 30, align: 'center' });
+    hint.position.set(Math.round((w - hint.width) / 2), 24);
+    const done = new Button(t('opciones.listo'), 110, 22, () => this.change(() => (this.placing = false)), 'a', 'k');
+    done.position.set(Math.round((w - 110) / 2), 30 + hint.height);
+    draw();
+    this.root.addChild(veil, ring, hint, done);
+  }
+
   private build(): void {
     this.root.removeChildren().forEach((c) => c.destroy({ children: true }));
     const w = this.viewW;
     const h = this.viewH;
+    if (this.placing) {
+      this.buildPlacing();
+      return;
+    }
     this.root.addChild(ditherOverlay(w, h));
     const pw = Math.min(w - 12, 340);
     const x0 = Math.round((w - pw) / 2);
@@ -228,3 +279,4 @@ export class OptionsView {
 }
 
 const round = (v: number): number => Math.round(v * 10) / 10;
+const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));

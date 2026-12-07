@@ -240,7 +240,8 @@
     "vida": "Cura",
     "cajaCorto": "Mejora",
     "imanCorto": "Imán",
-    "guau": "Mantén para dar hilo, suelta para ¡GUAU!"
+    "guau": "Mantén para dar hilo, suelta para ¡GUAU!",
+    "guauToque": "Con otro dedo, mantén en cualquier parte de la pantalla y suelta: ¡GUAU!"
   },
   "estadisticas": {
     "mejorKm": "Mejor distancia",
@@ -759,6 +760,8 @@
     "joystick": "Joystick",
     "flotante": "Flotante",
     "fijo": "Fijo",
+    "propio": "A mi gusto",
+    "ubicar": "Toca o arrastra donde quieras el joystick. Con otro dedo, en cualquier parte, cargas el ¡GUAU!",
     "calidad": "Calidad",
     "auto": "Auto",
     "alta": "Alta",
@@ -841,6 +844,18 @@
     "acelerado": { "nombre": "Acelerado", "desc": "El reloj corre al doble y ganas 25% más de experiencia" },
     "inverso": { "nombre": "Inverso", "desc": "El triple de lucas y más suerte, pero los enemigos tienen el triple de vida" },
     "infinito": { "nombre": "Infinito", "desc": "No llega La Pelada: cada 30 minutos todo parte de nuevo, más duro" }
+  },
+  "ranking": {
+    "titulo": "Top daño en una partida",
+    "todos": "Todos los mapas",
+    "cargando": "Cargando...",
+    "vacio": "Todavía nadie. ¡Sé el primero!",
+    "sinConexion": "El ranking no está disponible ahora.",
+    "tuNombre": "Tú: {n} (tocar para cambiar)",
+    "tuAlias": "Tú: {n} (tu alias del álbum)",
+    "pedirNombre": "¿Con qué nombre quieres salir en el ranking?",
+    "nuevaMarca": "¡Tu mejor daño en este mapa: {n}!",
+    "dano": "Daño total: {n}"
   },
   "niveles": {
     "cambiar": "Nivel {n}: {nombre}",

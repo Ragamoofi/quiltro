@@ -26,6 +26,17 @@ export class CajaView {
   private onTick: () => void = () => {};
   private onReveal: () => void = () => {};
   done = false;
+  private golden = false;
+
+  /** Se giró el teléfono: se redibuja donde iba, sin repetir los sonidos del premio. */
+  resize(viewW: number, viewH: number): void {
+    if (!this.open) return;
+    const age = this.age;
+    const seen = this.revealed;
+    this.show(this.rewards, this.golden, viewW, viewH, this.onTick, seen ? () => {} : this.onReveal, this.gold);
+    this.age = age;
+    this.update(0);
+  }
 
   get open(): boolean {
     return this.root.visible && !this.done;
@@ -33,6 +44,7 @@ export class CajaView {
 
   show(rewards: Offer[], golden: boolean, viewW: number, viewH: number, onTick: () => void, onReveal: () => void, gold = 0): void {
     this.gold = gold;
+    this.golden = golden;
     this.viewW = viewW;
     this.viewH = viewH;
     this.rewards = rewards;

@@ -19,7 +19,7 @@ export const SOBRE_PROB: Readonly<Record<SobreFuente, Readonly<Record<SobreKind,
 };
 
 /** Lo máximo que se puede juntar en un día (de Chile). */
-export const SOBRE_TOPE: Readonly<Record<SobreKind, number>> = { normal: 2, dorado: 1 };
+export const SOBRE_TOPE: Readonly<Record<SobreKind, number>> = { normal: 5, dorado: 2 };
 
 export const SOBRE_KEY = 'quiltro.album';
 

@@ -18,8 +18,11 @@ export interface Settings {
   colorblind: boolean;
   /** 'mantener' = hold to give line; 'alternar' = tap to toggle. */
   holdMode: 'mantener' | 'alternar';
-  /** Touch joystick: appears where you touch, or fixed in the corner. */
-  joystick: 'flotante' | 'fijo';
+  /** Touch joystick: appears where you touch, fixed in the corner, or where the player put it. */
+  joystick: 'flotante' | 'fijo' | 'propio';
+  /** Where the player put it, as a fraction of the screen. */
+  joystickX: number;
+  joystickY: number;
   quality: 'auto' | 'alta' | 'baja';
   language: string;
   /** Show the tutorial tips. */
@@ -42,6 +45,8 @@ export function defaultSettings(): Settings {
     colorblind: false,
     holdMode: 'mantener',
     joystick: 'flotante',
+    joystickX: 0.2,
+    joystickY: 0.75,
     quality: 'auto',
     language: 'es-CL',
     tips: true,

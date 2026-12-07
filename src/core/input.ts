@@ -37,8 +37,15 @@ export class Input {
    * Virtual joystick in native pixels for drawing it (null when not touching).
    * `nativeW/H` is the current game resolution.
    */
-  stickNative(nativeW: number, nativeH: number): { ox: number; oy: number; x: number; y: number } | null {
-    if (!this.stick) return null;
+  stickNative(nativeW: number, nativeH: number, showIdle = false): { ox: number; oy: number; x: number; y: number } | null {
+    if (!this.stick) {
+      // An anchored joystick stays on screen, so the thumb knows where it is.
+      if (!showIdle || this.joystickMode === 'flotante') return null;
+      const at = this.joystickMode === 'propio' ? this.joystickAt : { x: 0.16, y: 0.78 };
+      const ox = at.x * nativeW;
+      const oy = at.y * nativeH;
+      return { ox, oy, x: ox, y: oy };
+    }
     const r = this.target.getBoundingClientRect();
     const sx = nativeW / r.width;
     const sy = nativeH / r.height;
@@ -78,8 +85,14 @@ export class Input {
 
   /** 'alternar': a tap starts giving line, the next tap releases (Opciones). */
   holdMode: 'mantener' | 'alternar' = 'mantener';
-  /** 'fijo': the touch joystick is anchored bottom-left instead of where you touch. */
-  joystickMode: 'flotante' | 'fijo' = 'flotante';
+  /** 'fijo': anchored bottom-left; 'propio': anchored where the player put it (`joystickAt`). */
+  joystickMode: 'flotante' | 'fijo' | 'propio' = 'flotante';
+  joystickAt = { x: 0.2, y: 0.75 };
+
+  /** A joystick placed on the right half swaps the sides: the hold button goes to the left. */
+  get stickOnRight(): boolean {
+    return this.joystickMode === 'propio' && this.joystickAt.x > 0.5;
+  }
   private latched = false;
   private rawHoldBefore = false;
   private padButtons: boolean[] = [];
@@ -170,7 +183,9 @@ export class Input {
 
   /** Where the fixed joystick sits (client px). */
   private fixedOrigin(): { x: number; y: number } {
-    return { x: window.innerWidth * 0.16, y: window.innerHeight * 0.78 };
+    const at = this.joystickMode === 'propio' ? this.joystickAt : { x: 0.16, y: 0.78 };
+    const r = this.target.getBoundingClientRect();
+    return { x: r.left + r.width * at.x, y: r.top + r.height * at.y };
   }
 
   private readonly onKeyDown = (e: KeyboardEvent): void => {
@@ -208,10 +223,12 @@ export class Input {
     }
     e.preventDefault();
     const leftHalf = e.clientX < window.innerWidth / 2;
-    if (leftHalf && !this.stick) {
-      const o = this.joystickMode === 'fijo' ? this.fixedOrigin() : { x: e.clientX, y: e.clientY };
+    const stickSide = leftHalf !== this.stickOnRight;
+    if (stickSide && !this.stick) {
+      const o = this.joystickMode === 'flotante' ? { x: e.clientX, y: e.clientY } : this.fixedOrigin();
       this.stick = { id: e.pointerId, ox: o.x, oy: o.y, x: e.clientX, y: e.clientY };
-    } else if (!leftHalf && this.holdTouch === null) {
+    } else if (this.holdTouch === null) {
+      // The other finger works anywhere on the screen (and so does the first one, off the joystick side).
       this.holdTouch = e.pointerId;
     }
   };

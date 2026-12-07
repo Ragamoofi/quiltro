@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { anim } from '../art/assets.ts';
 import { MAX_WEAPONS } from '../data/armas.ts';
 import { MAX_TRAITS } from '../data/rasgos.ts';
@@ -59,6 +59,7 @@ export class Hud {
   private width = 480;
   private height = 270;
   private buildKey = '';
+  private touchPause = false;
 
   constructor(onPause: () => void) {
     const boneTex = anim('hueso', 'icono').textures[0];
@@ -68,6 +69,8 @@ export class Hud {
     const foodTex = anim('sopaipilla', 'brillo').textures[0];
     if (foodTex) this.foodIcon.texture = foodTex;
     this.pause = new Button('II', 14, 12, onPause, 'K', 'w');
+    // El botón se ve chico pero se puede tocar con el dedo alrededor.
+    this.pause.hitArea = new Rectangle(-14, -8, 34, 32);
     this.root.addChild(
       this.map,
       this.g,
@@ -105,7 +108,7 @@ export class Hud {
     stick: { ox: number; oy: number; x: number; y: number } | null,
     boss: { name: string; ratio: number; intro: number } | null = null,
     pointer: { x: number; y: number; angle: number } | null = null,
-    extra: { km: number; antartica: boolean; touch: boolean; holding: boolean } | null = null,
+    extra: { km: number; antartica: boolean; touch: boolean } | null = null,
     flechas: readonly { x: number; y: number; angle: number; color: string; near: number }[] = [],
   ): void {
     const g = this.g;
@@ -117,13 +120,6 @@ export class Hud {
       const x = w - 10;
       g.rect(x - 2, y - 1, 4, 3).fill(C('k'));
       g.rect(x - 1, y, 2, 1).fill(C(Math.floor(s.seconds * 3) % 2 === 0 ? 'W' : 'c'));
-      // Touch: the big "dar hilo" button on the right half.
-      if (extra.touch) {
-        const bx = w - 46;
-        const by = this.height - 44;
-        g.circle(bx, by, 18).fill(C(extra.holding ? 'b' : 'K')).stroke({ width: 2, color: C('k') });
-        g.circle(bx, by, 18).stroke({ width: 1, color: C(extra.holding ? 's' : 'g') });
-      }
     }
     if (pointer) {
       // Small gold arrow at the screen edge.
@@ -196,16 +192,23 @@ export class Hud {
     this.cityText.position.set(Math.round((w - this.cityText.width) / 2), 7 + this.kmText.height + 1);
 
     // Time, kills and pause, top right.
-    this.pause.position.set(w - 17, 7);
+    const touch = extra?.touch === true;
+    if (touch !== this.touchPause) {
+      this.touchPause = touch;
+      this.pause.resize(touch ? 22 : 14, touch ? 18 : 12);
+      this.pause.hitArea = new Rectangle(-12, -8, (touch ? 22 : 14) + 16, (touch ? 18 : 12) + 16);
+    }
+    const right = touch ? 28 : 20;
+    this.pause.position.set(w - right + 3, 7);
     this.timeText.text = `${Math.floor(s.seconds / 60)}:${String(Math.floor(s.seconds % 60)).padStart(2, '0')}`;
-    this.timeText.position.set(w - 20 - this.timeText.width, 9);
+    this.timeText.position.set(w - right - this.timeText.width, 9);
     this.killText.text = formatNumber(s.kills);
-    this.killText.position.set(w - 20 - this.killText.width, 19);
-    this.killIcon.position.set(w - 34 - this.killText.width, 16);
+    this.killText.position.set(w - right - this.killText.width, 19);
+    this.killIcon.position.set(w - right - 14 - this.killText.width, 16);
     // Lucas of the trip: a gold coin with a dark stripe and the running total.
     this.lucasText.text = formatNumber(s.lucas);
-    this.lucasText.position.set(w - 20 - this.lucasText.width, 29);
-    const cx = w - 26 - this.lucasText.width;
+    this.lucasText.position.set(w - right - this.lucasText.width, 29);
+    const cx = w - right - 6 - this.lucasText.width;
     g.circle(cx, 32, 4).fill(C('a')).stroke({ width: 1, color: C('k') });
     g.rect(cx - 2, 30, 1, 3).fill(C('y'));
     // Food picked up this trip, under the health bar.
@@ -278,7 +281,9 @@ export class Hud {
         d.rect(x + SLOT - 4, y + 2, 2, 2).fill(C('a'));
       }
     };
-    for (let i = 0; i < MAX_WEAPONS + 1; i++) slot(0, i, weapons[i] ?? null);
-    for (let i = 0; i < MAX_TRAITS; i++) slot(1, i, traits[i] ?? null);
+    // En una pantalla chica las casillas vacías tapan el juego: se muestran solo las ocupadas.
+    const compact = this.width < 340 || this.height < 320;
+    for (let i = 0; i < (compact ? weapons.length : MAX_WEAPONS + 1); i++) slot(0, i, weapons[i] ?? null);
+    for (let i = 0; i < (compact ? traits.length : MAX_TRAITS); i++) slot(1, i, traits[i] ?? null);
   }
 }

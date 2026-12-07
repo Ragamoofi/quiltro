@@ -48,6 +48,7 @@ import { ARMAS } from '../data/armas.ts';
 import { RASGOS } from '../data/rasgos.ts';
 import { MODO } from '../data/modos.ts';
 import { nivelDef } from '../data/niveles.ts';
+import { danoTotal, registrarPartida } from '../meta/ranking.ts';
 import { DURACION_NORMAL, NIVEL_MINUTOS, PREMIO_META, segundoDoc, segundoReal, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
 import { Clouds } from './systems/clouds.ts';
@@ -78,6 +79,8 @@ export interface RunOptions {
   checkpoint?: Checkpoint;
   saveCheckpoint?: (value: Checkpoint) => void;
   seed: number;
+  /** Anota el daño de la partida en el ranking (no en las pruebas). */
+  ranking?: boolean;
   /** Los enemigos pueden soltar sobres del álbum (no en las pruebas). */
   sobres?: boolean;
   /** Boxes opened in earlier trips. */
@@ -529,7 +532,15 @@ export class RunScene implements Scene {
     if (this.options.open) this.options.show(width, height);
     this.horizon.setZone(this.currentEnv()?.look ?? this.journey.zone.id, width);
     this.weather.setZone(this.currentEnv()?.weather ?? this.journey.zone.id, width, height, this.ctx.rng);
+    // Al girar el teléfono se vuelve a armar lo que esté abierto.
     if (this.mode === 'cards') this.showCards(false);
+    if (this.mode === 'paused') {
+      this.mode = 'playing';
+      this.openPause();
+    }
+    if (this.mode === 'caja') this.caja.resize(width, height);
+    if (this.mode === 'end') this.showEnd?.();
+    this.comic?.resize(width, height);
   }
 
   get currentMode(): Mode {
@@ -1047,6 +1058,12 @@ export class RunScene implements Scene {
     this.finishNow(victory);
   }
 
+  /** Para el ranking solo importa el daño hecho, termine o no la partida. */
+  anotarDano(): boolean {
+    if (!this.opts.ranking || this.ctx.debug.invincible) return false;
+    return registrarPartida(this.opts.loadout.nivel ?? 1, this.ctx.stats.damageBy, this.opts.loadout.character.id);
+  }
+
   private finishNow(victory: boolean): void {
     const ctx = this.ctx;
     if (victory) this.achieve('deAricaAPuntaArenas');
@@ -1068,10 +1085,11 @@ export class RunScene implements Scene {
       }),
     );
     this.reported = snapshot(ctx, km);
+    const marca = this.anotarDano();
     const info = shareInfo(ctx, this.opts.loadout, this.opts.daily, km, victory);
     const text = shareText(info);
     const daily = this.opts.daily;
-    this.end.show(
+    this.showEnd = (): void => this.end.show(
       {
         victory,
         km,
@@ -1082,6 +1100,8 @@ export class RunScene implements Scene {
         lucas: rewards.lucas,
         damageBy: ctx.stats.damageBy,
         sobres: { ...ctx.food.sobres },
+        dano: danoTotal(ctx.stats.damageBy),
+        marca,
         rewards,
       },
       this.viewW,
@@ -1094,9 +1114,12 @@ export class RunScene implements Scene {
       { copy: () => this.opts.share.copy(text), share: () => this.opts.share.image(info, text) },
       daily ? t(daily.counted ? 'compartir.rutaHoy' : 'compartir.rutaEtiquetaPractica', { n: daily.number }) : undefined,
     );
+    this.showEnd();
   }
 
   private reported = emptyReport();
+  /** Dibuja la pantalla final (se guarda para rehacerla si se gira el teléfono). */
+  private showEnd: (() => void) | null = null;
   /** Reached Santiago's kilometre without taking damage (for the achievement). */
   private noHitToSantiago = false;
   private santiagoSeen = false;
@@ -1184,14 +1207,13 @@ export class RunScene implements Scene {
         food: ctx.progress.wallet,
       },
       ctx.build,
-      this.mode === 'playing' ? this.input.stickNative(this.viewW, this.viewH) : null,
+      this.mode === 'playing' ? this.input.stickNative(this.viewW, this.viewH, this.opts.mobile) : null,
       this.journey.bar(),
       this.pointerTo(origin.x, origin.y),
       {
         km,
         antartica: this.journey.antartica,
         touch: this.opts.mobile && this.mode === 'playing',
-        holding: this.input.touchHolding || (this.opts.loadout.settings.holdMode === 'alternar' && p.holding),
       },
       this.mode === 'playing' ? this.flechas(origin.x, origin.y) : [],
     );
