@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anotar, danoTotal, elegirNombre, leer, limpiarNombre, ordenar } from '../src/meta/ranking.ts';
+import { anotar, completar, danoTotal, elegirNombre, leer, limpiarNombre, ordenar } from '../src/meta/ranking.ts';
 
 function memoria() {
   const m = new Map<string, string>();
@@ -16,6 +16,19 @@ describe('ranking de daño', () => {
     expect(anotar(9, 100, 'quiltro', store)).toBe(false);
     expect(anotar(3, 0, 'quiltro', store)).toBe(false);
     expect(leer(store).mias['1']?.d).toBe(500);
+  });
+
+  it('guarda cuánto duró la partida y cuál fue, para que la base la revise', () => {
+    const store = memoria();
+    anotar(1, 500, 'quiltro', store, 1, { seed: 123456, segundos: 90.2 });
+    expect(leer(store).mias['1']).toEqual({ d: 500, c: 'quiltro', t: 1, s: 91, r: 'p2n9c' });
+  });
+
+  it('no pierde las marcas de la versión anterior, que no guardaban la duración', () => {
+    expect(completar({ d: 500, c: 'quiltro', t: 1 })).toMatchObject({ s: 1, r: 'antes' });
+    const grande = completar({ d: 50e6, c: 'quiltro', t: 1 });
+    expect(2e6 + (grande.s ?? 0) ** 3 / 4).toBeGreaterThanOrEqual(50e6);
+    expect(completar({ d: 9, c: 'quiltro', t: 1, s: 30, r: 'p1' }).s).toBe(30);
   });
 
   it('ordena por daño, con la mejor de cada jugador', () => {

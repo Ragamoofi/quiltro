@@ -48,7 +48,7 @@ import { ARMAS } from '../data/armas.ts';
 import { RASGOS } from '../data/rasgos.ts';
 import { MODO } from '../data/modos.ts';
 import { nivelDef } from '../data/niveles.ts';
-import { danoTotal, registrarPartida } from '../meta/ranking.ts';
+import { abrirPartida, danoTotal, registrarPartida } from '../meta/ranking.ts';
 import { DURACION_NORMAL, NIVEL_MINUTOS, PREMIO_META, segundoDoc, segundoReal, PREMIO_VIDA_SIN_USAR, TOPE_TOTAL } from '../data/oleadas.ts';
 import { cityName, emptyReport, runResult, shareInfo, snapshot } from './runReport.ts';
 import { Clouds } from './systems/clouds.ts';
@@ -231,6 +231,7 @@ export class RunScene implements Scene {
     this.extraReviveAt = lo.character.mods.extraReviveAt ?? 0;
     player.addTo(this.shadows, this.sorted);
     this.ambient = new AmbientLife(opts.seed, this.sorted);
+    if (opts.ranking) abrirPartida(opts.seed);
     this.shadows.addChild(this.ambient.shadows);
     this.shadows.addChild(this.passives.ground);
     // Low props (stones, bones, flowers) lie on the floor: under the shadows and everything that stands.
@@ -1061,7 +1062,7 @@ export class RunScene implements Scene {
   /** Para el ranking solo importa el daño hecho, termine o no la partida. */
   anotarDano(): boolean {
     if (!this.opts.ranking || this.ctx.debug.invincible) return false;
-    return registrarPartida(this.opts.loadout.nivel ?? 1, this.ctx.stats.damageBy, this.opts.loadout.character.id);
+    return registrarPartida(this.opts.loadout.nivel ?? 1, this.ctx.stats.damageBy, this.opts.loadout.character.id, { seed: this.opts.seed, segundos: this.ctx.time });
   }
 
   private finishNow(victory: boolean): void {

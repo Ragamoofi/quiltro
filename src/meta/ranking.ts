@@ -5,6 +5,11 @@
  * anota en el equipo y después se sube; sin internet queda pendiente. En este computador
  * (localhost) la base es de mentira: las pruebas nunca salen al ranking real.
  * Las reglas de la base están en el repositorio del álbum (database.rules.json, "quiltroTop").
+ *
+ * Contra puntajes inventados: al empezar cada partida la base anota su hora ("quiltroRun") y solo
+ * acepta una marca si ya pasó al menos la mitad del tiempo jugado (el modo acelerado corre al doble)
+ * y el daño cabe en ese tiempo. El límite es muy holgado a propósito: es mejor que se cuele una trampa
+ * a rechazar un récord de verdad. No impide toda trampa: el juego corre en el equipo del jugador.
  */
 import type { Store } from './save.ts';
 
@@ -20,6 +25,10 @@ export interface Marca {
   /** Personaje. */
   c: string;
   t: number;
+  /** Segundos de juego que duró. */
+  s?: number;
+  /** Partida (la base sabe a qué hora empezó). */
+  r?: string;
 }
 
 export interface Fila extends Marca {
@@ -78,12 +87,24 @@ export function limpiarNombre(nombre: string): string {
 export const danoTotal = (damageBy: Readonly<Record<string, number>>): number =>
   Math.min(DANO_MAX, Math.round(Object.values(damageBy).reduce((a, v) => a + (Number.isFinite(v) && v > 0 ? v : 0), 0)));
 
+export const idPartida = (seed: number): string => `p${(seed >>> 0).toString(36)}`;
+
+export interface Partida {
+  seed: number;
+  segundos: number;
+}
+
 /** Anota la partida si es la mejor del jugador en ese mapa. Devuelve true si mejoró. */
-export function anotar(nivel: number, dano: number, personaje: string, store: Store | null = browserStore(), now = Date.now()): boolean {
+export function anotar(nivel: number, dano: number, personaje: string, store: Store | null = browserStore(), now = Date.now(), partida?: Partida): boolean {
   if (!(MAPAS as readonly number[]).includes(nivel) || !(dano > 0)) return false;
   const g = leer(store);
   if ((g.mias[nivel]?.d ?? 0) >= dano) return false;
-  g.mias[nivel] = { d: Math.min(DANO_MAX, Math.round(dano)), c: personaje, t: now };
+  g.mias[nivel] = {
+    d: Math.min(DANO_MAX, Math.round(dano)),
+    c: personaje,
+    t: now,
+    ...(partida ? { s: Math.max(1, Math.ceil(partida.segundos)), r: idPartida(partida.seed) } : {}),
+  };
   escribir(g, store);
   return true;
 }
@@ -111,6 +132,8 @@ interface Base {
   /** El alias que el jugador usa en el álbum, si tiene. */
   alias(): Promise<string>;
   subir(nivel: number, fila: { a: string } & Marca): Promise<void>;
+  /** Anota en la base la hora en que empezó una partida; si ya estaba, no cambia. */
+  abrir(r: string): Promise<void>;
 }
 
 const FB_CONFIG = {
@@ -135,6 +158,7 @@ interface FbDb {
   ref(db: object, path: string): object;
   get(ref: object): Promise<{ val(): unknown }>;
   set(ref: object, value: unknown): Promise<void>;
+  serverTimestamp(): object;
 }
 
 async function firebase(): Promise<Base> {
@@ -152,6 +176,7 @@ async function firebase(): Promise<Base> {
     leer: () => val('quiltroTop'),
     alias: async () => String((await val(`players/${uid}/a`).catch(() => null)) ?? ''),
     subir: (nivel, fila) => D.set(D.ref(db, `quiltroTop/${nivel}/${uid}`), fila),
+    abrir: (r) => D.set(D.ref(db, `quiltroRun/${uid}/${r}`), D.serverTimestamp()),
   };
 }
 
@@ -166,6 +191,7 @@ function deMentira(store: Store | null): Base {
       (t[nivel] ??= {}).local = fila;
       store?.setItem(MOCK_KEY, JSON.stringify(t));
     },
+    abrir: async () => undefined,
   };
 }
 
@@ -194,6 +220,15 @@ export function elegirNombre(album: string, propio: string, uid: string): { nomb
 const miNombre = async (b: Base, store: Store | null): Promise<{ nombre: string; delAlbum: boolean }> =>
   elegirNombre((await b.alias()) || aliasLocal(store), leer(store).nombre, b.uid);
 
+/**
+ * Las marcas hechas con la versión anterior no guardaban la duración: se les pone la más corta que
+ * la base acepta para ese daño, para que no se pierdan.
+ */
+export function completar(m: Marca): Marca {
+  if (m.s && m.r) return m;
+  return { ...m, s: Math.max(1, Math.ceil(Math.cbrt(Math.max(0, m.d - 2e6) * 4))), r: 'antes' };
+}
+
 /** Sube las marcas que falten. */
 async function subirPendientes(b: Base, store: Store | null): Promise<{ nombre: string; delAlbum: boolean }> {
   const quien = await miNombre(b, store);
@@ -204,12 +239,15 @@ async function subirPendientes(b: Base, store: Store | null): Promise<{ nombre: 
     if (!m) continue;
     const firma = `${nombre}|${m.d}`;
     if (g.subidas[nivel] === firma) continue;
+    const fila = completar(m);
+    // Por si la partida empezó sin internet. No se espera: si ya estaba anotada, la base la rechaza.
+    void b.abrir(fila.r as string).catch(() => undefined);
     try {
-      await b.subir(nivel, { a: nombre, d: m.d, c: m.c, t: m.t });
+      await b.subir(nivel, { a: nombre, ...fila });
       g.subidas[nivel] = firma;
       escribir({ ...leer(store), subidas: g.subidas }, store);
     } catch {
-      // Ya hay una marca mejor de este usuario, o no hay permiso: se reintenta otro día.
+      // Ya hay una marca mejor de este usuario, o la base todavía no la acepta: se reintenta después.
     }
   }
   return quien;
@@ -237,9 +275,16 @@ export function ponerNombre(nombre: string, store: Store | null = browserStore()
   return true;
 }
 
+/** Empieza una partida: la base anota la hora. */
+export function abrirPartida(seed: number): void {
+  void base()
+    .then((b) => b.abrir(idPartida(seed)))
+    .catch(() => undefined);
+}
+
 /** Fin de partida (o se cerró el juego): anotar y subir sin molestar. */
-export function registrarPartida(nivel: number, damageBy: Readonly<Record<string, number>>, personaje: string): boolean {
-  const mejoro = anotar(nivel, danoTotal(damageBy), personaje);
+export function registrarPartida(nivel: number, damageBy: Readonly<Record<string, number>>, personaje: string, partida: Partida): boolean {
+  const mejoro = anotar(nivel, danoTotal(damageBy), personaje, browserStore(), Date.now(), partida);
   if (mejoro) void traer().catch(() => undefined);
   return mejoro;
 }
