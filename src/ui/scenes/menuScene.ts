@@ -21,6 +21,8 @@ export interface MenuHooks {
   daily(): void;
   cucha(): void;
   options(): void;
+  /** Ir a "CHILE · Álbum Tributo". */
+  album(): void;
 }
 
 interface Walker {
@@ -209,7 +211,14 @@ export class MenuScene implements Scene {
     );
     add(t('ui.cucha'), () => this.hooks.cucha(), 'v', 'w');
     add('Metas y registros', () => this.showAchievements(), 'K', 'w');
-    add(t('ui.opciones'), () => this.hooks.options(), 'K', 'w');
+    // Última fila partida en dos: opciones y el álbum.
+    const half = Math.floor((bw - 6) / 2);
+    const options = new Button(t('ui.opciones'), half, 20, () => this.hooks.options(), 'K', 'w');
+    options.position.set(bx, by);
+    const album = new Button(t('album.boton'), bw - half - 6, 20, () => this.hooks.album(), 'r', 'w');
+    album.position.set(bx + half + 6, by);
+    this.layer.addChild(options, album);
+    buttons.push(options, album);
     this.focus.set(buttons);
   }
 

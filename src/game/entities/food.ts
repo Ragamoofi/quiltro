@@ -1,12 +1,14 @@
 import { Container, Sprite } from 'pixi.js';
 import { XP_COMP_EXP } from '../../data/oleadas.ts';
 import { anim, frameAt, type Anim } from '../../art/assets.ts';
+import { Rng } from '../../core/rng.ts';
+import { guardarSobre, quedanHoy, sortearSobre, type SobreFuente, type SobreKind } from '../../meta/album.ts';
 import { FOOD, PICKUPS, px , wallGrowth } from '../../data/balance.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
 import { t } from '../../i18n/index.ts';
 import type { RunContext } from '../context.ts';
 
-export type PickupKind = 'sopaipilla' | 'completo' | 'chorrillana' | 'mote' | 'silbido' | 'temblor' | 'caja' | 'cajaDorada';
+export type PickupKind = 'sopaipilla' | 'completo' | 'chorrillana' | 'mote' | 'silbido' | 'temblor' | 'caja' | 'cajaDorada' | 'sobre' | 'sobreDorado';
 
 const XP: Partial<Record<PickupKind, number>> = {
   sopaipilla: FOOD.sopaipilla.xp,
@@ -26,7 +28,11 @@ const LOOK: Record<PickupKind, { sprite: string; anim: string }> = {
   temblor: { sprite: 'temblor', anim: 'brillo' },
   caja: { sprite: 'caja', anim: 'normal' },
   cajaDorada: { sprite: 'caja', anim: 'dorada' },
+  sobre: { sprite: 'sobre', anim: 'normal' },
+  sobreDorado: { sprite: 'sobre', anim: 'dorado' },
 };
+
+const SOBRE_PIEZA: Readonly<Record<SobreKind, PickupKind>> = { normal: 'sobre', dorado: 'sobreDorado' };
 
 export interface Piece {
   active: boolean;
@@ -54,6 +60,12 @@ export class Food {
   private readonly pool: Piece[] = [];
   private readonly anims: Record<PickupKind, Anim>;
   private foodCount = 0;
+  /** Sobres para el álbum recogidos en este viaje. */
+  readonly sobres: Record<SobreKind, number> = { normal: 0, dorado: 0 };
+  /** Se apaga en las pruebas (bot, depuración). */
+  sobresActivos = false;
+  /** Azar aparte para los sobres: no puede mover la semilla del viaje. */
+  private readonly suerte = new Rng((Math.random() * 2 ** 32) >>> 0);
   /** Experience of food left far behind (it comes back in the next pieces). */
   private bank = 0;
   /** The single piece that keeps the overflow once the floor is full. */
@@ -72,6 +84,26 @@ export class Food {
       this.root.addChild(sprite);
       this.pool.push({ active: false, kind: 'sopaipilla', xp: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, t: 0, pulled: false, age: 0, sprite });
     }
+  }
+
+  /** Al caer un enemigo: con mucha suerte deja un sobre del álbum. */
+  sortearSobre(fuente: SobreFuente, x: number, y: number, ctx: RunContext): void {
+    if (!this.sobresActivos || ctx.debug.invincible) return;
+    const kind = sortearSobre(fuente);
+    if (!kind) return;
+    const enElSuelo = this.pool.filter((p) => p.active && p.kind === SOBRE_PIEZA[kind]).length;
+    if (quedanHoy(kind, enElSuelo) <= 0) return;
+    this.drop(SOBRE_PIEZA[kind], x - 8, y, ctx);
+    ctx.sfx.play('moneda', { pitch: 1.4 });
+    ctx.banner(t(kind === 'dorado' ? 'album.cayoDorado' : 'album.cayo'), 'a', t('album.recogelo'));
+  }
+
+  private recogerSobre(kind: SobreKind, x: number, y: number, ctx: RunContext): void {
+    if (!guardarSobre(kind)) return;
+    this.sobres[kind]++;
+    ctx.particles.burst(this.suerte, x, y, 14, ['W', 'y', 'a'], 80, 0.5);
+    ctx.sfx.play('cargaLista', { pitch: 1.3 });
+    ctx.banner(t(kind === 'dorado' ? 'album.tuyoDorado' : 'album.tuyo'), 'a', t('album.teEspera'));
   }
 
   drop(kind: PickupKind, x: number, y: number, ctx: RunContext, value?: number): void {
@@ -112,7 +144,8 @@ export class Food {
       }
     }
     if (!p) return;
-    const a = ctx.rng.range(0, Math.PI * 2);
+    const rng = kind === 'sobre' || kind === 'sobreDorado' ? this.suerte : ctx.rng;
+    const a = rng.range(0, Math.PI * 2);
     const pop = xp > 0 ? 18 : 10;
     if (isReserve) this.reserve = p;
     p.active = true;
@@ -122,7 +155,7 @@ export class Food {
     p.y = p.prevY = y;
     p.vx = Math.cos(a) * pop;
     p.vy = Math.sin(a) * pop;
-    p.t = ctx.rng.range(0, 1);
+    p.t = rng.range(0, 1);
     p.pulled = false;
     p.age = 0;
     p.sprite.visible = true;
@@ -198,6 +231,10 @@ export class Food {
   /** Rare items and boxes act on touch. */
   private use(p: Piece, ctx: RunContext): void {
     this.release(p);
+    if (p.kind === 'sobre' || p.kind === 'sobreDorado') {
+      this.recogerSobre(p.kind === 'sobre' ? 'normal' : 'dorado', p.x, p.y, ctx);
+      return;
+    }
     ctx.particles.burst(ctx.rng, p.x, p.y, 8, ['W', 'y', 'a'], 60, 0.3);
     switch (p.kind) {
       case 'mote':
@@ -240,7 +277,7 @@ export class Food {
   /** Nearest food piece on the floor (not already flying to the dog), for the gaviota. */
   /** Chests and healing motes lying around: the HUD points at them from the edge of the screen. */
   beacons(): Piece[] {
-    return this.pool.filter((p) => p.active && !p.pulled && (p.kind === 'caja' || p.kind === 'cajaDorada' || p.kind === 'mote'));
+    return this.pool.filter((p) => p.active && !p.pulled && (p.kind === 'caja' || p.kind === 'cajaDorada' || p.kind === 'mote' || p.kind === 'sobre' || p.kind === 'sobreDorado'));
   }
 
   nearestFood(x: number, y: number, maxDist: number): Piece | undefined {

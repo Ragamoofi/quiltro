@@ -78,6 +78,8 @@ export interface RunOptions {
   checkpoint?: Checkpoint;
   saveCheckpoint?: (value: Checkpoint) => void;
   seed: number;
+  /** Los enemigos pueden soltar sobres del álbum (no en las pruebas). */
+  sobres?: boolean;
   /** Boxes opened in earlier trips. */
   chestsBefore: number;
   mobile: boolean;
@@ -267,6 +269,7 @@ export class RunScene implements Scene {
       chestsBefore: opts.chestsBefore,
       comp: NIVEL_MINUTOS / (lo.duracion ?? DURACION_NORMAL),
       duracion: lo.duracion ?? DURACION_NORMAL,
+      jefeNivel: nivelDef(lo.nivel ?? 1).jefe,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
         // "Boca de oro": some of what falls turns into lucas.
@@ -475,6 +478,7 @@ export class RunScene implements Scene {
     this.spawner.duracion = this.duracion;
     this.journey.duracion = this.duracion;
     if (this.opts.loadout.modo === 'acelerado') this.setTimeScale(1);
+    this.ctx.food.sobresActivos = this.opts.sobres === true;
     this.spawner.onStageBoss = (id, hp) => this.stageBoss(id, hp);
     this.journey.begin(this.ctx);
     const saved = this.opts.checkpoint;
@@ -1077,6 +1081,7 @@ export class RunScene implements Scene {
         level: ctx.progress.level,
         lucas: rewards.lucas,
         damageBy: ctx.stats.damageBy,
+        sobres: { ...ctx.food.sobres },
         rewards,
       },
       this.viewW,
@@ -1214,7 +1219,7 @@ export class RunScene implements Scene {
       const mx = 56;
       const my = 36;
       const k = Math.min((cx - mx) / Math.abs(Math.cos(angle) || 1e-6), (cy - my) / Math.abs(Math.sin(angle) || 1e-6));
-      out.push({ x: cx + Math.cos(angle) * k, y: cy + Math.sin(angle) * k, angle, color: b.kind === 'mote' ? 'v' : b.kind === 'cajaDorada' ? 'y' : 'a', near: Math.max(0, Math.min(1, 1 - d / 900)), d });
+      out.push({ x: cx + Math.cos(angle) * k, y: cy + Math.sin(angle) * k, angle, color: b.kind === 'mote' ? 'v' : b.kind === 'cajaDorada' ? 'y' : b.kind === 'sobre' || b.kind === 'sobreDorado' ? 'i' : 'a', near: Math.max(0, Math.min(1, 1 - d / 900)), d });
     }
     out.sort((a, b) => a.d - b.d);
     return out.slice(0, 5);

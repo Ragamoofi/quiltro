@@ -711,6 +711,7 @@ export class Enemies {
       }
     }
     if (e.def.behavior === 'zigzag') ctx.clouds.add(e.x, gy, e.def.params?.cloudSeconds ?? 3);
+    ctx.food.sortearSobre(e.def.id === ctx.jefeNivel ? 'nivel' : e.guardian || e.elite ? 'chico' : 'comun', e.x, gy, ctx);
     if (e.guardian) {
       // The guardian's own loot: a golden box, a rain of food and some lucas.
       ctx.food.drop('cajaDorada', e.x, gy, ctx);

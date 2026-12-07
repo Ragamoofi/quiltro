@@ -107,6 +107,36 @@ export const temblor: SpriteDef = {
   animations: { brillo: { fps: 6, frames: [TEMBLOR, recolor(TEMBLOR, { O: 'o' })] } },
 };
 
+/** Sobre de láminas 10×13 para el álbum: sobre azul con borde dentado y estrella blanca. El dorado brilla más. */
+const SOBRE: Frame = [
+  '.k.k.k.k..',
+  'kbkbkbkbk.',
+  'kbbbbbbbk.',
+  'kbbbwbbbk.',
+  'kbbbwbbbk.',
+  'kbwwwwwbk.',
+  'kbbwwwbbk.',
+  'kbbwbwbbk.',
+  'kbbbbbbbk.',
+  'krrrrrrrk.',
+  'kbbbbbbbk.',
+  'kbkbkbkbk.',
+  '.k.k.k.k..',
+];
+const SOBRE_BRILLO = withRows(SOBRE, { 2: 'kWbbbbbbk.', 3: 'kbWbwbbbk.' });
+
+export const sobre: SpriteDef = {
+  name: 'sobre',
+  group: 'comida',
+  width: 10,
+  height: 13,
+  anchor: { x: 0.5, y: 0.7 },
+  animations: {
+    normal: { fps: 5, frames: [SOBRE, SOBRE, SOBRE_BRILLO] },
+    dorado: { fps: 7, frames: [recolor(SOBRE, { b: 'a', r: 'A' }), recolor(SOBRE_BRILLO, { b: 'a', r: 'A' })] },
+  },
+};
+
 /** Caja del Almacén 14×12: cajón de madera con etiqueta. La dorada es la de los jefes. */
 const CAJA: Frame = [
   '.kkkkkkkkkkkk.',

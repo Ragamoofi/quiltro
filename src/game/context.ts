@@ -88,6 +88,8 @@ export interface RunContext {
   readonly comp: number;
   /** Minutes the trip lasts (see data/oleadas.ts `segundoDoc`). */
   readonly duracion: number;
+  /** Id del jefe del nivel jugado (para los sobres del álbum). */
+  readonly jefeNivel: string;
   /** Debug toggles. */
   readonly debug: { invincible: boolean; hitboxes: boolean };
 }

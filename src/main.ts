@@ -19,6 +19,7 @@ import { pasajeAt, pasajesOpen } from './data/pasajes.ts';
 import { defaultLoadout, type Loadout } from './game/loadout.ts';
 import { t } from './i18n/index.ts';
 import { affordable, applyRun, checkUnlocks, metaBonus, type RunResult, type RunRewards } from './meta/progress.ts';
+import { ALBUM_PATH } from './meta/album.ts';
 import { chestsOpened, exportCode, importCode, load, save, wipe } from './meta/save.ts';
 import { finishDaily, startDaily, type DailyRun, type ShareInfo } from './meta/daily.ts';
 import { buildShareCard, CARD_H, CARD_SCALE, CARD_W } from './ui/shareCard.ts';
@@ -264,6 +265,7 @@ async function boot(): Promise<void> {
       ...(checkpoint ? { checkpoint } : {}),
       ...(!daily && botSeed === undefined ? { saveCheckpoint: storeCheckpoint } : {}),
       mobile: isMobile(),
+      sobres: botSeed === undefined && !urlParams.has('debug'),
       chestsBefore: botSeed !== undefined ? 6 : chestsOpened(data),
       loadout: checkpoint?.loadout ?? (botCharacter
         ? { ...loadout(true), character: PERSONAJES.find((p) => p.id === botCharacter) ?? defaultLoadout().character, pasaje: botPasaje, nivel: botNivel(), arcanas: [...(data.arcanas ?? [])], modo: data.modo ?? 'normal', duracion: data.duracion ?? 15 }
@@ -329,6 +331,10 @@ async function boot(): Promise<void> {
           daily: () => goDaily(),
           cucha: () => goCucha(),
           options: () => goOptions(),
+          album: () => {
+            persist();
+            location.assign(ALBUM_PATH);
+          },
         }),
     );
   };

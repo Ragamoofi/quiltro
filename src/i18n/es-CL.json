@@ -13,6 +13,17 @@
     "titulo": "QUILTRO",
     "lema": "Un quiltro. 4.300 km de Chile. Puro aguante."
   },
+  "album": {
+    "boton": "Mi álbum",
+    "cayo": "¡Cayó un sobre!",
+    "cayoDorado": "¡Cayó un sobre DORADO!",
+    "recogelo": "Anda a recogerlo",
+    "tuyo": "¡Sobre para tu álbum!",
+    "tuyoDorado": "¡Sobre dorado para tu álbum!",
+    "teEspera": "Te espera en Chile · Álbum Tributo",
+    "resumen": "Sobres para tu álbum: {n}",
+    "resumenDorado": "Sobres dorados para tu álbum: {d}"
+  },
   "ui": {
     "ritmoComida": "¡Lluvia de sopaipillas!",
     "ritmoComidaSub": "Junta todo lo que puedas",

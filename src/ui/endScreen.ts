@@ -15,6 +15,8 @@ export interface RunSummary {
   level: number;
   lucas: number;
   damageBy: Record<string, number>;
+  /** Sobres para el álbum recogidos en el viaje. */
+  sobres?: { normal: number; dorado: number };
   rewards?: RunRewards & { affordable?: string | null; newCharacterNames?: string[]; newPasajeName?: string | null; newNivelName?: string | null };
 }
 
@@ -132,6 +134,9 @@ export class EndScreen {
       if (rw.newNivelName) center(new PixelText(t('niveles.abierto', { nombre: rw.newNivelName }), { color: 'V', outline: 'k' }), 3);
       if (rw.affordable) center(new PixelText(t('ui.teAlcanza', { mejora: rw.affordable }), { color: 'V', outline: 'k' }), 3);
     }
+    const sobres = s.sobres;
+    if (sobres?.normal) center(new PixelText(t('album.resumen', { n: sobres.normal }), { color: 'i', outline: 'k' }), 3);
+    if (sobres?.dorado) center(new PixelText(t('album.resumenDorado', { d: sobres.dorado }), { color: 'a', outline: 'k' }), 3);
     if (onContinue) center(new PixelText(t('zonasExtra.antarticaDesbloqueada'), { color: 'i', outline: 'k' }), 3);
     y += 3;
 
