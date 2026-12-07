@@ -12,7 +12,7 @@ describe('sobres para el álbum', () => {
     expect(sortearSobre('comun', 0)).toBe('normal');
     expect(sortearSobre('comun', SOBRE_PROB.comun.normal)).toBeNull();
     expect(sortearSobre('nivel', 0)).toBe('dorado');
-    expect(sortearSobre('nivel', 0.2)).toBe('normal');
+    expect(sortearSobre('nivel', 0.1)).toBe('normal');
     expect(sortearSobre('nivel', 0.9)).toBeNull();
   });
 

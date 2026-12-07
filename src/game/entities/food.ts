@@ -202,6 +202,10 @@ export class Food {
       }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if ((p.kind === 'sobre' || p.kind === 'sobreDorado') && this.suerte.chance(dt * 9)) {
+        const oro = p.kind === 'sobreDorado';
+        ctx.particles.burst(this.suerte, p.x + this.suerte.range(-9, 9), p.y + this.suerte.range(-14, 4), 1, oro ? ['W', 'y', 'a'] : ['W', 'i', 's'], 14, 0.6);
+      }
     }
   }
 

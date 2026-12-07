@@ -13,13 +13,13 @@ export type SobreKind = 'normal' | 'dorado';
 export type SobreFuente = 'comun' | 'chico' | 'nivel';
 
 export const SOBRE_PROB: Readonly<Record<SobreFuente, Readonly<Record<SobreKind, number>>>> = {
-  comun: { normal: 1 / 6000, dorado: 0 },
-  chico: { normal: 1 / 15, dorado: 1 / 150 },
-  nivel: { normal: 1 / 3, dorado: 1 / 15 },
+  comun: { normal: 1 / 20000, dorado: 0 },
+  chico: { normal: 1 / 50, dorado: 1 / 500 },
+  nivel: { normal: 1 / 6, dorado: 1 / 40 },
 };
 
 /** Lo máximo que se puede juntar en un día (de Chile). */
-export const SOBRE_TOPE: Readonly<Record<SobreKind, number>> = { normal: 3, dorado: 1 };
+export const SOBRE_TOPE: Readonly<Record<SobreKind, number>> = { normal: 2, dorado: 1 };
 
 export const SOBRE_KEY = 'quiltro.album';
 

@@ -107,33 +107,72 @@ export const temblor: SpriteDef = {
   animations: { brillo: { fps: 6, frames: [TEMBLOR, recolor(TEMBLOR, { O: 'o' })] } },
 };
 
-/** Sobre de láminas 10×13 para el álbum: sobre azul con borde dentado y estrella blanca. El dorado brilla más. */
+/**
+ * Sobre de láminas para el álbum (17×22): sobre metalizado con sellos dentados, la estrella y las
+ * franjas de la bandera. Un reflejo lo cruza en diagonal y le saltan destellos. El dorado es de oro.
+ */
 const SOBRE: Frame = [
-  '.k.k.k.k..',
-  'kbkbkbkbk.',
-  'kbbbbbbbk.',
-  'kbbbwbbbk.',
-  'kbbbwbbbk.',
-  'kbwwwwwbk.',
-  'kbbwwwbbk.',
-  'kbbwbwbbk.',
-  'kbbbbbbbk.',
-  'krrrrrrrk.',
-  'kbbbbbbbk.',
-  'kbkbkbkbk.',
-  '.k.k.k.k..',
+  '.................',
+  '.................',
+  '...k.k.k.k.k.k...',
+  '..kWGWGWGWGWGWk..',
+  '..kGGGGGGGGGGGk..',
+  '..ksbbbbbbbbbBk..',
+  '..ksbbbbWbbbbBk..',
+  '..ksbbbWWWbbbBk..',
+  '..ksWWWWWWWWWBk..',
+  '..ksbWWWWWWWbBk..',
+  '..ksbbWWWWWbbBk..',
+  '..ksbbWWbWWbbBk..',
+  '..ksbWWbbbWWbBk..',
+  '..ksbbbbbbbbbBk..',
+  '..kWWWWWWWWWWGk..',
+  '..krrrrrrrrrrRk..',
+  '..krrrrrrrrrrRk..',
+  '..kGGGGGGGGGGGk..',
+  '..kWGWGWGWGWGWk..',
+  '...k.k.k.k.k.k...',
+  '.................',
+  '.................',
 ];
-const SOBRE_BRILLO = withRows(SOBRE, { 2: 'kWbbbbbbk.', 3: 'kbWbwbbbk.' });
+const SOBRE_ORO = recolor(SOBRE, { b: 'a', B: 'A', s: 'y', G: 'y', r: 'A', R: 'd' });
+
+/** Reflejo en diagonal sobre el papel (el contorno no cambia). */
+const reflejo = (base: Frame, en: number): Frame =>
+  base.map((row, y) => [...row].map((ch, x) => (ch !== '.' && ch !== 'k' && (x + y === en || x + y === en + 1) ? 'W' : ch)).join(''));
+
+/** Destellos en cruz alrededor del sobre. */
+const destellos = (base: Frame, puntos: readonly (readonly [number, number])[], color: string): Frame => {
+  const rows = base.map((r) => [...r]);
+  for (const [px, py] of puntos) {
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const row = rows[py + dy];
+      if (row && row[px + dx] === '.') row[px + dx] = dx === 0 && dy === 0 ? 'W' : color;
+    }
+  }
+  return rows.map((r) => r.join(''));
+};
+
+const brillar = (base: Frame, color: string): Frame[] => [
+  destellos(base, [[1, 4]], color),
+  base,
+  reflejo(base, 7),
+  reflejo(base, 12),
+  reflejo(base, 17),
+  reflejo(base, 22),
+  destellos(base, [[15, 7], [1, 16]], color),
+  destellos(base, [[15, 19]], color),
+];
 
 export const sobre: SpriteDef = {
   name: 'sobre',
   group: 'comida',
-  width: 10,
-  height: 13,
-  anchor: { x: 0.5, y: 0.7 },
+  width: 17,
+  height: 22,
+  anchor: { x: 0.5, y: 0.75 },
   animations: {
-    normal: { fps: 5, frames: [SOBRE, SOBRE, SOBRE_BRILLO] },
-    dorado: { fps: 7, frames: [recolor(SOBRE, { b: 'a', r: 'A' }), recolor(SOBRE_BRILLO, { b: 'a', r: 'A' })] },
+    normal: { fps: 8, frames: brillar(SOBRE, 'i') },
+    dorado: { fps: 10, frames: brillar(SOBRE_ORO, 'y') },
   },
 };
 
