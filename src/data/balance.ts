@@ -50,8 +50,9 @@ export function enemyHpMult(_t: number): number {
   return 1;
 }
 
-export function enemyDamageMult(_t: number): number {
-  return 1;
+export function enemyDamageMult(t: number): number {
+  // A softer start: half the bite at the beginning, the full one from minute 4. New players died here.
+  return Math.min(1, 0.5 + t / 8);
 }
 
 export function kmAt(t: number): number {

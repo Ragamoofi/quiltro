@@ -42,6 +42,9 @@ describe('balance formulas (GDD)', () => {
   it('enemy scaling', () => {
     expect(enemyHpMult(0)).toBe(1);
     expect(enemyHpMult(10)).toBe(1);
+    // Los primeros minutos pegan menos.
+    expect(enemyDamageMult(0)).toBe(0.5);
+    expect(enemyDamageMult(4)).toBe(1);
     expect(enemyDamageMult(10)).toBe(1);
   });
 

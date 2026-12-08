@@ -447,7 +447,7 @@ export const PERSONAJES: readonly CharacterDef[] = [
   // Arca
   { id: 'paloma', nameKey: 'personajes.paloma', sprite: 'palomaRebelde', voice: { sound: 'arrullo' }, flies: true, unlock: { kind: 'arma', arma: 'fuegos', nivel: 4 }, startingWeapon: 'fuegos', mods: { damageMult: 0.1, growth: [g('cooldownMult', -0.05, 10, 0.15)] } },
   // Porta
-  { id: 'caleuchito', nameKey: 'personajes.caleuchito', sprite: 'caleuchito', voice: { sound: 'aullido' }, flies: true, unlock: { kind: 'arma', arma: 'cables', nivel: 4 }, startingWeapon: 'cables', mods: { areaMult: 1.3, cooldownMult: -0.9 } },
+  { id: 'caleuchito', nameKey: 'personajes.caleuchito', sprite: 'caleuchito', voice: { sound: 'aullido' }, flies: true, unlock: { kind: 'arma', arma: 'cables', nivel: 4 }, startingWeapon: 'cables', mods: { areaMult: 1.3, cooldownMult: -0.6 } },
   // Lama
   { id: 'puma', nameKey: 'personajes.puma', sprite: 'pumaPj', voice: { sound: 'rugido' }, unlock: { kind: 'maldicion20' }, startingWeapon: 'rayuela', mods: { damageMult: 0.1, speedMult: 1.1, curse: 0.1, growth: [g('damageMult', 0.05, 10, 0.25), g('speedMult', 0.05, 10, 0.25), g('curse', 0.05, 10, 0.25)] } },
   // Poe

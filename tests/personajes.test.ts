@@ -68,10 +68,10 @@ describe('personajes (los del documento)', () => {
     expect(i.stats().xpMult).toBeCloseTo(1.2);
     i.level = 80;
     expect(i.stats().xpMult).toBeCloseTo(1.3);
-    // Gennaro: un proyectil más. Arca: +10 % de poder. Porta: 90 % menos de espera.
+    // Gennaro: un proyectil más. Arca: +10 % de poder. Caleuchito: 60 % menos de espera (el documento daba 90 % y ganaba siempre).
     expect(build('zorro').stats().projectiles).toBe(1);
     expect(build('paloma').stats().damageMult).toBeCloseTo(1.1);
-    expect(build('caleuchito').stats().cooldownMult).toBeCloseTo(0.1);
+    expect(build('caleuchito').stats().cooldownMult).toBeCloseTo(0.4);
     // Dommario: +40 % de proyectil y duración, 40 % más lento. Christine: menos vida, espera y poder.
     const d = build('huemul').stats();
     expect(d.projSpeedMult).toBeCloseTo(1.4);

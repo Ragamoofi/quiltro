@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, GraphicsContext } from 'pixi.js';
 import { px } from '../../data/balance.ts';
 import { C } from '../../ui/widgets.ts';
 import type { RunContext } from '../context.ts';
@@ -80,9 +80,29 @@ interface Estallido {
 
 const MAX_BALAS = 400;
 
+/**
+ * The winged bullets come by the hundreds: redrawing them all into one Graphics every frame was the
+ * game's worst stutter. Each is drawn once (wings up and down) and then only moved around.
+ */
+const ALAS = new Map<string, GraphicsContext>();
+
+function ala(color: string, borde: string, flap: number): GraphicsContext {
+  const key = `${color}${borde}${flap}`;
+  let ctx = ALAS.get(key);
+  if (!ctx) {
+    ctx = new GraphicsContext()
+      .rect(-1, -1, 3, 3).fill(C(color))
+      .rect(-4, flap - 1, 3, 1).fill(C(borde))
+      .rect(2, flap - 1, 3, 1).fill(C(borde));
+    ALAS.set(key, ctx);
+  }
+  return ctx;
+}
+
 export class BalaDoc implements Weapon {
   readonly root = new Container();
   private readonly g = new Graphics();
+  private readonly alas: Graphics[] = [];
   private readonly cd = new Cooldown();
   private readonly near: number[] = [];
   private balas: Bala[] = [];
@@ -249,6 +269,7 @@ export class BalaDoc implements Weapon {
     const g = this.g;
     const c = this.cfg;
     g.clear();
+    let used = 0;
     for (const b of this.balas) {
       const x = Math.round(b.prevX + (b.x - b.prevX) * alpha);
       const y = Math.round(b.prevY + (b.y - b.prevY) * alpha);
@@ -260,10 +281,17 @@ export class BalaDoc implements Weapon {
         g.moveTo(x - dx * t, y - dy * t).lineTo(x + dx * t, y + dy * t).stroke({ width: 3, color: C(c.borde) });
         g.moveTo(x - dx * t, y - dy * t).lineTo(x + dx * t, y + dy * t).stroke({ width: 1, color: C(c.color) });
       } else if (c.aspecto === 'ala') {
-        const flap = Math.floor(b.t * 10) % 2 === 0 ? 2 : -1;
-        g.rect(x - 1, y - 1, 3, 3).fill(C(c.color));
-        g.rect(x - 4, y + flap - 1, 3, 1).fill(C(c.borde));
-        g.rect(x + 2, y + flap - 1, 3, 1).fill(C(c.borde));
+        const shape = ala(c.color, c.borde, Math.floor(b.t * 10) % 2 === 0 ? 2 : -1);
+        let s = this.alas[used];
+        if (!s) {
+          s = new Graphics(shape);
+          this.alas.push(s);
+          this.root.addChild(s);
+        }
+        used++;
+        if (s.context !== shape) s.context = shape;
+        s.position.set(x, y);
+        s.visible = true;
       } else if (c.aspecto === 'hueso') {
         const o = Math.floor(b.t * 8) % 2;
         g.rect(x - t, y - 1 + o, t * 2, 2).fill(C(c.color));
@@ -274,6 +302,7 @@ export class BalaDoc implements Weapon {
         g.circle(x, y, Math.max(1, t - 0.5)).fill(C(c.color));
       }
     }
+    for (let i = used; i < this.alas.length; i++) (this.alas[i] as Graphics).visible = false;
     for (const s of this.estallidos) {
       const k = s.t / 0.25;
       g.circle(Math.round(s.x), Math.round(s.y), Math.round(s.r * (0.4 + 0.6 * k))).fill({ color: C(c.color), alpha: 0.35 * (1 - k) });
