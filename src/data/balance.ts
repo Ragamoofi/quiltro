@@ -55,6 +55,31 @@ export function enemyDamageMult(t: number): number {
   return Math.min(1, 0.5 + t / 8);
 }
 
+/**
+ * Extra toughness past the opening, so the trip keeps resisting: for a dog with many permanent
+ * upgrades, and in Santiago, which was much easier than its neighbours. It never touches the first
+ * minutes. Times are minutes of the 30-minute wave table (in a 15-minute trip, half of that).
+ */
+export const RETO = {
+  desde: 8,
+  hasta: 16,
+  /** Ranks up to `libres` cost nothing; from there the extra grows until `tope`. */
+  mejoras: { libres: 20, tope: 80, hp: 2, damage: 1 },
+  niveles: { 2: { hp: 0.5, damage: 0.25 } } as Readonly<Record<number, { hp: number; damage: number }>>,
+};
+
+/** Multipliers on enemy life and damage at this minute of the wave table. */
+export function reto(minuto: number, rangos: number, nivel: number): { hp: number; damage: number } {
+  const rampa = Math.max(0, Math.min(1, (minuto - RETO.desde) / (RETO.hasta - RETO.desde)));
+  const { libres, tope, hp, damage } = RETO.mejoras;
+  const mejoras = Math.max(0, Math.min(1, (rangos - libres) / (tope - libres)));
+  const n = RETO.niveles[nivel];
+  return {
+    hp: (1 + rampa * hp * mejoras) * (1 + rampa * (n?.hp ?? 0)),
+    damage: (1 + rampa * damage * mejoras) * (1 + rampa * (n?.damage ?? 0)),
+  };
+}
+
 export function kmAt(t: number): number {
   return t * KM_PER_MINUTE;
 }

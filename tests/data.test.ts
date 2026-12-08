@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ARMAS } from '../src/data/armas.ts';
 import {
   enemyDamageMult,
+  reto,
   enemyHpMult,
   kmAt,
   lucasForRun,
@@ -46,6 +47,14 @@ describe('balance formulas (GDD)', () => {
     expect(enemyDamageMult(0)).toBe(0.5);
     expect(enemyDamageMult(4)).toBe(1);
     expect(enemyDamageMult(10)).toBe(1);
+  });
+
+  it('endurece tarde al perro muy mejorado y a Santiago, nunca el comienzo', () => {
+    expect(reto(0, 88, 2)).toEqual({ hp: 1, damage: 1 });
+    expect(reto(30, 0, 1)).toEqual({ hp: 1, damage: 1 });
+    expect(reto(30, 20, 3)).toEqual({ hp: 1, damage: 1 });
+    expect(reto(30, 80, 1)).toEqual({ hp: 3, damage: 2 });
+    expect(reto(30, 0, 2)).toEqual({ hp: 1.5, damage: 1.25 });
   });
 
   it('minute 12 is Punta Arenas (4.300 km)', () => {

@@ -28,6 +28,8 @@ export interface Loadout {
   modo?: string;
   /** Fase 12.9: the arcanas the player has unlocked (one is chosen at the start, others at minutes 11 and 21). */
   arcanas: readonly string[];
+  /** Permanent upgrade ranks bought: the more, the tougher the later enemies (data/balance.ts, RETO). */
+  rangos?: number;
 }
 
 export const NO_META: MetaBonus = {

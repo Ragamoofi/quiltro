@@ -274,6 +274,8 @@ export class RunScene implements Scene {
       comp: NIVEL_MINUTOS / (lo.duracion ?? DURACION_NORMAL),
       duracion: lo.duracion ?? DURACION_NORMAL,
       jefeNivel: nivelDef(lo.nivel ?? 1).jefe,
+      rangos: lo.rangos ?? 0,
+      nivel: lo.nivel ?? 1,
       progress: { level: 1, xp: 0, lucas: 0, bosses: 0, wallet: 0 },
       onKill: (e, source) => {
         // "Boca de oro": some of what falls turns into lucas.

@@ -1,7 +1,7 @@
 import { Container, Sprite } from 'pixi.js';
 import { anim, frameAt, type Anim } from '../../art/assets.ts';
 import type { Rng } from '../../core/rng.ts';
-import { enemyDamageMult, enemyHpMult, px } from '../../data/balance.ts';
+import { enemyDamageMult, enemyHpMult, px, reto } from '../../data/balance.ts';
 import { t } from '../../i18n/index.ts';
 import { ELITE, ENEMIGOS, GUARDIAN, ENEMIGOS_ESPECIALES, PARTE_DE_JEFE, type EnemyDef } from '../../data/enemigos.ts';
 import { PLAYER_BASE } from '../../data/personajes.ts';
@@ -236,8 +236,11 @@ export class Enemies {
     e.x = e.prevX = x;
     e.y = e.prevY = y;
     e.vx = e.vy = e.kx = e.ky = 0;
-    e.maxHp = e.hp = def.hp * enemyHpMult(minutes) * (elite ? ELITE.hpMult : 1) * ctx.pasaje.hp * (def.behavior === 'parte' ? 1 : 1 + ctx.mods.curse);
-    e.damage = def.damage * enemyDamageMult(minutes) * ctx.pasaje.damage;
+    // The clock of the trip, not `minutes`: the wave director passes 0 for most enemies.
+    const now = ctx.time / 60;
+    const extra = reto(now * (ctx.comp ?? 1), ctx.rangos ?? 0, ctx.nivel ?? 1);
+    e.maxHp = e.hp = def.hp * enemyHpMult(minutes) * extra.hp * (elite ? ELITE.hpMult : 1) * ctx.pasaje.hp * (def.behavior === 'parte' ? 1 : 1 + ctx.mods.curse);
+    e.damage = def.damage * enemyDamageMult(now) * extra.damage * ctx.pasaje.damage;
     // The document: "life × level" enemies are as tough as the player's level when they appear.
     if (def.hpPerLevel) e.maxHp = e.hp = e.hp * Math.max(1, ctx.progress.level);
     // Cinta roja: some arrive unable to hurt (never a boss).

@@ -120,19 +120,29 @@ Los cambios 1 a 3 son los que más se notan por menos trabajo. Después de cada 
 
 Además, las palomas y los jotes ahora se dibujan una sola vez y solo se mueven. Se ven igual.
 
-### Medido después
+### Corrección: el primer suavizado tenía un error
 
-| | Antes | Después |
+La mayoría de los enemigos de las oleadas se crean como si fuera el minuto 0. Por eso, en la primera versión publicada, pegaban **la mitad durante toda la partida**, y las mejoras que medí entonces (novato 5,5 minutos, jugador medio 7,9) eran efecto de ese error. Ya está corregido usando el reloj de la partida.
+
+### Dificultad nueva (en un viaje de 15 minutos: desde el minuto 4, al máximo en el 8)
+
+- **Perro muy mejorado:** desde 20 mejoras compradas, los enemigos aguantan y pegan más; con 80 o más, hasta 3 veces la vida y el doble de daño.
+- **Santiago:** 50% más de vida y 25% más de daño.
+- La ruta del día no cambia.
+
+### Medido con todo corregido (llega a la meta)
+
+| Caso | Antes de la auditoría | Ahora |
 |---|---|---|
-| Jugador novato: duración media | 3,4 min | 5,5 min |
-| Jugador medio sin mejoras: duración media | 5,9 min | 7,9 min |
-| Jugador medio sin mejoras: llega a la meta | 2 de 20 | 4 de 20 |
-| Caleuchito: llega a la meta | 5 de 5 | 4 de 10 |
-| Peores cuadros, Paloma sola | 22 a 37 ms | 5 ms |
-| Peores cuadros, combinación del Picaflor | 38 a 49 ms | 6 a 10 ms |
+| Nivel 1, todas las mejoras | 92% | 9 de 12 |
+| Nivel 2, sin mejoras | 25% | 1 de 12 |
+| Nivel 2, 35 mejoras (*) | 79% | 4 de 8 |
+| Nivel 2, todas | 83% | 4 de 6 |
+| Nivel 3, todas | 92% | 1 de 6 |
+| Nivel 1, sin mejoras | 10% | 2 de 20 |
+| Caleuchito, sin mejoras | 5 de 5 | 2 de 10 |
+| Picaflor / Sapito, sin mejoras | siempre | 7 de 8 / 5 de 5 |
 
-- Con el novato, antes del ajuste final 11 de 20 partidas terminaban antes del minuto 3; después, ninguna de 20.
-- Primero probé bajar la cantidad de guanacos y no sirvió: moría con otro enemigo. Las oleadas quedaron como estaban.
-- **El Picaflor y el Sapito siguen llegando siempre a la meta** (8 de 8 y 5 de 5), aunque la Paloma pasó de hacer cerca del 80% de su daño al 65%. Se desbloquean tarde, así que puede estar bien como premio.
-- Las medidas del novato, el medio y el Caleuchito se hicieron antes de limitar cuántos enemigos atraviesa la Paloma; ese cambio casi no les afecta.
-- El suavizado del inicio vale para los cinco niveles. No volví a medir los niveles 2 a 5.
+- El jugador novato dura 3,7 minutos (antes 3,4) y 8 de 20 partidas terminan antes del minuto 3: el inicio quedó apenas más suave.
+- (*) Medido con un castigo por mejoras algo menor que el final; debería quedar igual o un poco más difícil.
+- No medí de nuevo los niveles 4 y 5.

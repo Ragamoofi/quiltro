@@ -18,7 +18,7 @@ import { nivelesAbiertos } from './data/niveles.ts';
 import { pasajeAt, pasajesOpen } from './data/pasajes.ts';
 import { defaultLoadout, type Loadout } from './game/loadout.ts';
 import { t } from './i18n/index.ts';
-import { affordable, applyRun, checkUnlocks, metaBonus, type RunResult, type RunRewards } from './meta/progress.ts';
+import { totalRanks, affordable, applyRun, checkUnlocks, metaBonus, type RunResult, type RunRewards } from './meta/progress.ts';
 import { ALBUM_PATH } from './meta/album.ts';
 import { chestsOpened, exportCode, importCode, load, save, wipe } from './meta/save.ts';
 import { finishDaily, startDaily, type DailyRun, type ShareInfo } from './meta/daily.ts';
@@ -145,6 +145,7 @@ async function boot(): Promise<void> {
       ? defaultLoadout().character
       : (PERSONAJES.find((p) => p.id === data.character && data.characters.includes(p.id)) ?? defaultLoadout().character),
     meta: forDaily ? defaultLoadout().meta : metaBonus(data, data.character),
+    rangos: forDaily ? 0 : totalRanks(data),
     bandana: data.bandana,
     known: [...data.achievements],
     settings: forDaily ? { ...data.settings, tips: false } : data.settings,

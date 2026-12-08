@@ -38,6 +38,9 @@ export interface RunContext {
   readonly food: Food;
   /** The difficulty of this trip (Fase 11.6). */
   readonly pasaje: PasajeEnCurso;
+  /** Upgrade ranks bought and stage of this trip, for the extra toughness. */
+  readonly rangos?: number;
+  readonly nivel?: number;
   readonly build: Build;
   readonly telegraphs: Telegraphs;
   readonly shots: EnemyShots;
