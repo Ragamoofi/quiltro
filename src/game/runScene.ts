@@ -198,7 +198,9 @@ export class RunScene implements Scene {
     this.opts = opts;
     this.sorted.sortableChildren = true;
     this.decor = new Decor(this.sorted);
-    this.hud = new Hud(() => this.openPause());
+    this.hud = new Hud(() => this.openPause(), () => {
+      if (this.mode === 'playing') this.events.interact();
+    });
 
     const lo = opts.loadout;
     const player = new Player(lo.character.sprite, lo.bandana);
@@ -373,6 +375,7 @@ export class RunScene implements Scene {
     });
 
     this.events = new RoadEvents(opts.seed, (n) => this.spawner.ring(ctx, n, this.journey.zone.id), this.sorted);
+    this.events.touch = opts.mobile;
     this.shrines = new Shrines(opts.seed, this.sorted);
     this.shadows.addChildAt(this.shrines.ground, 1);
     this.worldRoot.addChild(
@@ -472,6 +475,7 @@ export class RunScene implements Scene {
   }
 
   enter(): void {
+    if (this.opts.mobile) this.input.buttonAt = (x, y) => this.mode === 'playing' && this.hud.buttonAt(x, y);
     this.camera.snapTo(this.ctx.player.x, this.ctx.player.y);
     this.music.setBoss(false);
     this.music.setMuffled(false);
@@ -514,6 +518,7 @@ export class RunScene implements Scene {
   }
 
   exit(): void {
+    this.input.buttonAt = null;
     this.ctx.sfx.setBuzz(0);
     this.opts.setTimeScale(1);
   }
@@ -1179,6 +1184,7 @@ export class RunScene implements Scene {
     const py = Math.round(p.prevY + (p.y - p.prevY) * a);
     this.horizon.update(origin.x, this.worldTime);
     for (const m of this.moais) m.update(this.reading ? 0 : 1 / 60);
+    this.tutorial.root.visible = this.mode === 'playing' && !this.reading;
     this.tutorial.render();
     this.weather.render();
     this.hazards.render(px - origin.x + ctx.shake.x, py - 8 - origin.y + ctx.shake.y);
@@ -1193,6 +1199,8 @@ export class RunScene implements Scene {
       hpRatio: p.hp / p.maxHp,
       dead: p.dead,
     });
+    const use = this.opts.mobile && this.mode === 'playing' && !this.reading && !this.journey.bossActive ? this.events.usable(ctx) : null;
+    this.hud.setAction(use ? t(`eventos.boton.${use.kind}`, { n: use.price }) : '', this.input.stickOnRight);
     const km = this.journey.km(ctx.time);
     this.hud.render(
       {

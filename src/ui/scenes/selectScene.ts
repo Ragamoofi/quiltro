@@ -202,6 +202,7 @@ export class SelectScene implements Scene {
     // Fase 12.7: the level (the place), once the next one is open.
     let below = portrait ? h - 56 : py0 + y + 10;
     const bottomFrom = this.root.children.length;
+    const movable: Button[] = [];
     const abiertos = nivelesAbiertos(this.data.levelBest);
     if (abiertos > 1) {
       const chosen = Math.min(this.data.nivel ?? 1, abiertos);
@@ -222,6 +223,7 @@ export class SelectScene implements Scene {
     const dur = new Button(t('niveles.duracion', { n: this.data.duracion ?? 15 }), portrait ? w - 28 : pw, 18, () => this.cycleDuracion(), 'b', 'w');
     dur.position.set(px0, below);
     this.root.addChild(dur);
+    movable.push(dur);
     below += 24;
     // Fase 12.9: the trip mode, once Hora punta is open somewhere.
     const modos = modosAbiertos(this.data.hiperNiveles);
@@ -230,6 +232,7 @@ export class SelectScene implements Scene {
       const mod = new Button(t('modos.cambiar', { nombre: t(`${chosen?.i18n}.nombre`) }), portrait ? w - 28 : pw, 18, () => this.cycleModo(), 'b', 'w');
       mod.position.set(px0, below);
       this.root.addChild(mod);
+      movable.push(mod);
       below += 24;
     }
     // Fase 11.6: the pasaje (difficulty), once the first trip is won.
@@ -242,6 +245,7 @@ export class SelectScene implements Scene {
       pas.setEnabled(open > 1);
       pas.position.set(px0, below);
       this.root.addChild(pas);
+      movable.push(pas);
       below += 24;
     }
     const go = new Button(t('menu.partir'), portrait ? w - 28 : pw, 24, () => this.choose(), 'a', 'k');
@@ -251,8 +255,19 @@ export class SelectScene implements Scene {
     back.position.set(px0, go.y + 30);
     this.root.addChild(go, back);
     // Que "¡Partir!" y "Volver" siempre queden dentro de la pantalla, con cualquier cantidad de botones.
+    // Acostado no caben todos bajo los datos del perro: los que sobran pasan a la izquierda, bajo su nombre.
+    if (!portrait) {
+      const slots = [h - 28, h - 52].filter((y0) => y0 > by + 30);
+      while (back.y + 18 > h - 4 && movable.length > 0 && slots.length > 0) {
+        const b = movable.pop() as Button;
+        const from = b.y;
+        for (const child of this.root.children.slice(bottomFrom)) if (child.y > from) child.y -= 24;
+        b.position.set(Math.round(bx - pw / 2), slots.shift() as number);
+        b.label = 'izquierda';
+      }
+    }
     const lift = portrait ? h - 8 - (back.y + 18) : Math.min(0, h - 4 - (back.y + 18));
-    for (const child of this.root.children.slice(bottomFrom)) child.y += lift;
+    for (const child of this.root.children.slice(bottomFrom)) if (child.label !== 'izquierda') child.y += lift;
     this.focus.set([go, back]);
   }
 

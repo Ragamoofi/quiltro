@@ -105,7 +105,7 @@ export class EndScreen {
     if (s.dano) center(new PixelText(s.marca ? t('ranking.nuevaMarca', { n: formatNumber(s.dano) }) : t('ranking.dano', { n: formatNumber(s.dano) }), { color: s.marca ? 'V' : 'w', outline: 'k' }), 5);
 
     // Damage per weapon.
-    const entries = Object.entries(s.damageBy).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, portrait ? 6 : 4);
+    const entries = Object.entries(s.damageBy).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, portrait ? 6 : viewH < 300 ? 2 : 4);
     const max = Math.max(1, ...entries.map(([, v]) => v));
     const barW = pw - 24 - 18 - 44;
     const bars = new Graphics();
@@ -198,6 +198,10 @@ export class EndScreen {
       it.y += offY + 8;
       this.content.addChild(it);
     }
+    // A phone lying down with a lot to tell: shrink the block rather than lose the buttons off the screen.
+    const fit = Math.min(1, (viewH - 4) / (ph + 4));
+    this.content.scale.set(fit);
+    this.content.x = Math.round((viewW * (1 - fit)) / 2);
   }
 
   hide(): void {

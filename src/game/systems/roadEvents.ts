@@ -1,5 +1,5 @@
 import { REGIONAL_TRIALS } from './fairChallenge.ts';
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { anim } from '../../art/assets.ts';
 import { deriveSeed, Rng } from '../../core/rng.ts';
 import { t } from '../../i18n/index.ts';
@@ -13,6 +13,10 @@ export type EventKind = 'cofre' | 'animita' | 'feriante' | 'refugio';
 export const EVENT_TIMING = { first: 50, between: [70, 100], stays: 45 } as const;
 /** How close the dog must be to use an event, and how long the animita takes (seconds). */
 const REACH = { cofre: 18, animita: 34, feriante: 22 } as const;
+/** On a phone the thumb covers the dog, so things can be used from a bit further away. */
+const TOUCH_REACH = 16;
+/** A tap on something far away is remembered this long: walk up to it and it is used. */
+const TAP_MEMORY = 6;
 const PRAYER_SECONDS = 3;
 /** Chest price: this share of the experience the current level asks for, growing with every chest opened. */
 /** Sopaipillas (the counter under the life bar): a base plus some per level, 35 % more per chest opened. */
@@ -76,8 +80,37 @@ export class RoadEvents {
 
   private alternate: Active | null = null;
   private requested = false;
+  private wanted: { target: Active; left: number } | null = null;
+  private hintFar = false;
+  /** Phone: bigger reach and signs without the key. */
+  touch = false;
 
+  /** The E key or the button of the phone: uses whatever is at hand. */
   interact(): void { this.requested = true; }
+
+  /** A tap on the thing itself: used now if it is at hand, or as soon as the dog gets there. */
+  private want(sprite: Sprite): void {
+    const target = this.active?.sprite === sprite ? this.active : this.alternate?.sprite === sprite ? this.alternate : null;
+    if (!target) return;
+    this.wanted = { target, left: TAP_MEMORY };
+    this.hintFar = true;
+  }
+
+  private reach(kind: EventKind): number {
+    return (kind === 'refugio' ? REACH.feriante : REACH[kind]) + (this.touch ? TOUCH_REACH : 0);
+  }
+
+  /** What can be used right now with E or the button (null if nothing is at hand). */
+  usable(ctx: RunContext): { kind: EventKind; price: number } | null {
+    const a = this.active;
+    if (!a || a.kind === 'animita' || ctx.player.dead) return null;
+    if (Math.hypot(ctx.player.x - a.x, ctx.player.y - a.y) >= this.reach(a.kind)) return null;
+    return { kind: a.kind, price: a.kind === 'cofre' ? chestPrice(ctx.progress.level, this.opened) : 0 };
+  }
+
+  private get keyHint(): string {
+    return this.touch ? '' : ' [E / CLIC]';
+  }
 
   update(dt: number, ctx: RunContext, bossActive: boolean, zone = 'norte'): void {
     const other = this.alternate;
@@ -93,7 +126,7 @@ export class RoadEvents {
       if (ctx.time >= this.next && !bossActive && !ctx.player.dead) this.spawn(ctx, zone);
       return;
     }
-    const requested = this.requested;
+    let requested = this.requested;
     this.requested = false;
     a.age += dt;
     if (this.alternate) this.alternate.age = a.age;
@@ -106,10 +139,19 @@ export class RoadEvents {
     const p = ctx.player;
     const dist = Math.hypot(p.x - a.x, p.y - a.y);
     this.ring.clear();
+    const wanted = this.wanted;
+    if (wanted) {
+      wanted.left -= dt;
+      const near = wanted.target === a && dist < this.reach(a.kind);
+      if (near) requested = true;
+      else if (this.hintFar) ctx.banner(t('eventos.acercate'), 'w');
+      this.hintFar = false;
+      if (near || wanted.left <= 0) this.wanted = null;
+    }
     switch (a.kind) {
       case 'cofre': {
         a.sprite.y = Math.round(a.y + Math.sin(a.age * 3) * 1);
-        if (requested && !bossActive && dist < REACH.cofre && !p.dead) {
+        if (requested && !bossActive && dist < this.reach('cofre') && !p.dead) {
           const price = chestPrice(ctx.progress.level, this.opened);
           if (ctx.progress.wallet >= price) {
             ctx.progress.wallet -= price;
@@ -125,7 +167,7 @@ export class RoadEvents {
             ctx.banner(t('eventos.cofre.faltan', { n: price - ctx.progress.wallet }), 'w', t('eventos.cofre.faltanSub'));
           }
         }
-        if (this.active === a && a.label) a.label.text = t('eventos.cofre.precio', { n: chestPrice(ctx.progress.level, this.opened) }) + ' [E / TOCA]';
+        if (this.active === a && a.label) a.label.text = t('eventos.cofre.precio', { n: chestPrice(ctx.progress.level, this.opened) }) + this.keyHint;
         break;
       }
       case 'animita': {
@@ -142,7 +184,7 @@ export class RoadEvents {
         break;
       }
       case 'refugio': {
-        if (requested && !bossActive && dist < REACH.feriante && !p.dead) {
+        if (requested && !bossActive && dist < this.reach(a.kind) && !p.dead) {
           p.heal(Math.ceil(p.maxHp * 0.25), ctx);
           ctx.banner('Refugio', 'a', 'Recuperas un cuarto de tu vida máxima.');
           this.finish(ctx);
@@ -150,7 +192,7 @@ export class RoadEvents {
         break;
       }
       case 'feriante': {
-        if (requested && !bossActive && dist < REACH.feriante && !p.dead) {
+        if (requested && !bossActive && dist < this.reach(a.kind) && !p.dead) {
           ctx.food.dropValue(70 + ctx.progress.level * 8, p.x, p.y - 14, ctx, 40);
           ctx.food.drop('mote', p.x + 20, p.y - 12, ctx);
           this.burst(ctx, a, ['y', 'p', 't', 'W']);
@@ -205,18 +247,20 @@ export class RoadEvents {
     if (kind !== 'animita') {
       sprite.eventMode = 'static';
       sprite.cursor = 'pointer';
-      sprite.on('pointertap', () => this.interact());
+      // A finger is much fatter than the sprite: the sign above it counts too.
+      sprite.hitArea = new Rectangle(-36, -42, 72, 54);
+      sprite.on('pointerdown', () => this.want(sprite));
     }
     this.root.addChild(sprite);
     let label: PixelText | null = null;
     if (kind === 'cofre') {
-      label = new PixelText(t('eventos.cofre.precio', { n: chestPrice(ctx.progress.level, this.opened) }) + ' [E / TOCA]', { color: 'a', outline: 'k' });
+      label = new PixelText(t('eventos.cofre.precio', { n: chestPrice(ctx.progress.level, this.opened) }) + this.keyHint, { color: 'a', outline: 'k' });
       label.position.set(x - Math.round(label.width / 2), y - 30);
       label.zIndex = 1e7;
       this.root.addChild(label);
     }
     if (kind === 'feriante' || kind === 'refugio') {
-      label = new PixelText(kind === 'refugio' ? 'Refugio: cura 25% [E / TOCA]' : (REGIONAL_TRIALS[zone]?.name ?? 'Feria') + ' + horda [E / TOCA]', { color: 'a', outline: 'k' });
+      label = new PixelText(kind === 'refugio' ? 'Refugio: cura 25%' + this.keyHint : (REGIONAL_TRIALS[zone]?.name ?? 'Feria') + ' + horda' + this.keyHint, { color: 'a', outline: 'k' });
       label.position.set(x - Math.round(label.width / 2), y - 30);
       label.zIndex = 1e7;
       this.root.addChild(label);
@@ -236,6 +280,7 @@ export class RoadEvents {
     this.alternate?.sprite.destroy();
     this.alternate?.label?.destroy();
     this.alternate = null;
+    this.wanted = null;
     const a = this.active;
     if (!a) return;
     a.sprite.destroy();

@@ -1018,6 +1018,8 @@
     "pacifista": { "nombre": "Pacifista del barrio", "desc": "Llegar a Santiago con menos de 150 enemigos derrotados" }
   },
   "eventos": {
+    "acercate": "Acércate un poco más",
+    "boton": { "cofre": "Abrir · {n}", "refugio": "Descansar", "feriante": "¡Aceptar!" },
     "cofre": {
       "nombre": "Cofre del camino",
       "aviso": "Se abre con sopaipillas. ¡Acércate!",

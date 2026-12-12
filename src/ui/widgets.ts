@@ -116,8 +116,13 @@ export class Button extends Container {
     this.draw();
   }
 
+  /** Letters twice as big when they fit (the action button of the phone). */
+  bigText = false;
+
   setText(text: string): void {
+    this.caption.scale.set(1);
     this.caption.text = text;
+    if (this.bigText && this.caption.width * 2 <= this.w - 6) this.caption.scale.set(2);
     this.draw();
   }
 

@@ -76,6 +76,20 @@ describe('fixed-step loop', () => {
 });
 
 describe('integer pixel scaling that fills the window', () => {
+  it('a phone lying down is drawn big and fills the screen (no bands, no tiny letters)', () => {
+    for (const [w, h, dpr] of [[740, 360, 2], [800, 360, 3], [750, 319, 3], [740, 300, 2], [915, 412, 2.625], [667, 375, 2]] as const) {
+      const f = fitDisplay(w, h, dpr, true);
+      const name = `${w}×${h} @${dpr}`;
+      expect(f.height, name).toBeGreaterThanOrEqual(252);
+      expect(f.height, name).toBeLessThan(310);
+      expect(f.width, name).toBeGreaterThanOrEqual(480);
+      expect(w - f.cssWidth, name).toBeLessThan(f.scale);
+      expect(w - f.cssWidth, name).toBeGreaterThanOrEqual(-0.001);
+      expect(h - f.cssHeight, name).toBeLessThan(f.scale);
+      expect(h - f.cssHeight, name).toBeGreaterThanOrEqual(-0.001);
+    }
+  });
+
   it('a 16:9 window gets exactly the native size at the largest whole scale', () => {
     const f = fitDisplay(1920, 1080, 1);
     expect(f).toMatchObject({ width: 480, height: 270, scale: 4, portrait: false });

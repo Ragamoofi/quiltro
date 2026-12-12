@@ -93,6 +93,8 @@ export class Input {
   get stickOnRight(): boolean {
     return this.joystickMode === 'propio' && this.joystickAt.x > 0.5;
   }
+  /** Touches on a button of the run (game pixels) are for that button: no joystick and no ¡GUAU!. */
+  buttonAt: ((x: number, y: number) => boolean) | null = null;
   private latched = false;
   private rawHoldBefore = false;
   private padButtons: boolean[] = [];
@@ -222,6 +224,11 @@ export class Input {
       return;
     }
     e.preventDefault();
+    if (this.buttonAt) {
+      const r = this.target.getBoundingClientRect();
+      const c = this.target as HTMLCanvasElement;
+      if (this.buttonAt(((e.clientX - r.left) * c.width) / r.width, ((e.clientY - r.top) * c.height) / r.height)) return;
+    }
     const leftHalf = e.clientX < window.innerWidth / 2;
     const stickSide = leftHalf !== this.stickOnRight;
     if (stickSide && !this.stick) {

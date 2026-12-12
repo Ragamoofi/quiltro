@@ -4,6 +4,14 @@ Todos los cambios importantes de QUILTRO. Formato basado en [Keep a Changelog](h
 
 ## [Sin publicar]
 
+### Teléfono: usar cosas con el dedo y pantalla acostada
+
+- Botón grande (Abrir, Descansar, ¡Aceptar!) al llegar a un cofre, refugio o feriante: hace lo mismo que la E.
+- Tocar el puesto o su letrero desde lejos se recuerda unos segundos: se usa al llegar. Antes no pasaba nada ni avisaba.
+- Tocar un botón de la partida ya no mueve el joystick ni gasta el ¡GUAU!.
+- Con el teléfono acostado todo se dibuja más grande y llena la pantalla; selección de personaje y fin del viaje reordenados para que quepan.
+- Letras nuevas: corchetes y puntos suspensivos (salían como "?").
+
 ### Identidad visual de los 26 personajes
 
 - Capibara y zorro conservados exactamente como fueron aprobados; los otros 24 personajes redibujados a 32×32.

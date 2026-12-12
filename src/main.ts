@@ -55,7 +55,7 @@ async function boot(): Promise<void> {
     if (id === 'bocina') sfx.play('bocina', { gain: 0.12, pitch: 0.85, pan });
     else sfx.play(id, { gain: id === 'pajaro' ? 0.8 : 0.5, pan, pitch: 0.9 + Math.random() * 0.25 });
   };
-  let fit: DisplayFit = fitDisplay(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+  let fit: DisplayFit = fitDisplay(window.innerWidth, window.innerHeight, window.devicePixelRatio, isMobile());
 
   const app = new Application();
   await app.init({
@@ -102,7 +102,7 @@ async function boot(): Promise<void> {
   });
 
   const applyFit = (): void => {
-    fit = fitDisplay(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight, window.devicePixelRatio);
+    fit = fitDisplay(host.clientWidth || window.innerWidth, host.clientHeight || window.innerHeight, window.devicePixelRatio, isMobile());
     if (app.renderer.width !== fit.width || app.renderer.height !== fit.height) {
       app.renderer.resize(fit.width, fit.height);
       scenes.resize(fit.width, fit.height);
@@ -377,6 +377,10 @@ async function boot(): Promise<void> {
   });
   applyFit();
   window.addEventListener('resize', applyFit);
+  // Turning the phone: some browsers report the old size first and settle a moment later.
+  const refit = (): void => [80, 300, 800].forEach((ms) => window.setTimeout(applyFit, ms));
+  window.addEventListener('orientationchange', refit);
+  window.visualViewport?.addEventListener('resize', applyFit);
 
   // Audio can only start after a user gesture.
   const unlock = (): void => engine.unlock();

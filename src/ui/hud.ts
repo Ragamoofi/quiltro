@@ -9,6 +9,8 @@ import { PixelText } from './text.ts';
 import { drawChile } from './chileMap.ts';
 import { Button, C } from './widgets.ts';
 
+const ACTION = { w: 92, h: 36 } as const;
+
 export interface HudState {
   hp: number;
   maxHp: number;
@@ -52,6 +54,9 @@ export class Hud {
   private readonly icons = new Container();
   private readonly iconDots = new Graphics();
   private readonly pause: Button;
+  /** Phone: the big button that does what E does on the keyboard, only while there is something at hand. */
+  private readonly action: Button;
+  private actionText = '';
   private readonly bossName = new PixelText(' ', { color: 'w', outline: 'k' });
   private readonly map = new Graphics();
   private kmToY: (km: number) => number = () => 0;
@@ -61,7 +66,7 @@ export class Hud {
   private buildKey = '';
   private touchPause = false;
 
-  constructor(onPause: () => void) {
+  constructor(onPause: () => void, onAction: () => void = () => {}) {
     const boneTex = anim('hueso', 'icono').textures[0];
     if (boneTex) this.bone.texture = boneTex;
     const killTex = anim('zancudo', 'volar').textures[0];
@@ -71,6 +76,10 @@ export class Hud {
     this.pause = new Button('II', 14, 12, onPause, 'K', 'w');
     // El botón se ve chico pero se puede tocar con el dedo alrededor.
     this.pause.hitArea = new Rectangle(-14, -8, 34, 32);
+    this.action = new Button(' ', ACTION.w, ACTION.h, onAction, 'a', 'k');
+    this.action.bigText = true;
+    this.action.highlight = true;
+    this.action.visible = false;
     this.root.addChild(
       this.map,
       this.g,
@@ -88,7 +97,26 @@ export class Hud {
       this.icons,
       this.pause,
       this.bossName,
+      this.action,
     );
+  }
+
+  /** Shows (text) or hides ('') the action button, on the side of the free thumb. */
+  setAction(text: string, left: boolean): void {
+    this.action.visible = text !== '';
+    if (!text) return;
+    if (text !== this.actionText) {
+      this.actionText = text;
+      this.action.setText(text);
+    }
+    this.action.position.set(left ? 18 : this.width - ACTION.w - 26, Math.round(this.height * 0.76) - Math.round(ACTION.h / 2));
+  }
+
+  /** Is this point (game pixels) on a button? Then the touch is not for the joystick or the ¡GUAU!. */
+  buttonAt(x: number, y: number): boolean {
+    const a = this.action;
+    if (a.visible && x >= a.x - 4 && x <= a.x + ACTION.w + 4 && y >= a.y - 4 && y <= a.y + ACTION.h + 6) return true;
+    return x >= this.pause.x - 12 && y <= this.pause.y + 26;
   }
 
   resize(w: number, h: number): void {

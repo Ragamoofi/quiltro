@@ -25,6 +25,7 @@ describe('eventos del camino', () => {
       'eventos.cofre.nombre', 'eventos.cofre.aviso', 'eventos.cofre.precio', 'eventos.cofre.faltan', 'eventos.cofre.faltanSub', 'eventos.cofre.abierto',
       'eventos.animita.nombre', 'eventos.animita.aviso', 'eventos.animita.escudo', 'eventos.animita.viento', 'eventos.animita.abrigo', 'eventos.animita.fervor',
       'eventos.feriante.nombre', 'eventos.feriante.aviso', 'eventos.feriante.trato',
+      'eventos.acercate', 'eventos.boton.cofre', 'eventos.boton.refugio', 'eventos.boton.feriante',
     ]) expect(hasKey(key), key).toBe(true);
     for (const name of ['cofre_ruta', 'animita', 'puesto_toldo']) expect(SPRITES.some((s) => s.name === name), name).toBe(true);
   });
